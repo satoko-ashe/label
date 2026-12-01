@@ -2788,6 +2788,8 @@ $('#applyCustomSize').onclick = () => {
 ========================================================= */
 const flipPop = $('#flipPop');
 const btnTransform = $('#btnTransform');
+/* ★ 弹层移出工具栏的横向滚动容器：否则 fixed 会被 overflow 裁掉，手机上看起来“弹窗没出来” */
+if (flipPop && flipPop.parentElement !== document.body) document.body.appendChild(flipPop);
 
 function updateFlipInfo() {
   const deg = ((state.rot % 360) + 360) % 360;
@@ -2797,14 +2799,23 @@ function updateFlipInfo() {
 function openFlipPop() {
   const r = btnTransform.getBoundingClientRect();
   flipPop.hidden = false;
+  flipPop.style.left = '0px';
+  flipPop.style.top = '0px';
   const pw = flipPop.offsetWidth || 186;
   const ph = flipPop.offsetHeight || 204;
   const pad = 10;
-  flipPop.style.left = clamp(r.left + r.width / 2, pw / 2 + pad, window.innerWidth - pw / 2 - pad) + 'px';
-  /* 默认在按钮上方展开；上方放不下就翻到按钮下方，保证整块都在屏内 */
-  const upBottom = r.top - 8;
-  const fitsAbove = (upBottom - ph) >= pad;
-  flipPop.style.top = fitsAbove ? (upBottom - ph + ph) + 'px' : (r.bottom + 8 + ph) + 'px';
+  /* 水平：以按钮为中心，左右都不出屏 */
+  const cx = clamp(r.left + r.width / 2, pw / 2 + pad, window.innerWidth - pw / 2 - pad);
+  flipPop.style.left = cx + 'px';
+  /* 垂直：优先按钮上方（transform 的 -100% 让 top 表示底边）；
+     上方放不下就放按钮下方；再不行就整体夹进视口，保证四个选项都能点到 */
+  const aboveEdge = r.top - 8;
+  let bottomEdge;
+  if (aboveEdge - ph >= pad) bottomEdge = aboveEdge;
+  else if (r.bottom + 8 + ph <= window.innerHeight - pad) bottomEdge = r.bottom + 8 + ph;
+  else bottomEdge = window.innerHeight - pad;
+  bottomEdge = clamp(bottomEdge, ph + pad, window.innerHeight - pad);
+  flipPop.style.top = bottomEdge + 'px';
   updateFlipInfo();
 }
 function closeFlipPop() {
@@ -5262,6 +5273,8 @@ if (window.matchMedia) {
 function openSheet(sel, dock) {
   const el = $(sel);
   if (!el) return;
+  /* 打开面板时收起变换弹层，避免浮在面板上面 */
+  if (typeof closeFlipPop === 'function') closeFlipPop();
   /* 打开别的面板时收起圈选浮动条，避免两个操作层同时抢指针 */
   if (sel !== '#cutoutSheet' && $('#regionBar') && $('#regionBar').classList.contains('on')) {
     $('#regionBar').classList.remove('on');
