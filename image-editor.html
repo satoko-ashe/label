@@ -727,6 +727,11 @@ emoji-picker{
       <label>笔刷大小 <b id="eraseSizeVal">24</b></label>
       <input type="range" id="eraseSize" min="8" max="120" value="24">
     </div>
+    <div class="cutout-row">
+      <label>修复柔和度 <b id="eraseStrengthVal">40</b></label>
+      <input type="range" id="eraseStrength" min="10" max="120" value="40">
+    </div>
+    <div class="gest-tip">算法会先拿紧邻的干净像素把涂抹区铺满（保留原纹理），再按此值做柔和过渡：调高更平滑、调低保留更多细节；残留白边可再涂一遍。</div>
     <div class="sheet-actions">
       <button class="btn-ghost" id="undoErase">撤销上一笔</button>
       <button class="btn-primary" data-close>完成</button>
@@ -1169,7 +1174,7 @@ const state = {
     gap: 260
   },
   doodle: { color: '#ffffff', width: 8 },
-  erase:  { size: 24, history: [] },
+  erase:  { size: 24, strength: 40, history: [] },
   cutout: {
     painting: false,
     mode: 'keep',
@@ -3499,6 +3504,10 @@ $('#eraseSize').addEventListener('input', e => {
   state.erase.size = +e.target.value;
   $('#eraseSizeVal').textContent = e.target.value;
 });
+$('#eraseStrength').addEventListener('input', e => {
+  state.erase.strength = +e.target.value;
+  $('#eraseStrengthVal').textContent = e.target.value;
+});
 $('#undoErase').onclick = () => {
   if (!state.erase.history.length) { toast('没有可撤销的修复'); return; }
   const prev = state.erase.history.pop();
@@ -3522,8 +3531,11 @@ async function applyEraseStroke(stroke) {
     const octx = oc.getContext('2d');
     octx.drawImage(state.img, 0, 0);
 
-    const imgPoints = stroke.points.map(p => canvas2img(p.x, p.y));
-    const radiusInImg = state.erase.size / state.imgScale;
+    /* 修复：stroke.points 已是输出坐标，直接用 out2img，避免二次换算导致落点越界 */
+    const imgPoints = stroke.points.map(p => out2img(p.x, p.y));
+    const o0 = out2img(0, 0);
+    const o1 = out2img(state.erase.size, 0);
+    const radiusInImg = Math.max(1, Math.hypot(o1.x - o0.x, o1.y - o0.y));
 
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
     for (const p of imgPoints) {
@@ -3559,7 +3571,10 @@ async function applyEraseStroke(stroke) {
 
     const id = octx.getImageData(minX, minY, bw, bh);
     const d = id.data;
-    inpaintRegion(d, mask, bw, bh, 32);
+    fillByNearestNeighbor(d, mask, bw, bh);
+    const strengthIters = clamp(Math.round((state.erase.strength || 40) * 0.4), 4, 26);
+    inpaintRegion(d, mask, bw, bh, strengthIters);
+    restoreGrain(d, mask, bw, bh);
     octx.putImageData(id, minX, minY);
 
     state.img = oc;
@@ -3573,6 +3588,110 @@ async function applyEraseStroke(stroke) {
     console.error(err); hideLoading(); toast('修复失败');
   }
 }
+/* 先用最近邻的干净像素铺满修复区（保留真实纹理），再做少量扩散抹平接缝 */
+function fillByNearestNeighbor(d, mask, bw, bh) {
+  const sx = new Int32Array(bw * bh).fill(-1);
+  const sy = new Int32Array(bw * bh).fill(-1);
+  for (let i = 0; i < bw * bh; i++) if (!mask[i]) { sx[i] = i % bw; sy[i] = (i / bw) | 0; }
+  const relax = (i, j) => {
+    if (!mask[i] || sx[j] < 0) return;
+    if (sx[i] < 0) { sx[i] = sx[j]; sy[i] = sy[j]; return; }
+    const xi = i % bw, yi = (i / bw) | 0;
+    const d1 = (xi - sx[i]) ** 2 + (yi - sy[i]) ** 2;
+    const d2 = (xi - sx[j]) ** 2 + (yi - sy[j]) ** 2;
+    if (d2 < d1) { sx[i] = sx[j]; sy[i] = sy[j]; }
+  };
+  for (let y = 0; y < bh; y++)
+    for (let x = 0; x < bw; x++) {
+      const i = y * bw + x;
+      if (x > 0) relax(i, i - 1);
+      if (y > 0) relax(i, i - bw);
+      if (x > 0 && y > 0) relax(i, i - bw - 1);
+      if (x < bw - 1 && y > 0) relax(i, i - bw + 1);
+    }
+  for (let y = bh - 1; y >= 0; y--)
+    for (let x = bw - 1; x >= 0; x--) {
+      const i = y * bw + x;
+      if (x < bw - 1) relax(i, i + 1);
+      if (y < bh - 1) relax(i, i + bw);
+      if (x < bw - 1 && y < bh - 1) relax(i, i + bw + 1);
+      if (x > 0 && y < bh - 1) relax(i, i + bw - 1);
+    }
+  for (let i = 0; i < bw * bh; i++) {
+    if (!mask[i] || sx[i] < 0) continue;
+    const dst = i * 4, src = (sy[i] * bw + sx[i]) * 4;
+    d[dst] = d[src]; d[dst + 1] = d[src + 1]; d[dst + 2] = d[src + 2]; d[dst + 3] = d[src + 3];
+  }
+}
+
+/* 修复区扩散后必然丢失纹理，按周边一圈的颗粒强度补回噪声，避免糊成灰块 */
+function restoreGrain(d, mask, bw, bh) {
+  let sum = 0, sum2 = 0, cnt = 0;
+  for (let y = 1; y < bh - 1; y++) {
+    for (let x = 1; x < bw - 1; x++) {
+      const i = (y * bw + x);
+      if (mask[i]) continue;
+      // 只统计贴着修复区的一圈
+      let near = false;
+      for (let dy = -2; dy <= 2 && !near; dy++)
+        for (let dx = -2; dx <= 2; dx++) {
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
+          if (mask[ny * bw + nx]) { near = true; break; }
+        }
+      if (!near) continue;
+      const p = i * 4;
+      const lum = 0.299 * d[p] + 0.587 * d[p + 1] + 0.114 * d[p + 2];
+      sum += lum; sum2 += lum * lum; cnt++;
+    }
+  }
+  if (cnt < 12) return;
+  const mean = sum / cnt;
+  const std = Math.sqrt(Math.max(0, sum2 / cnt - mean * mean));
+  /* 1) 扩散会把周边低频“摊平”，先用周边均值把整块的亮度偏差拉回来，消除发白的糊痕 */
+  const ringC = [0, 0, 0], fillC = [0, 0, 0];
+  let ringN = 0, fillN = 0;
+  for (let y = 0; y < bh; y++) {
+    for (let x = 0; x < bw; x++) {
+      const i = y * bw + x, p4 = i * 4;
+      if (mask[i]) {
+        fillC[0] += d[p4]; fillC[1] += d[p4 + 1]; fillC[2] += d[p4 + 2]; fillN++;
+      } else {
+        let near = false;
+        for (let dy = -2; dy <= 2 && !near; dy++)
+          for (let dx = -2; dx <= 2; dx++) {
+            const nx = x + dx, ny = y + dy;
+            if (nx < 0 || ny < 0 || nx >= bw || ny >= bh) continue;
+            if (mask[ny * bw + nx]) { near = true; break; }
+          }
+        if (near) { ringC[0] += d[p4]; ringC[1] += d[p4 + 1]; ringC[2] += d[p4 + 2]; ringN++; }
+      }
+    }
+  }
+  if (fillN > 0 && ringN > 0) {
+    for (let ch = 0; ch < 3; ch++) {
+      const off = ringC[ch] / ringN - fillC[ch] / fillN;
+      for (let i = 0; i < bw * bh; i++) {
+        if (!mask[i]) continue;
+        const p4 = i * 4 + ch;
+        d[p4] = clamp(Math.round(d[p4] + off), 0, 255);
+      }
+    }
+  }
+  if (!(std > 0.6)) return;
+  const amp = Math.min(std, 14);
+  let seed = 20261201;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return (seed / 0x7fffffff) * 2 - 1; };
+  for (let i = 0; i < bw * bh; i++) {
+    if (!mask[i]) continue;
+    const p = i * 4;
+    const n = rnd() * amp;
+    d[p] = clamp(Math.round(d[p] + n), 0, 255);
+    d[p + 1] = clamp(Math.round(d[p + 1] + n), 0, 255);
+    d[p + 2] = clamp(Math.round(d[p + 2] + n), 0, 255);
+  }
+}
+
 function paintCircleOnMask(mask, bw, bh, ox, oy, cx, cy, r) {
   const x0 = clamp(Math.floor(cx - r - ox), 0, bw - 1);
   const y0 = clamp(Math.floor(cy - r - oy), 0, bh - 1);
