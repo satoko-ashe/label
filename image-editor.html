@@ -15,6 +15,9 @@
   --primary:#4f46e5;--primary-hover:#4338ca;
   --text:#0f172a;--text-2:#64748b;
   --stage:#0b1220;
+  /* 应用最大宽度：手机 860、平板/桌面随屏幕放大 */
+  --app-max:860px;
+  --tool-h:38px;
 }
 html,body{height:100%}
 body{
@@ -23,7 +26,7 @@ body{
   overflow:hidden;overscroll-behavior:none;
   -webkit-user-select:none;user-select:none;
 }
-.app{display:flex;flex-direction:column;height:100dvh;height:100vh;max-width:860px;margin:0 auto;background:var(--bg)}
+.app{display:flex;flex-direction:column;height:100dvh;height:100vh;max-width:var(--app-max);margin:0 auto;background:var(--bg)}
 
 .topbar{height:52px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 10px;border-bottom:1px solid var(--border);gap:6px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex-shrink:0;min-width:0}
@@ -83,9 +86,11 @@ body{
 .chip:hover{border-color:#c7d2fe;color:var(--primary)}
 .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
-.tool{width:38px;height:38px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:.15s}
+.tool{height:var(--tool-h);min-width:38px;flex-shrink:0;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:0 10px;cursor:pointer;transition:.15s}
 .tool:hover{background:var(--surface);color:var(--primary);border-color:#c7d2fe}
 .tool.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.tool .tl{font-size:12px;line-height:1;white-space:nowrap}
+.tool.icon{width:38px;padding:0}
 .tool.wide{width:auto;padding:0 12px;font-size:13px;gap:4px}
 .spacer{flex:1}
 
@@ -94,9 +99,27 @@ select{height:38px;border-radius:10px;border:1px solid var(--border);background:
 select:focus{border-color:var(--primary)}
 #btnExport{flex-shrink:0}
 
+/* ---- 自定义下拉：按空间自动向上/向下弹出，夹在视口内 ---- */
+.sel{position:relative;flex:1;min-width:0}
+.sel-native{display:none}
+.sel-btn{width:100%;height:38px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font-size:13px;padding:0 26px 0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px;cursor:pointer;position:relative;transition:border-color .15s,box-shadow .15s}
+.sel-btn:hover{border-color:#c7d2fe}
+.sel-btn:focus-visible,.sel-btn[aria-expanded="true"]{border-color:var(--primary);box-shadow:0 0 0 3px rgba(79,70,229,.12);outline:none}
+.sel-txt{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sel-arrow{position:absolute;right:9px;top:50%;transform:translateY(-50%);color:#64748b;font-size:12px;line-height:1;transition:transform .18s}
+.sel-btn[aria-expanded="true"] .sel-arrow{transform:translateY(-50%) rotate(180deg)}
+.sel-pop{position:fixed;z-index:140;min-width:150px;max-height:min(46vh,320px);overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:0 16px 40px rgba(15,23,42,.22);padding:6px;display:grid;gap:2px;animation:selIn .16s ease-out}
+@keyframes selIn{from{opacity:0;transform:translateY(var(--sel-in,6px))}to{opacity:1;transform:none}}
+.sel-pop[data-dir="up"]{--sel-in:-6px}
+.sel-pop button{height:42px;border-radius:8px;border:none;background:#fff;color:var(--text-2);font-size:13.5px;padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;text-align:left;transition:.12s}
+.sel-pop button:hover{background:#eef2ff;color:var(--primary)}
+.sel-pop button.active{background:#eef2ff;color:var(--primary);font-weight:600}
+.sel-pop button .tick{opacity:0;font-size:13px}
+.sel-pop button.active .tick{opacity:1}
+
 .sheet{position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center}
 .sheet-mask{position:absolute;inset:0;background:rgba(15,23,42,.45);backdrop-filter:blur(2px)}
-.sheet-body{position:relative;width:100%;max-width:860px;background:#fff;border-radius:20px 20px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:slideUp .22s cubic-bezier(.16,1,.3,1);max-height:86vh;overflow-y:auto}
+.sheet-body{position:relative;width:100%;max-width:var(--app-max);background:#fff;border-radius:20px 20px 0 0;padding:20px 16px calc(24px + env(safe-area-inset-bottom));animation:slideUp .22s cubic-bezier(.16,1,.3,1);max-height:86vh;overflow-y:auto}
 @keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
 .sheet-title{font-size:15px;font-weight:600;margin-bottom:6px}
 .sheet-desc{font-size:12px;color:var(--text-2);line-height:1.5;margin-bottom:16px}
@@ -121,8 +144,8 @@ select:focus{border-color:var(--primary)}
 .size-form input:focus{border-color:var(--primary)}
 
 .cutout-row{margin-bottom:16px}
-.cutout-row label{display:flex;justify-content:space-between;font-size:13px;color:var(--text-2);margin-bottom:8px}
-.cutout-row label b{color:var(--primary);font-weight:600}
+.cutout-row label{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--text-2);margin-bottom:8px}
+.cutout-row label b{color:var(--primary);font-weight:600;margin-left:auto}
 input[type=range]{width:100%;height:6px;border-radius:3px;background:#e2e8f0;-webkit-appearance:none;appearance:none;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--primary);cursor:pointer;box-shadow:0 2px 6px rgba(79,70,229,.4)}
 input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;border:none;background:var(--primary);cursor:pointer}
@@ -202,8 +225,194 @@ emoji-picker{
 .spinner{width:32px;height:32px;border-radius:50%;border:3px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-.toast{position:fixed;left:50%;bottom:120px;transform:translateX(-50%) translateY(10px);background:rgba(15,23,42,.9);color:#fff;font-size:13px;padding:10px 18px;border-radius:10px;z-index:300;opacity:0;pointer-events:none;transition:.25s;white-space:nowrap}
+.toast{position:fixed;left:50%;top:74px;transform:translateX(-50%) translateY(-10px);background:rgba(15,23,42,.9);color:#fff;font-size:13px;padding:10px 18px;border-radius:10px;z-index:300;opacity:0;pointer-events:none;transition:.25s;max-width:calc(100vw - 28px);line-height:1.5;text-align:center;box-shadow:0 8px 24px rgba(15,23,42,.28)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ================= 小屏 / 平板适配 ================= */
+/* 工具栏横向滚动：小屏不再被裁切 */
+.ctrl-row.tools{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+.ctrl-row.tools::-webkit-scrollbar{display:none}
+.ctrl-row.tools.fade-r{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 36px),transparent)}
+.ctrl-row.tools.fade-l{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px);mask-image:linear-gradient(90deg,transparent,#000 28px)}
+.ctrl-row.tools.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent)}
+.ctrl-row.tools > *:last-child{margin-right:2px}
+.icon-btn .tl{font-size:12px}
+
+/* 旋转/翻转 收纳面板 */
+.flip-pop{position:fixed;z-index:130;width:186px;max-height:min(58vh,320px);overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px;display:grid;gap:3px;box-shadow:0 14px 36px rgba(15,23,42,.2);transform:translate(-50%,-100%)}
+.flip-pop button{display:flex;align-items:center;gap:9px;height:36px;padding:0 10px;border-radius:9px;border:none;background:#fff;color:var(--text-2);font-size:13px;cursor:pointer;text-align:left}
+.flip-pop button:hover{background:#eef2ff;color:var(--primary)}
+.flip-pop button i{font-style:normal;width:16px;text-align:center;font-size:15px}
+.flip-pop .fp-info{padding:7px 10px 3px;font-size:11px;color:#94a3b8;border-top:1px solid var(--border);margin-top:3px}
+
+/* 底部停靠面板：涂抹类工具不遮住画布 */
+.sheet.dock{pointer-events:none}
+.sheet.dock .sheet-mask{display:none}
+.sheet.dock .sheet-body{pointer-events:auto;max-height:42vh;padding:14px 14px calc(14px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(15,23,42,.22);animation:none}
+.sheet.dock .sheet-title{margin-bottom:10px;padding-right:46px}
+.sheet.dock .tabs{margin-bottom:10px}
+.sheet.dock .tab{padding:8px 10px;font-size:12.5px}
+.sheet.dock .sheet-body{display:flex;flex-direction:column}
+.sheet.dock .sheet-actions{position:sticky;bottom:-14px;margin:-2px 0 -14px;margin-top:auto;padding:10px 0 calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--border);z-index:3}
+.sheet.dock .sheet-actions .btn-primary,.sheet.dock .sheet-actions .btn-ghost{height:40px}
+.sheet.dock.collapsed .sheet-actions{display:none}
+.sheet.dock .sheet-desc{display:none}
+.sheet.dock #applyCutout{position:sticky;bottom:-14px;z-index:3;margin-top:6px}
+.sheet.dock #cutoutAutoPanel .sheet-actions{display:none}
+.sheet.dock #cutoutAutoPanel{padding-bottom:58px}
+.dock-close{position:absolute;top:10px;right:48px;width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:13px;line-height:1;cursor:pointer;z-index:2;transition:.15s}
+.dock-close:hover{background:#fee2e2;border-color:#fecaca;color:#dc2626}
+.sheet:not(.dock) .dock-close{right:10px}
+.sheet:not(.dock) .sheet-title{padding-right:40px}
+.sheet:not(.dock) .dock-chev{display:none}
+.dock-chev{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:14px;line-height:1;cursor:pointer;z-index:2;transition:.15s}
+.dock-chev:hover{background:var(--surface);color:var(--primary)}
+.sheet.dock.collapsed .sheet-body{max-height:none;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.sheet.dock.collapsed .dock-chev{transform:rotate(180deg)}
+.sheet.dock.collapsed .sheet-body > *:not(.sheet-title):not(.dock-chev){display:none}
+
+/* 手势提示条 */
+.gest-tip{margin:0 0 12px;padding:8px 10px;border-radius:9px;background:#f8fafc;color:#64748b;font-size:11.5px;line-height:1.6}
+
+/* 平板 / 桌面放大 */
+/* 圈选浮动条：圈人像时收起面板，让画布可涂 */
+#regionBar{
+  position:fixed;left:50%;transform:translateX(-50%);z-index:70;display:none;
+  align-items:center;gap:8px;padding:8px 10px;border-radius:14px;
+  background:rgba(255,255,255,.97);border:1px solid #e2e8f0;
+  box-shadow:0 12px 30px rgba(15,23,42,.18);max-width:calc(100vw - 16px);
+}
+#regionBar.on{display:flex}
+#regionBar .rb-tip{font-size:12px;color:#475569;white-space:nowrap}
+#regionBar .rb-size{width:104px}
+#regionBar .rb-btn{
+  border:1px solid #e2e8f0;background:#fff;color:#334155;border-radius:10px;
+  padding:6px 10px;font-size:12.5px;cursor:pointer;white-space:nowrap;
+}
+#regionBar .rb-btn.active{background:#4f46e5;border-color:#4f46e5;color:#fff}
+#regionBar.compact .rb-tip{display:none}
+#regionBar.compact .rb-size{width:66px}
+#regionBar.compact{gap:5px;padding:6px 8px}
+#regionBar.compact .rb-btn{padding:5px 8px;font-size:12px}
+#regionBar.compact .rb-done{padding:6px 11px;font-size:12.5px}
+#cutRegionMode{margin:10px 0 6px}
+.btn-region{
+  display:block;width:100%;height:42px;margin:4px 0 8px;border-radius:12px;
+  border:1.5px solid #38bdf8;background:#f0f9ff;color:#0369a1;
+  font-size:14px;font-weight:600;cursor:pointer;
+}
+.btn-region:active{background:#e0f2fe}
+.btn-beauty{
+  display:block;width:100%;height:42px;margin:2px 0 8px;border-radius:12px;border:none;
+  background:linear-gradient(135deg,#8b5cf6,#ec4899);color:#fff;
+  font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 6px 16px rgba(139,92,246,.28);
+}
+#regionBar .rb-done{
+  border:none;background:#4f46e5;color:#fff;border-radius:10px;
+  padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap;
+}
+@media (max-width:560px){
+  #regionBar .rb-tip{display:none}
+  #regionBar .rb-size{width:72px}
+  #regionBar{gap:6px;padding:7px 8px}
+  #regionBar .rb-btn{padding:6px 8px}
+}
+@media (min-width:900px){
+  :root{--app-max:1080px;--tool-h:40px}
+  .topbar{height:56px}
+  .tool .tl{font-size:12.5px}
+  .sheet-body{padding:22px 20px calc(26px + env(safe-area-inset-bottom))}
+  .sheet.dock .sheet-body{max-height:38vh}
+}
+@media (min-width:1400px){ :root{--app-max:1240px} }
+/* 中等宽度：13 个工具挤不进一行时压缩间距，避免「背景」被切掉一半 */
+@media (max-width:1180px) and (min-width:701px){
+  .tool{padding:0 7px;gap:4px;min-width:34px}
+  .tool .tl{font-size:12px}
+  .ctrl-row.tools{gap:6px}
+}
+
+/* 手机上顶部栏/工具栏压缩为图标 */
+@media (max-width:700px){
+  /* ★ 小屏面板半透明：下半屏还能看到画布，方便对照涂抹 */
+  .sheet-body{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px) saturate(1.08);backdrop-filter:blur(18px) saturate(1.08)}
+  .sheet-mask{background:rgba(15,23,42,.28)}
+  .sheet.dock .sheet-actions{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .toast{top:58px;font-size:12px;padding:9px 14px}
+  .topbar{height:48px;padding:0 8px;gap:4px}
+  .topbar-actions{gap:3px}
+  .icon-btn{padding:0 6px;font-size:11px}
+  .brand span{display:none}
+}
+@media (max-width:560px){
+  :root{--tool-h:36px}
+  .tool{padding:0 8px;gap:0}
+  .tool .tl{display:none}
+  .tool.icon{width:36px}
+  .icon-btn .tl{display:none}
+  .sheet-body{max-height:90vh;padding-left:14px;padding-right:14px}
+  .cutout-row{margin-bottom:13px}
+  .btn-upload{padding:12px 14px;font-size:13.5px}
+  #layerSheet .seg{margin:10px 0 4px}
+  #layerSheet .gest-tip{margin:6px 0 8px}
+  #layerSheet .url-row{margin-top:10px}
+}
+/* 横屏手机 / 矮屏 */
+@media (max-height:560px){
+  #regionBar .rb-tip{display:none}
+  #regionBar .rb-size{width:64px}
+  #regionBar{gap:5px;padding:5px 7px}
+  #regionBar .rb-btn{padding:5px 8px;font-size:12px}
+  #regionBar .rb-done{padding:6px 11px;font-size:12.5px}
+
+  :root{--tool-h:32px}
+  .topbar{height:44px}
+  .brand .logo{width:20px;height:20px;font-size:11px}
+  .chip{height:28px;padding:0 10px;font-size:12px}
+  .controls{padding:6px 0 calc(6px + env(safe-area-inset-bottom));gap:6px}
+  select{height:32px}
+  .sel-btn{height:32px}
+  .btn-primary{height:32px}
+  .stage-tip{display:none}
+  .sheet.dock .sheet-body{max-height:52vh}
+}
+/* 横屏 / 宽屏：停靠面板改为右侧抽屉，画布保持完整高度 */
+@media (min-width:1000px), (min-aspect-ratio:13/10) and (min-width:640px){
+  .sheet.dock{align-items:stretch;justify-content:flex-end}
+  .sheet.dock .sheet-body{width:min(430px,54vw);max-height:100%;height:auto;margin-left:auto;border-radius:16px 0 0 16px;box-shadow:-10px 0 30px rgba(15,23,42,.25);padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+  .sheet.dock.collapsed{align-items:flex-start}
+  .sheet.dock.collapsed .sheet-body{width:min(430px,54vw);border-radius:0 0 0 16px}
+  .sheet.dock .sheet-title{font-size:14px;margin-bottom:8px}
+  .sheet.dock .tabs .tab{height:34px;padding:0 8px;font-size:12px}
+}
+/* 横屏矮屏：侧栏收窄给画布留宽度；工具行不换行，高度全给画布 */
+@media (max-height:560px) and (min-width:640px){
+  .sheet.dock .sheet-body{width:min(360px,46vw)}
+  .sheet.dock.collapsed .sheet-body{width:min(360px,46vw)}
+}
+
+/* ★ 侧栏打开时画布变窄，工具栏自动换行成两排，避免横向滚动看不见后面的工具 */
+.app.side-dock .ctrl-row.tools{flex-wrap:wrap;overflow-x:visible;row-gap:6px}
+.app.side-dock .ctrl-row.tools > *{margin-right:0}
+.app.side-dock #toolRow{overflow:visible}
+/* 横屏矮屏：空间都留给画布，工具行不换行（可横滑） */
+@media (max-height:560px){
+  .app.side-dock .ctrl-row.tools{flex-wrap:nowrap;overflow-x:auto;row-gap:0}
+}
+
+/* ★ 新增：修图工具箱 / 双层蒙版 / 圈选保留区 */
+.seg{display:flex;gap:6px;margin-bottom:14px}
+.seg button{flex:1;height:36px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;color:var(--text-2);cursor:pointer;transition:.15s}
+.seg button.active{background:#eef2ff;border-color:#c7d2fe;color:#4f46e5;font-weight:600}
+.row-2{display:flex;gap:8px;margin-bottom:14px}
+.row-2>button{flex:1;height:38px;border-radius:9px;border:1px solid var(--border);background:#fff;font-size:13px;color:var(--text-2);cursor:pointer}
+.row-2>button:hover{background:#f8fafc}
+.row-2>button.active{background:#fef3c7;border-color:#fcd34d;color:#b45309;font-weight:600}
+.retouch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.rt-chip{height:60px;border-radius:12px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--text-2);cursor:pointer;transition:.15s}
+.rt-chip i{font-size:18px;font-style:normal;line-height:1}
+.rt-chip.active{background:#eef2ff;border-color:#c7d2fe;color:#4f46e5;font-weight:600}
+.rt-wide{width:100%;height:42px;margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -218,10 +427,11 @@ emoji-picker{
     <div class="topbar-actions">
       <button class="icon-btn" id="btnUndo" disabled title="撤销 Ctrl+Z">↶</button>
       <button class="icon-btn" id="btnRedo" disabled title="重做 Ctrl+Y">↷</button>
-      <button class="icon-btn" id="btnRestore" disabled title="恢复原图">🔄️复原</button>
-      <button class="icon-btn compare-btn" id="btnCompare" disabled title="按住查看原图">👁对比</button>
-      <button class="icon-btn" id="btnPick">🙌换图</button>
-      <button class="icon-btn" id="btnClear">💣清空</button>
+      <button class="icon-btn" id="btnRestore" disabled title="恢复原图"><span class="ti">🔄</span><span class="tl">复原</span></button>
+      <button class="icon-btn compare-btn" id="btnCompare" disabled title="按住查看原图"><span class="ti">👁</span><span class="tl">对比</span></button>
+      <button class="icon-btn" id="btnPick" title="打开其他图片"><span class="ti">🙌</span><span class="tl">换图</span></button>
+      <button class="icon-btn" id="btnClear" title="清空画布"><span class="ti">💣</span><span class="tl">清空</span></button>
+      <button class="icon-btn" id="btnFull" title="全屏显示">⛶</button>
     </div>
   </header>
 
@@ -260,35 +470,54 @@ emoji-picker{
       </div>
     </div>
 
-    <div class="ctrl-row">
-      <button class="tool" id="btnRotL" title="左转90°">↺</button>
-      <button class="tool" id="btnRotR" title="右转90°">↻</button>
-      <button class="tool" id="btnFlipH" title="水平翻转">⇋</button>
-      <button class="tool" id="btnFlipV" title="垂直翻转">⇵</button>
-      <button class="tool active" id="btnGrid" title="网格线">▦</button>
+    <div class="ctrl-row tools" id="toolRow">
+      <div class="flip-wrap">
+        <button class="tool" id="btnTransform" title="旋转 / 翻转（点开选四个方向）">⇄<span class="tl">变换</span></button>
+        <div class="flip-pop" id="flipPop" hidden>
+          <button data-act="rotL"><i>↺</i>左转 90°</button>
+          <button data-act="rotR"><i>↻</i>右转 90°</button>
+          <button data-act="flipH"><i>⇋</i>水平翻转</button>
+          <button data-act="flipV"><i>⇵</i>垂直翻转</button>
+          <div class="fp-info" id="flipInfo">0° · 无镜像</div>
+        </div>
+      </div>
+      <button class="tool active" id="btnGrid" title="网格线">▦<span class="tl">网格</span></button>
       <div class="spacer"></div>
-      <button class="tool wide" id="btnDoodle" title="涂鸦">✎ 涂鸦</button>
-      <button class="tool wide" id="btnText" title="文字/花字">T 文字</button>
-      <button class="tool wide" id="btnSticker" title="贴纸表情">☺ 贴纸</button>
-      <button class="tool wide" id="btnWatermark" title="水印">💧 水印</button>
-      <button class="tool wide" id="btnErase" title="去水印">⌫ 去水印</button>
-      <button class="tool wide" id="btnShape" title="形状裁剪">◇ 形状</button>
-      <button class="tool wide" id="btnCutout" title="抠图">✂ 抠图</button>
-      <button class="tool wide" id="btnBg" title="背景颜色">🎨 背景</button>
+      <button class="tool" id="btnDoodle" title="涂鸦"><span class="ti">✎</span><span class="tl">涂鸦</span></button>
+      <button class="tool" id="btnText" title="文字/花字"><span class="ti">T</span><span class="tl">文字</span></button>
+      <button class="tool" id="btnSticker" title="贴纸表情"><span class="ti">☺</span><span class="tl">贴纸</span></button>
+      <button class="tool" id="btnWatermark" title="水印"><span class="ti">💧</span><span class="tl">水印</span></button>
+      <button class="tool" id="btnErase" title="去水印"><span class="ti">⌫</span><span class="tl">去水印</span></button>
+      <button class="tool" id="btnStamp" title="印章：仿制周边景物覆盖涂抹区"><span class="ti">🩹</span><span class="tl">印章</span></button>
+      <button class="tool" id="btnLayer" title="蒙版换脸 / 挖空垫层"><span class="ti">🧩</span><span class="tl">蒙版</span></button>
+      <button class="tool" id="btnShape" title="形状裁剪"><span class="ti">◇</span><span class="tl">形状</span></button>
+      <button class="tool" id="btnCutout" title="抠图 / 证件照换背景"><span class="ti">✂</span><span class="tl">抠图</span></button>
+      <button class="tool" id="btnRetouch" title="修图工具箱：瘦脸 / 大眼 / 腮红 / 口红 / 美白 / 祛痘"><span class="ti">✨</span><span class="tl">修图</span></button>
+      <button class="tool" id="btnBg" title="背景颜色"><span class="ti">🎨</span><span class="tl">背景</span></button>
     </div>
 
     <div class="ctrl-row export">
-      <select id="selFormat">
-        <option value="image/jpeg">JPG</option>
-        <option value="image/png">PNG</option>
-        <option value="application/pdf">PDF</option>
-      </select>
-      <select id="selQuality">
-        <option value="0.5">小文件</option>
-        <option value="0.8" selected>标准</option>
-        <option value="0.92">高清</option>
-        <option value="1">最高画质</option>
-      </select>
+      <div class="sel">
+        <button class="sel-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="导出格式">
+          <span class="sel-txt">JPG</span><span class="sel-arrow">▾</span>
+        </button>
+        <select id="selFormat" class="sel-native" tabindex="-1" aria-hidden="true">
+          <option value="image/jpeg">JPG</option>
+          <option value="image/png">PNG</option>
+          <option value="application/pdf">PDF</option>
+        </select>
+      </div>
+      <div class="sel">
+        <button class="sel-btn" type="button" aria-haspopup="listbox" aria-expanded="false" title="画质 / 体积">
+          <span class="sel-txt">标准</span><span class="sel-arrow">▾</span>
+        </button>
+        <select id="selQuality" class="sel-native" tabindex="-1" aria-hidden="true">
+          <option value="0.5">小文件</option>
+          <option value="0.8" selected>标准</option>
+          <option value="0.92">高清</option>
+          <option value="1">最高画质</option>
+        </select>
+      </div>
       <button class="btn-primary" id="btnExport">导出</button>
     </div>
   </section>
@@ -298,6 +527,7 @@ emoji-picker{
 <div class="sheet" id="doodleSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">涂鸦画笔</div>
     <div class="sheet-desc">在图片上自由绘制。再次点击涂鸦按钮退出。</div>
     <div class="cutout-row">
@@ -490,14 +720,188 @@ emoji-picker{
 <div class="sheet" id="eraseSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">去水印 / 涂抹修复</div>
-    <div class="sheet-desc">在需要移除的水印上涂抹，松手后自动修复。</div>
+    <div class="sheet-desc">在需要移除的水印上涂抹，松手后自动修复。修完可用「印章」把周边纹理盖过去更自然。</div>
     <div class="cutout-row">
       <label>笔刷大小 <b id="eraseSizeVal">24</b></label>
       <input type="range" id="eraseSize" min="8" max="120" value="24">
     </div>
     <div class="sheet-actions">
       <button class="btn-ghost" id="undoErase">撤销上一笔</button>
+      <button class="btn-primary" data-close>完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 印章面板 -->
+<div class="sheet" id="stampSheet" hidden>
+  <div class="sheet-mask" data-close></div>
+  <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
+    <div class="sheet-title">印章 · 仿制图章</div>
+    <div class="sheet-desc">先去水印涂抹，再用印章把旁边的墙面、发丝、衣料“复制”过来盖住白斑，边缘自动柔和过渡。</div>
+    <div class="gest-tip">① 点「取样」后在画面上点一块干净的邻近区域　② 回到要修补的地方涂抹，取样点会跟着笔刷同步移动</div>
+    <div class="cutout-row">
+      <label>笔刷大小 <b id="stampSizeVal">48</b></label>
+      <input type="range" id="stampSize" min="8" max="260" value="48">
+    </div>
+    <div class="cutout-row">
+      <label>边缘柔化 <b id="stampSoftVal">60</b>%</label>
+      <input type="range" id="stampSoft" min="0" max="100" value="60">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn-ghost" id="stampPick">🎯 取样</button>
+      <button class="btn-ghost" id="stampUndo">撤销上一笔</button>
+      <button class="btn-primary" data-close>完成</button>
+    </div>
+  </div>
+</div>
+
+<!-- 图层蒙版（换脸）面板 -->
+<div class="sheet" id="layerSheet" hidden>
+  <div class="sheet-mask" data-close></div>
+  <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
+    <div class="sheet-title">图层蒙版 · 换脸</div>
+    <div class="sheet-desc">底层垫一张脸，把上层原图的脸“挖空”，孔洞边缘羽化后两张图自然贴合。</div>
+
+    <div class="tabs" id="layerTabs">
+      <button class="tab active" data-lmode="under">🖼 垫层图</button>
+      <button class="tab" data-lmode="hole">⭕ 挖空</button>
+    </div>
+
+    <div class="tab-content" data-lcontent="under">
+      <input type="file" id="underFileInput" accept="image/*" hidden>
+      <button class="btn-upload" id="underUpload">📁 选择垫层图片（人脸 / 背景）</button>
+      <div class="seg" id="layerTargetSeg">
+        <button data-ltarget="under" class="active">调垫层</button>
+        <button data-ltarget="top">调上层图</button>
+      </div>
+      <div class="gest-tip">画面上拖框内移动、拖角缩放、拖上方圆点旋转；下面的滑块也能精确调。</div>
+      <div class="switch-row">
+        <span>垫层盖到最上层（互换上下）</span>
+        <label class="switch"><input type="checkbox" id="layerOnTop"><span class="slider"></span></label>
+      </div>
+      <div id="topLayerCtrls" hidden>
+        <div class="cutout-row">
+          <label>上层大小 <b id="topScaleVal">100</b>%</label>
+          <input type="range" id="topScale" min="10" max="300" value="100">
+        </div>
+        <div class="cutout-row">
+          <label>上层角度 <b id="topRotVal">0</b>°</label>
+          <input type="range" id="topRot" min="-180" max="180" value="0">
+        </div>
+      </div>
+      <div class="cutout-row">
+        <label>大小 <b id="underScaleVal">100</b>%</label>
+        <input type="range" id="underScale" min="20" max="300" value="100">
+      </div>
+      <div class="cutout-row">
+        <label>旋转 <b id="underRotVal">0</b>°</label>
+        <input type="range" id="underRot" min="-180" max="180" value="0">
+      </div>
+      <div class="cutout-row">
+        <label>柔和度 <b id="underSoftVal">0</b></label>
+        <input type="range" id="underSoft" min="0" max="24" value="0">
+      </div>
+      <div class="cutout-row">
+        <label>锐化 <b id="underSharpVal">12</b></label>
+        <input type="range" id="underSharp" min="0" max="100" value="12">
+      </div>
+      <div class="cutout-row">
+        <label>边缘羽化 <b id="underFeatherVal">10</b></label>
+        <input type="range" id="underFeather" min="0" max="60" value="10">
+      </div>
+      <div class="url-row">
+        <input type="text" class="text-input" id="underUrl" placeholder="或粘贴图片 URL…">
+        <button class="btn-primary" id="loadUnderUrl">加载</button>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-ghost" id="underRemove">移除垫层</button>
+        <button class="btn-primary" data-close>完成</button>
+      </div>
+    </div>
+
+    <div class="tab-content" data-lcontent="hole" hidden>
+      <div class="hint-box" id="holeHint">在上层原图上涂抹要“露出来”的地方（比如整张脸）。打开“复原笔”可以把涂掉的部分补回来。</div>
+      <div class="cutout-row">
+        <label>挖空笔刷 <b id="holeSizeVal">80</b></label>
+        <input type="range" id="holeSize" min="10" max="400" value="80">
+      </div>
+      <div class="cutout-row">
+        <label>边缘柔化 <b id="holeSoftVal">70</b>%</label>
+        <input type="range" id="holeSoft" min="0" max="100" value="70">
+      </div>
+      <div class="switch-row">
+        <span>复原笔（把挖掉的补回来）</span>
+        <label class="switch"><input type="checkbox" id="holeRestore"><span class="slider"></span></label>
+      </div>
+      <div class="sheet-actions">
+        <button class="btn-ghost" id="holeUndo">撤销上一笔</button>
+        <button class="btn-ghost" id="holeFeatherBtn">自动羽化</button>
+        <button class="btn-primary" data-close>完成</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 圈选浮动条（圈人像时面板收起，画布可涂） -->
+<div id="regionBar">
+  <span class="rb-tip">涂人像区域</span>
+  <input type="range" class="rb-size" id="rbSize" min="20" max="400" value="120" title="圈选笔刷大小">
+  <button class="rb-btn" id="rbErase" type="button">擦除</button>
+  <button class="rb-btn" id="rbUndo" type="button">撤销</button>
+  <button class="rb-btn" id="rbClear" type="button">清除</button>
+  <button class="rb-done" id="rbDone" type="button">完成</button>
+</div>
+
+<!-- ★ 修图工具箱 -->
+<div class="sheet" id="retouchSheet" hidden>
+  <div class="sheet-mask" data-close></div>
+  <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
+    <div class="sheet-title">修图工具箱</div>
+    <div class="sheet-desc">在画面上直接操作，每一步都能撤销。建议先把画布放大一点再修。</div>
+
+    <div class="retouch-grid" id="rtGrid">
+      <button class="rt-chip active" data-rt="slim"><i>👧</i>瘦脸</button>
+      <button class="rt-chip" data-rt="eye"><i>👁</i>大眼</button>
+      <button class="rt-chip" data-rt="blush"><i>🌸</i>腮红</button>
+      <button class="rt-chip" data-rt="lip"><i>💄</i>口红</button>
+      <button class="rt-chip" data-rt="whiten"><i>💡</i>美白</button>
+      <button class="rt-chip" data-rt="heal"><i>🩹</i>祛痘</button>
+      <button class="rt-chip" data-rt="scope"><i>⭕</i>圈范围</button>
+    </div>
+
+    <div class="cutout-row">
+      <label>笔刷大小 <b id="rtSizeVal">120</b></label>
+      <input type="range" id="rtSize" min="20" max="600" value="120">
+    </div>
+    <div class="cutout-row">
+      <label>强度 <b id="rtStrengthVal">50</b>%</label>
+      <input type="range" id="rtStrength" min="5" max="100" value="50">
+    </div>
+    <div class="cutout-row" id="rtColorRow" hidden>
+      <label>色泽 <b id="rtColorVal">#f0857f</b></label>
+      <input type="color" id="rtColor" value="#f0857f">
+    </div>
+    <div class="cutout-row" id="rtOpacityRow" hidden>
+      <label>透明度 <b id="rtOpacityVal">75</b>%</label>
+      <input type="range" id="rtOpacity" min="5" max="100" value="75">
+    </div>
+
+    <div class="cutout-row" id="rtScopeAlphaRow" hidden>
+      <label>圈选区域不透明度 <b id="rtScopeAlphaVal">0</b>%（越低越透明）</label>
+      <input type="range" id="rtScopeAlpha" min="0" max="100" value="0">
+    </div>
+    <button class="btn-beauty" id="rtBeautyBtn" hidden>✨ 一键美化（点一下 → 涂范围 → 自动生效）</button>
+
+    <button class="btn-primary rt-wide" id="rtWhitenBtn" hidden>一键美白</button>
+    <div class="hint-box" id="rtHint">👧 瘦脸：在脸侧按住，往脸中间推，推得越多越瘦。</div>
+
+    <div class="sheet-actions">
+      <button class="btn-ghost" id="rtUndo">撤销这一步</button>
       <button class="btn-primary" data-close>完成</button>
     </div>
   </div>
@@ -571,33 +975,64 @@ emoji-picker{
 <div class="sheet" id="cutoutSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
-    <div class="sheet-title">抠图</div>
-    <div class="sheet-desc">先一键自动抠图，再用笔刷精修。</div>
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
+    <div class="sheet-title">抠图 · 证件照换背景</div>
+    <div class="sheet-desc">先一键自动抠图，再用笔刷精修。证件照常用蓝／红／白底可直接点选。</div>
 
     <div class="tabs" id="cutoutTabs">
-      <button class="tab active" data-mode="auto">⚡ 自动</button>
+      <button class="tab active" data-mode="auto">⚡ 一键</button>
       <button class="tab" data-mode="keep">🖌️ 保留笔</button>
       <button class="tab" data-mode="remove">🧽 擦除笔</button>
     </div>
 
     <div class="tab-content" data-content="auto" id="cutoutAutoPanel">
-      <div class="cutout-row">
-        <label>容差 <b id="tolVal">25</b></label>
-        <input type="range" id="cutTol" min="5" max="80" value="25">
+  <div class="switch-row">
+    <span>圈选笔刷（手动圈范围，防抠过头）</span>
+    <label class="switch"><input type="checkbox" id="cutRegionOn"><span class="slider"></span></label>
+  </div>
+  <div id="cutRegionBox" hidden>
+    <div class="cutout-row">
+      <label>圈选笔刷 <b id="cutRegionSizeVal">120</b></label>
+      <input type="range" id="cutRegionSize" min="20" max="600" value="120">
+    </div>
+    <div class="row-2">
+      <button id="cutRegionErase">🧽 擦除圈选</button>
+      <button id="cutRegionClear">清除圈选</button>
+    </div>
+    <div class="seg" id="cutRegionMode">
+      <button data-rmode="keep" class="active">保留涂画区</button>
+      <button data-rmode="invert">反选涂画区</button>
+    </div>
+    <div class="gest-tip" id="cutRegionTip">保留涂画区：涂过的地方像素原样不动，其余全部透明；反选涂画区：涂过的地方变透明。圈外透明后想换底色，点工具栏「背景」即可。</div>
+  </div>
+  <button class="btn-region" id="btnRegionCut" hidden>✂ 只按圈选抠图（不自动识别）</button>
+  <div class="cutout-row">
+    <label>容差 <b id="tolVal">25</b></label>
+    <input type="range" id="cutTol" min="5" max="80" value="25">
+  </div>
+  <div class="cutout-row">
+    <label>证件照背景色</label>
+    <div class="quick-colors" id="quickColors">
+      <button class="qc" data-c="#ffffff" style="background:#fff"></button>
+      <button class="qc" data-c="#438edb" style="background:#438edb"></button>
+      <button class="qc" data-c="#d9001b" style="background:#d9001b"></button>
+      <button class="qc" data-c="#d9d9d9" style="background:#d9d9d9"></button>
+      <button class="qc" data-c="#a7c7e7" style="background:#a7c7e7"></button>
+      <button class="qc" data-c="#000000" style="background:#000"></button>
+      <label class="qc qc-custom"><input type="color" id="cutColor" value="#ffffff"></label>
+    </div>
+  </div>
+  <div class="cutout-row">
+    <label>边缘柔化 <b id="cutFeatherVal">2</b> px</label>
+    <input type="range" id="cutFeather" min="0" max="10" value="2">
+    <div style="font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5">
+      💡 发丝、衣领容易留白边，柔化 1~3px 后可再切到「保留笔 / 擦除笔」手动补一圈。
+    </div>
+  </div>
+  <button class="btn-primary" id="applyCutout" style="width:100%;height:44px;">一键抠图并换背景</button>
+      <div class="sheet-actions" style="margin-top:10px;">
+        <button class="btn-ghost" data-close>完成</button>
       </div>
-      <div class="cutout-row">
-        <label>新背景色</label>
-        <div class="quick-colors" id="quickColors">
-          <button class="qc" data-c="#ffffff" style="background:#fff"></button>
-          <button class="qc" data-c="#000000" style="background:#000"></button>
-          <button class="qc" data-c="#ef4444" style="background:#ef4444"></button>
-          <button class="qc" data-c="#3b82f6" style="background:#3b82f6"></button>
-          <button class="qc" data-c="#22c55e" style="background:#22c55e"></button>
-          <button class="qc" data-c="#f1f5f9" style="background:#f1f5f9"></button>
-          <label class="qc qc-custom"><input type="color" id="cutColor" value="#ffffff"></label>
-        </div>
-      </div>
-      <button class="btn-primary" id="applyCutout" style="width:100%;height:44px;">执行自动抠图</button>
     </div>
 
     <div class="tab-content" data-content="manual" id="cutoutManualPanel" hidden>
@@ -608,6 +1043,7 @@ emoji-picker{
         <label>笔刷大小 <b id="cutBrushVal">40</b></label>
         <input type="range" id="cutBrushSize" min="10" max="200" value="40">
       </div>
+      <div class="gest-tip">小屏也能直接涂：点右上角「⌄」可把面板收起，只留一条工具栏，画布看清了再动笔。</div>
       <div class="sheet-actions">
         <button class="btn-ghost" id="cutUndoBtn">撤销上一步</button>
         <button class="btn-primary" data-close>完成</button>
@@ -668,6 +1104,15 @@ let toastTimer;
 function toast(msg) {
   const el = $('#toast');
   el.textContent = msg;
+  const st = $('#stage');
+  if (st) {
+    const r = st.getBoundingClientRect();
+    el.style.left = Math.round(r.left + r.width / 2) + 'px';
+    const tip = document.getElementById('stageTip');
+    const tipOn = tip && !tip.hidden && !tip.classList.contains('fade');
+    el.style.top = Math.round(Math.max(8, r.top + (tipOn ? 46 : 10))) + 'px';
+    el.style.maxWidth = Math.max(200, Math.round(r.width - 20)) + 'px';
+  }
   el.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('show'), 1900);
@@ -731,6 +1176,31 @@ const state = {
     brushSize: 40,
     baseCanvas: null,
     history: [],
+    region: { on: false, mask: null, tint: null, tintDirty: true, size: 120, erase: false, mode: 'keep' },
+  },
+  /* ★ 新增：仿制图章 */
+  stamp: { size: 48, soft: 60, source: null, picking: false, history: [] },
+  /* ★ 新增：图层蒙版（换脸） */
+  layers: {
+    underlay: null,      // {img,imgW,imgH,x,y,w,h,rot,soft,sharpen,feather,proc,procKey}
+    holeSize: 80,
+    holeSoft: 70,
+    restore: false,
+    backup: null,        // 进入挖空前的原图备份（供复原笔使用）
+    history: [],
+    target: 'under',     // ★ 当前调整的层：'under' 垫层 / 'top' 上层图
+    underOnTop: false,   // ★ 垫层是否盖在上层图之上
+    umask: null,         // ★ 垫层的 alpha 蒙版（互换后挖空作用在垫层上）
+    umaskVer: 0,
+    umaskHistory: [],
+  },
+  /* ★ 新增：修图工具箱 */
+  retouch: {
+    tool: 'slim', size: 120, strength: 50, blush: '#f0857f', lip: '#c0435a', history: [],
+    opacity: 75,
+    scope: { on: false, mode: null, mask: null, tint: null, tintDirty: true, size: 90, erase: false,
+             clear: { active: false, base: null, alpha: 0 } },
+    beauty: { tool: null, base: null, mask: null, blobs: [] },
   },
 };
 
@@ -811,6 +1281,18 @@ btnRestore.onclick = () => {
   state.erase.history = [];
   state.cutout.baseCanvas = null;
   state.cutout.history = [];
+  state.stamp.source = null; state.stamp.picking = false; state.stamp.history = [];
+  state.layers.underlay = null; state.layers.backup = null; state.layers.history = [];
+  state.layers.target = 'top'; state.layers.underOnTop = false; state.layers.umaskHistory = [];
+  state.cutout.region.on = false; state.cutout.region.mask = null;
+  state.cutout.region.tint = null; state.cutout.region.tintDirty = true;
+  state.retouch.history = [];
+  state.retouch.scope.mask = null; state.retouch.scope.tint = null; state.retouch.scope.tintDirty = true;
+  state.retouch.beauty.base = null; state.retouch.beauty.mask = null; state.retouch.beauty.blobs = [];
+  state.cutout.region.mode = 'keep';
+  if ($('#cutRegionOn')) $('#cutRegionOn').checked = false;
+  if ($('#cutRegionBox')) $('#cutRegionBox').hidden = true;
+  if ($('#layerOnTop')) $('#layerOnTop').checked = false;
   fitImage();
   syncShapeUI();
   requestRender();
@@ -862,10 +1344,13 @@ function getCropRect() {
   return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
 }
 function fitView() {
-  const pad = 36;
+  /* 小屏/矮屏留白更小，画布尽量吃满；平板/桌面留出呼吸空间 */
+  const shortSide = Math.min(stageWrap.clientWidth, stageWrap.clientHeight);
+  const pad = shortSide < 480 ? 12 : (shortSide < 760 ? 20 : 32);
   const W = Math.max(stageWrap.clientWidth - pad * 2, 50);
   const H = Math.max(stageWrap.clientHeight - pad * 2, 50);
   state.viewScale = Math.min(W / state.cropW, H / state.cropH);
+  if (typeof updateToolFade === 'function') updateToolFade();
 }
 function coverScale() {
   if (!state.imgW || !state.imgH) return 1;
@@ -1033,6 +1518,19 @@ function drawStrokeOn(c, stroke, r) {
 }
 function drawDoodlesOn(c, r) { for (const d of state.doodles) drawStrokeOn(c, d, r); }
 
+/* 笔刷光圈（输出坐标转屏幕） */
+function drawBrushRing(c, ox, oy, radiusPx, color) {
+  const p = out2canvas(ox, oy);
+  c.save();
+  c.lineWidth = 2;
+  c.strokeStyle = color;
+  c.beginPath(); c.arc(p.x, p.y, Math.max(radiusPx, 3), 0, Math.PI * 2); c.stroke();
+  c.setLineDash([4, 4]);
+  c.strokeStyle = 'rgba(255,255,255,.75)';
+  c.beginPath(); c.arc(p.x, p.y, Math.max(radiusPx, 3), 0, Math.PI * 2); c.stroke();
+  c.restore();
+}
+
 function drawOverlaysOn(c, r) {
   const vs = state.viewScale;
   for (const o of state.overlays) {
@@ -1176,6 +1674,9 @@ function render() {
   if (state.bg === 'transparent') drawChecker(rc, r.x, r.y, r.w, r.h);
   else { rc.fillStyle = state.bg; rc.fillRect(r.x, r.y, r.w, r.h); }
 
+  /* ★ 垫层图：默认在上层图之下；互换后画到上层图之上 */
+  if (!isCompare && !(state.layers.underlay && state.layers.underOnTop)) drawUnderlayOn(rc, r);
+
   const icx = r.x + r.w / 2 + state.imgX * vs;
   const icy = r.y + r.h / 2 + state.imgY * vs;
   rc.save();
@@ -1188,6 +1689,37 @@ function render() {
     rc.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
   }
   rc.restore();
+
+  if (!isCompare && state.layers.underlay && state.layers.underOnTop) drawUnderlayOn(rc, r);
+
+  /* ★ 圈选保留区：半透明绿色覆盖 */
+  const scR = state.retouch.scope;
+  if (!isCompare && state.mode === 'retouch' && (scR.on || state.retouch.tool === 'scope') && scR.mask
+      && (!scR.clear.active || !!rtStroke)) {
+    const st2 = scopeTintCanvas();
+    if (st2) {
+      rc.save();
+      rc.globalAlpha = 0.55;
+      rc.translate(icx, icy);
+      rc.rotate(state.rot * Math.PI / 180);
+      rc.scale(state.imgScale * vs * state.flipH, state.imgScale * vs * state.flipV);
+      rc.drawImage(st2, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+      rc.restore();
+    }
+  }
+
+  if (!isCompare && state.cutout.painting && state.cutout.region.on) {
+    const tint = regionTintCanvas();
+    if (tint) {
+      rc.save();
+      rc.globalAlpha = 0.6;
+      rc.translate(icx, icy);
+      rc.rotate(state.rot * Math.PI / 180);
+      rc.scale(state.imgScale * vs * state.flipH, state.imgScale * vs * state.flipV);
+      rc.drawImage(tint, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+      rc.restore();
+    }
+  }
 
   if (!isCompare) {
     drawDoodlesOn(rc, r);
@@ -1226,6 +1758,46 @@ function render() {
       rc.stroke();
       rc.restore();
     }
+
+    /* ★ 印章：取样十字 + 笔刷圈 */
+    if (state.mode === 'stamp') {
+      const src = state.stamp.source;
+      if (src) {
+        const o = img2out(src.x, src.y);
+        const sp = out2canvas(o.x, o.y);
+        const rp = Math.max(6, state.stamp.size / 2 * vs * 0.9);
+        rc.save();
+        rc.setLineDash([5, 4]);
+        rc.lineWidth = 1.5;
+        rc.strokeStyle = 'rgba(56,189,248,.95)';
+        rc.beginPath(); rc.arc(sp.x, sp.y, rp, 0, Math.PI * 2); rc.stroke();
+        rc.setLineDash([]);
+        rc.beginPath();
+        rc.moveTo(sp.x - 9, sp.y); rc.lineTo(sp.x + 9, sp.y);
+        rc.moveTo(sp.x, sp.y - 9); rc.lineTo(sp.x, sp.y + 9);
+        rc.stroke();
+        rc.restore();
+      }
+      if (brushCursor.visible) {
+        drawBrushRing(rc, brushCursor.x, brushCursor.y, state.stamp.size / 2 * vs, 'rgba(56,189,248,.95)');
+      }
+    }
+    /* ★ 修图笔刷圈 */
+    if (state.mode === 'retouch' && brushCursor.visible) {
+      const rtScope = state.retouch.scope.on || state.retouch.tool === 'scope';
+      const rtCol = rtScope ? 'rgba(96,165,250,.95)'
+        : state.retouch.tool === 'heal' ? 'rgba(34,197,94,.95)'
+        : state.retouch.tool === 'lip' ? 'rgba(244,63,94,.95)' : 'rgba(129,140,248,.95)';
+      const rtR = (rtScope ? state.retouch.scope.size : state.retouch.size) / 2 * vs;
+      drawBrushRing(rc, brushCursor.x, brushCursor.y, rtR, rtCol);
+    }
+    /* ★ 挖空笔刷圈 */
+    if (state.mode === 'hole' && brushCursor.visible) {
+      drawBrushRing(rc, brushCursor.x, brushCursor.y, state.layers.holeSize / 2 * vs,
+        state.layers.restore ? 'rgba(34,197,94,.95)' : 'rgba(251,146,60,.95)');
+    }
+    /* ★ 双层调整框（当前选中层） */
+    if (state.mode === 'underlay' || state.mode === 'hole') drawLayerFrames(rc);
   }
   rc.restore();
 
@@ -1308,7 +1880,7 @@ function render() {
   ctx.stroke();
   ctx.restore();
 
-  if (!isTouchDevice && state.mode === 'crop' && isPlainRect() && !isCompare) {
+  if (!isTouchDevice && state.mode === 'crop' && isPlainRect() && !isCompare && !state.cutout.painting) {
     const cs = [[r.x, r.y], [r.x + r.w, r.y], [r.x, r.y + r.h], [r.x + r.w, r.y + r.h]];
     ctx.save();
     for (const [x, y] of cs) {
@@ -1442,9 +2014,13 @@ function setImage(img, w, h) {
     : '拖动图片移动 · 拖拽四角圆点缩放 · 滚轮缩放';
   stageTip.classList.remove('fade');
   setTimeout(() => stageTip.classList.add('fade'), 3200);
-  fitView();
-  fitImage();
-  requestRender();
+  /* 工具栏出现后舞台会变矮，等一帧按真实尺寸重算，避免图片不居中 */
+  requestAnimationFrame(() => {
+    syncCanvasSize();
+    fitView();
+    fitImage();
+    requestRender();
+  });
 }
 function loadFile(file) {
   if (!file) return;
@@ -1474,6 +2050,10 @@ function loadImage(file) {
     state.bg = '#ffffff';
     state.cutout.baseCanvas = null;
     state.cutout.history = [];
+    state.stamp.source = null; state.stamp.picking = false; state.stamp.history = [];
+    state.layers.underlay = null; state.layers.backup = null; state.layers.history = [];
+    state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
+    closeAllSheets();
     setImage(img, img.naturalWidth, img.naturalHeight);
     originalSnapshot = { img, imgW: img.naturalWidth, imgH: img.naturalHeight };
     URL.revokeObjectURL(url);
@@ -1606,6 +2186,21 @@ function out2img(ox, oy) {
   const sy = ry / (state.imgScale * state.flipV);
   return { x: state.imgW / 2 + sx, y: state.imgH / 2 + sy };
 }
+/* 图片坐标 → 输出坐标（out2img 的逆运算，用于画取样点等标记） */
+function img2out(ix, iy) {
+  const sx = (ix - state.imgW / 2) * state.imgScale * state.flipH;
+  const sy = (iy - state.imgH / 2) * state.imgScale * state.flipV;
+  const rad = state.rot * Math.PI / 180;
+  const cos = Math.cos(rad), sin = Math.sin(rad);
+  const dx = sx * cos - sy * sin;
+  const dy = sx * sin + sy * cos;
+  return { x: state.cropW / 2 + state.imgX + dx, y: state.cropH / 2 + state.imgY + dy };
+}
+/* 画布像素 → 图片像素（先转输出坐标再转图片坐标，避免固定的留白偏移） */
+function canvas2img(cx, cy) {
+  const o = canvas2out(cx, cy);
+  return out2img(o.x, o.y);
+}
 function ensureCanvasImage() {
   if (!state.img) return;
   if (state.img instanceof HTMLCanvasElement) return;
@@ -1634,6 +2229,10 @@ function paintKeepAt(x, y, r) {
   if (!(state.img instanceof HTMLCanvasElement)) return;
   const base = state.cutout.baseCanvas;
   if (!base) return;
+  restoreCircleFrom(base, x, y, r);
+}
+/* 从备份图上按圆形（边缘羽化）恢复一块内容：保留笔、复原笔共用 */
+function restoreCircleFrom(base, x, y, r) {
   const imgCtx = state.img.getContext('2d');
 
   const sx = Math.max(0, Math.floor(x - r));
@@ -1680,7 +2279,7 @@ function startCutoutStroke(e) {
   if (state.cutout.history.length > 20) state.cutout.history.shift();
 
   const p = getLocal(e);
-  const imgP = out2img(p.x, p.y);
+  const imgP = canvas2img(p.x, p.y);
   cutoutStroke = { lastX: imgP.x, lastY: imgP.y };
   paintCutoutAt(imgP.x, imgP.y);
   requestRender();
@@ -1688,7 +2287,7 @@ function startCutoutStroke(e) {
 function continueCutoutStroke(e) {
   if (!cutoutStroke) return;
   const p = getLocal(e);
-  const imgP = out2img(p.x, p.y);
+  const imgP = canvas2img(p.x, p.y);
   const dx = imgP.x - cutoutStroke.lastX;
   const dy = imgP.y - cutoutStroke.lastY;
   const dist = Math.hypot(dx, dy);
@@ -1715,11 +2314,40 @@ canvas.addEventListener('pointerdown', e => {
     cutoutCursor.x = out.x;
     cutoutCursor.y = out.y;
     cutoutCursor.visible = true;
-    startCutoutStroke(e);
+    if (state.cutout.region.on) regionBegin(e); else startCutoutStroke(e);
     return;
   }
 
   const p = getLocal(e);
+
+  /* ★ 修图工具箱 */
+  if (state.mode === 'retouch') {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    rtBegin(e);
+    return;
+  }
+  /* ★ 印章 */
+  if (state.mode === 'stamp') {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    stampBegin(e);
+    return;
+  }
+  /* ★ 挖空 */
+  if (state.mode === 'hole') {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    holeBegin(e);
+    return;
+  }
+  /* ★ 双层：移动 / 拖角缩放 / 拖上方圆点旋转 */
+  if (state.mode === 'underlay') {
+    e.preventDefault();
+    canvas.setPointerCapture(e.pointerId);
+    beginLayerGesture(p);
+    return;
+  }
 
   if (state.mode === 'doodle') {
     canvas.setPointerCapture(e.pointerId);
@@ -1837,12 +2465,21 @@ canvas.addEventListener('pointerdown', e => {
 canvas.addEventListener('pointermove', e => {
   const p = getLocal(e);
 
+  if (state.mode === 'retouch') { rtMove(e); return; }
+  if (state.mode === 'stamp') { stampMove(e); return; }
+  if (state.mode === 'hole') { holeMove(e); return; }
+  if (state.mode === 'underlay') {
+    if (layerGesture) layerGestureMove(p);
+    return;
+  }
+
   if (state.cutout.painting) {
     const out = canvas2out(p.x, p.y);
     cutoutCursor.x = out.x;
     cutoutCursor.y = out.y;
     cutoutCursor.visible = true;
-    if (cutoutStroke) continueCutoutStroke(e);
+    if (state.cutout.region.on) { if (regionStroke) regionMove(e); else requestRender(); }
+    else if (cutoutStroke) continueCutoutStroke(e);
     else requestRender();
     return;
   }
@@ -1956,8 +2593,33 @@ canvas.addEventListener('pointermove', e => {
 });
 
 function endPointer(e) {
+  if (state.cutout.painting && state.cutout.region.on && regionStroke) {
+    regionEnd();
+    pointers.delete(e.pointerId);
+    return;
+  }
+  if (state.mode === 'retouch' && rtStroke) {
+    rtEnd();
+    pointers.delete(e.pointerId);
+    return;
+  }
   if (state.cutout.painting && cutoutStroke) {
     endCutoutStroke();
+    pointers.delete(e.pointerId);
+    return;
+  }
+  if (state.mode === 'stamp' && stampStroke) {
+    stampEnd();
+    pointers.delete(e.pointerId);
+    return;
+  }
+  if (state.mode === 'hole' && holeStroke) {
+    holeEnd();
+    pointers.delete(e.pointerId);
+    return;
+  }
+  if (state.mode === 'underlay' && layerGesture) {
+    layerGestureEnd();
     pointers.delete(e.pointerId);
     return;
   }
@@ -1997,6 +2659,7 @@ canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
 canvas.addEventListener('pointerleave', () => {
   if (state.cutout.painting) { cutoutCursor.visible = false; requestRender(); }
+  if (state.mode === 'stamp' || state.mode === 'hole' || state.mode === 'retouch') { brushCursor.visible = false; requestRender(); }
   if (pointers.size === 0 && hoverCorner !== -1) { hoverCorner = -1; requestRender(); }
 });
 
@@ -2121,12 +2784,62 @@ $('#applyCustomSize').onclick = () => {
 };
 
 /* =========================================================
-   基本工具
+   基本工具 / 旋转翻转（收纳为一个按钮 + 弹出面板）
 ========================================================= */
-$('#btnRotL').onclick = () => { pushHistory(); state.rot -= 90; requestRender(); };
-$('#btnRotR').onclick = () => { pushHistory(); state.rot += 90; requestRender(); };
-$('#btnFlipH').onclick = () => { pushHistory(); state.flipH *= -1; requestRender(); };
-$('#btnFlipV').onclick = () => { pushHistory(); state.flipV *= -1; requestRender(); };
+const flipPop = $('#flipPop');
+const btnTransform = $('#btnTransform');
+
+function updateFlipInfo() {
+  const deg = ((state.rot % 360) + 360) % 360;
+  const mirror = (state.flipH < 0 ? '水平镜像' : '') + (state.flipV < 0 ? '垂直镜像' : '');
+  $('#flipInfo').textContent = `${deg}° · ${mirror || '无镜像'}`;
+}
+function openFlipPop() {
+  const r = btnTransform.getBoundingClientRect();
+  flipPop.hidden = false;
+  const pw = flipPop.offsetWidth || 186;
+  const ph = flipPop.offsetHeight || 204;
+  const pad = 10;
+  flipPop.style.left = clamp(r.left + r.width / 2, pw / 2 + pad, window.innerWidth - pw / 2 - pad) + 'px';
+  /* 默认在按钮上方展开；上方放不下就翻到按钮下方，保证整块都在屏内 */
+  const upBottom = r.top - 8;
+  const fitsAbove = (upBottom - ph) >= pad;
+  flipPop.style.top = fitsAbove ? (upBottom - ph + ph) + 'px' : (r.bottom + 8 + ph) + 'px';
+  updateFlipInfo();
+}
+function closeFlipPop() {
+  flipPop.hidden = true;
+  btnTransform.classList.remove('active');
+}
+btnTransform.onclick = e => {
+  e.stopPropagation();
+  if (flipPop.hidden) { openFlipPop(); btnTransform.classList.add('active'); }
+  else closeFlipPop();
+};
+flipPop.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  pushHistory();
+  const act = b.dataset.act;
+  if (act === 'rotL') state.rot -= 90;
+  else if (act === 'rotR') state.rot += 90;
+  else if (act === 'flipH') state.flipH *= -1;
+  else if (act === 'flipV') state.flipV *= -1;
+  requestRender();
+  updateFlipInfo();
+  toast({
+    rotL: '已左转 90°', rotR: '已右转 90°',
+    flipH: '已水平翻转', flipV: '已垂直翻转',
+  }[act] || '已变换');
+  closeFlipPop();
+});
+document.addEventListener('pointerdown', e => {
+  if (flipPop.hidden) return;
+  if (e.target.closest('#flipPop') || e.target.closest('#btnTransform')) return;
+  closeFlipPop();
+});
+window.addEventListener('resize', () => closeFlipPop());
+
 $('#btnGrid').onclick = function () {
   state.grid = !state.grid;
   this.classList.toggle('active', state.grid);
@@ -2233,6 +2946,11 @@ function syncCutoutTab(mode) {
     else if (content === 'manual') c.hidden = mode === 'auto';
   });
   if (mode === 'keep' || mode === 'remove') {
+    if (state.cutout.region.on) {
+      state.cutout.region.on = false;
+      if ($('#cutRegionOn')) $('#cutRegionOn').checked = false;
+      if ($('#cutRegionBox')) $('#cutRegionBox').hidden = true;
+    }
     state.cutout.painting = true;
     state.cutout.mode = mode;
     ensureCanvasImage();
@@ -2242,9 +2960,13 @@ function syncCutoutTab(mode) {
     $('#manualHint').textContent = mode === 'keep'
       ? '🖌️ 保留笔：涂抹区域恢复为原图内容'
       : '🧽 擦除笔：涂抹区域变为透明';
+    /* 小屏：面板改成底部停靠条，不遮住画布，方便直接涂 */
+    openSheet('#cutoutSheet', true);
+    toast(mode === 'keep' ? '直接在外圈涂抹补回发丝/衣领' : '直接涂抹多余的背景');
   } else {
     state.cutout.painting = false;
     cutoutCursor.visible = false;
+    openSheet('#cutoutSheet');
   }
   requestRender();
 }
@@ -2309,12 +3031,16 @@ $('#applyCutout').onclick = async () => {
   if (!state.img) return;
   const tol = +$('#cutTol').value;
   const newBg = $('#cutColor').value;
+  const feather = +($('#cutFeather') ? $('#cutFeather').value : 0);
   showLoading('正在抠图…');
   await nextFrame();
   try {
     pushHistory();
     const cv = buildOutputCanvas('transparent', true);
     removeBackground(cv, tol);
+    if (feather > 0) blurAlphaChannel(cv, feather);
+    /* ★ 圈选：圈外一律剔除，只留圈内 */
+    applyRegionMaskToCanvas(cv);
     state.img = cv;
     state.imgW = cv.width;
     state.imgH = cv.height;
@@ -2325,7 +3051,7 @@ $('#applyCutout').onclick = async () => {
     state.cutout.history = [];
     requestRender();
     hideLoading();
-    toast('自动抠图完成，可切换"保留/擦除"继续精修');
+    toast('已换好背景，可切到「保留笔 / 擦除笔」手动微调');
   } catch (err) { console.error(err); hideLoading(); toast('抠图失败'); }
 };
 
@@ -2339,12 +3065,20 @@ function removeBackground(cv, tolerance) {
   const step = Math.max(1, Math.floor(Math.min(w, h) / 120));
   for (let x = 0; x < w; x += step) samples.push([0, x], [h - 1, x]);
   for (let y = 0; y < h; y += step) samples.push([y, 0], [y, w - 1]);
-  let rSum = 0, gSum = 0, bSum = 0, n = 0;
+  /* 用“出现最多的边缘颜色”代替平均值：证件照肩膀压到底边时不会把背景色带偏 */
+  const buckets = new Map();
   for (const [y, x] of samples) {
     const i = (y * w + x) * 4;
-    rSum += d[i]; gSum += d[i + 1]; bSum += d[i + 2]; n++;
+    const key = ((d[i] >> 4) << 8) | ((d[i + 1] >> 4) << 4) | (d[i + 2] >> 4);
+    let bk = buckets.get(key);
+    if (!bk) { bk = { n: 0, r: 0, g: 0, b: 0 }; buckets.set(key, bk); }
+    bk.n++; bk.r += d[i]; bk.g += d[i + 1]; bk.b += d[i + 2];
   }
-  const sr = rSum / n, sg = gSum / n, sb = bSum / n;
+  let major = null;
+  for (const bk of buckets.values()) if (!major || bk.n > major.n) major = bk;
+  const sr = major ? major.r / major.n : 255;
+  const sg = major ? major.g / major.n : 255;
+  const sb = major ? major.b / major.n : 255;
 
   const maxDist = 441.67 * Math.pow(clamp(tolerance, 0, 100) / 100, 2.0);
   const maxDist2 = maxDist * maxDist;
@@ -2409,8 +3143,15 @@ function removeBackground(cv, tolerance) {
 function exitMode(newMode) {
   state.mode = newMode;
   currentStroke = null;
+  stampStroke = null;
+  holeStroke = null;
+  underDrag = null;
+  brushCursor.visible = false;
   $('#btnDoodle').classList.toggle('active', newMode === 'doodle');
   $('#btnErase').classList.toggle('active', newMode === 'erase');
+  $('#btnStamp').classList.toggle('active', newMode === 'stamp');
+  $('#btnRetouch').classList.toggle('active', newMode === 'retouch');
+  $('#btnLayer').classList.toggle('active', newMode === 'hole' || newMode === 'underlay');
   if (newMode !== 'crop') {
     state.cutout.painting = false;
     cutoutCursor.visible = false;
@@ -2420,14 +3161,18 @@ function exitMode(newMode) {
   requestRender();
 }
 function closeAllSheets() {
-  document.querySelectorAll('.sheet').forEach(s => s.hidden = true);
+  document.querySelectorAll('.sheet').forEach(s => {
+    s.hidden = true;
+    s.classList.remove('dock', 'collapsed');
+  });
+  syncStageForDock();
 }
 
 $('#btnDoodle').onclick = () => {
   if (!state.img) return;
-  if (state.mode === 'doodle') { exitMode('crop'); return; }
+  if (state.mode === 'doodle') { closeSheet('#doodleSheet'); exitMode('crop'); return; }
   exitMode('doodle');
-  openSheet('#doodleSheet');
+  openSheet('#doodleSheet', true);
 };
 $('#brushSize').addEventListener('input', e => {
   state.doodle.width = +e.target.value;
@@ -2712,9 +3457,32 @@ $('#applyWatermark').onclick = () => {
 ========================================================= */
 $('#btnErase').onclick = () => {
   if (!state.img) return;
-  if (state.mode === 'erase') { exitMode('crop'); return; }
+  if (state.mode === 'erase') { closeSheet('#eraseSheet'); exitMode('crop'); return; }
   exitMode('erase');
-  openSheet('#eraseSheet');
+  openSheet('#eraseSheet', true);
+};
+
+/* ★ 印章按钮 */
+$('#btnStamp').onclick = () => {
+  if (!state.img) return;
+  ensureCanvasImage();
+  if (state.mode === 'stamp') { closeSheet('#stampSheet'); exitMode('crop'); return; }
+  exitMode('stamp');
+  openSheet('#stampSheet', true);
+  $('#stampSizeVal').textContent = state.stamp.size;
+  $('#stampSoftVal').textContent = state.stamp.soft;
+};
+
+/* ★ 蒙版按钮 */
+$('#btnLayer').onclick = () => {
+  if (!state.img) return;
+  ensureCanvasImage();
+  if (state.mode === 'hole' || state.mode === 'underlay') {
+    closeSheet('#layerSheet'); exitMode('crop'); return;
+  }
+  closeAllSheets();
+  const mode = state.layers.underlay ? 'hole' : 'under';
+  syncLayerTab(mode);
 };
 $('#eraseSize').addEventListener('input', e => {
   state.erase.size = +e.target.value;
@@ -2743,7 +3511,7 @@ async function applyEraseStroke(stroke) {
     const octx = oc.getContext('2d');
     octx.drawImage(state.img, 0, 0);
 
-    const imgPoints = stroke.points.map(p => out2img(p.x, p.y));
+    const imgPoints = stroke.points.map(p => canvas2img(p.x, p.y));
     const radiusInImg = state.erase.size / state.imgScale;
 
     let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -2847,21 +3615,1742 @@ function inpaintRegion(d, mask, bw, bh, iterations) {
 }
 
 /* =========================================================
+   ★ 新增：仿制图章（印章）
+========================================================= */
+const stampPatchCanvas = document.createElement('canvas');
+let stampStroke = null;
+const brushCursor = { x: 0, y: 0, visible: false };
+
+function stampDab(dx, dy) {
+  const s = state.stamp;
+  const src = stampStroke.srcCanvas;
+  const r = s.size / 2;                 // 输出坐标半径
+  if (!src) return;
+  const sx = dx + stampStroke.offsetX;
+  const sy = dy + stampStroke.offsetY;
+  const d = Math.max(2, Math.round(r * 2));
+
+  if (stampPatchCanvas.width !== d || stampPatchCanvas.height !== d) {
+    stampPatchCanvas.width = d; stampPatchCanvas.height = d;
+  }
+  const pc = stampPatchCanvas.getContext('2d');
+  pc.clearRect(0, 0, d, d);
+  try { pc.drawImage(src, sx - r, sy - r, r * 2, r * 2, 0, 0, d, d); } catch (e) { return; }
+
+  /* 圆形羽化遮罩：soft 越大边缘越柔 */
+  const hard = clamp(1 - s.soft / 100, 0.04, 0.98);
+  const g = pc.createRadialGradient(d / 2, d / 2, 0, d / 2, d / 2, d / 2);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(hard, 'rgba(0,0,0,1)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  pc.globalCompositeOperation = 'destination-in';
+  pc.fillStyle = g;
+  pc.beginPath(); pc.arc(d / 2, d / 2, d / 2, 0, Math.PI * 2); pc.fill();
+  pc.globalCompositeOperation = 'source-over';
+
+  const ictx = state.img.getContext('2d');
+  ictx.drawImage(stampPatchCanvas, dx - r, dy - r, d, d);
+}
+
+function stampBegin(e) {
+  const p = getLocal(e);
+  const ip = canvas2img(p.x, p.y);
+
+  if (!state.stamp.picking && state.stamp.source) ensureCanvasImage();
+
+  if (state.stamp.picking) {
+    state.stamp.source = { x: ip.x, y: ip.y };
+    state.stamp.picking = false;
+    const btn = $('#stampPick'); if (btn) btn.classList.remove('active');
+    toast('取样点已设置，开始涂抹要修补的位置');
+    requestRender();
+    return;
+  }
+  if (!state.stamp.source) {
+    toast('先点「🎯 取样」，在干净的区域点一下');
+    return;
+  }
+  stampStroke = {
+    srcCanvas: cloneCanvas(state.img),
+    offsetX: state.stamp.source.x - ip.x,
+    offsetY: state.stamp.source.y - ip.y,
+    lastX: ip.x, lastY: ip.y,
+  };
+  state.stamp.history.push(cloneCanvas(state.img));
+  if (state.stamp.history.length > 8) state.stamp.history.shift();
+  stampDab(ip.x, ip.y);
+  const out = canvas2out(p.x, p.y);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  requestRender();
+}
+function stampMove(e) {
+  const p = getLocal(e);
+  const out = canvas2out(p.x, p.y);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  if (!stampStroke) { requestRender(); return; }
+  const ip = canvas2img(p.x, p.y);
+  const dx = ip.x - stampStroke.lastX;
+  const dy = ip.y - stampStroke.lastY;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(1, state.stamp.size * 0.18);
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    stampDab(stampStroke.lastX + dx * t, stampStroke.lastY + dy * t);
+  }
+  stampStroke.lastX = ip.x;
+  stampStroke.lastY = ip.y;
+  requestRender();
+}
+function stampEnd() { stampStroke = null; }
+
+$('#stampSize').addEventListener('input', e => {
+  state.stamp.size = +e.target.value;
+  $('#stampSizeVal').textContent = e.target.value;
+  requestRender();
+});
+$('#stampSoft').addEventListener('input', e => {
+  state.stamp.soft = +e.target.value;
+  $('#stampSoftVal').textContent = e.target.value;
+});
+$('#stampPick').onclick = () => {
+  state.stamp.picking = !state.stamp.picking;
+  $('#stampPick').classList.toggle('active', state.stamp.picking);
+  toast(state.stamp.picking ? '请在画面上点一下干净的取样区域' : '已取消取样');
+};
+$('#stampUndo').onclick = () => {
+  if (!state.stamp.history.length) { toast('没有可撤销的笔触'); return; }
+  const prev = state.stamp.history.pop();
+  state.img = prev;
+  state.imgW = prev.width;
+  state.imgH = prev.height;
+  requestRender();
+  toast('已撤销上一笔');
+};
+
+/* =========================================================
+   ★ 新增：图层蒙版（挖空 + 垫层换脸）
+========================================================= */
+let holeStroke = null;
+let underDrag = null;
+
+/* 圆形区域从备份恢复（复原笔） */
+function paintHoleAt(x, y) {
+  const ictx = state.img.getContext('2d');
+  const r = state.layers.holeSize / 2 / state.imgScale;
+
+  if (state.layers.restore) {
+    if (state.layers.backup) restoreCircleFrom(state.layers.backup, x, y, r);
+    return;
+  }
+  const hard = clamp(1 - state.layers.holeSoft / 100, 0.05, 0.98);
+  ictx.save();
+  ictx.globalCompositeOperation = 'destination-out';
+  const g = ictx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(0,0,0,1)');
+  g.addColorStop(hard, 'rgba(0,0,0,1)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  ictx.fillStyle = g;
+  ictx.beginPath(); ictx.arc(x, y, r, 0, Math.PI * 2); ictx.fill();
+  ictx.restore();
+}
+
+function holeUsesUnder() { return !!(state.layers.underOnTop && state.layers.underlay); }
+function holeBegin(e) {
+  ensureCanvasImage();
+  const under = holeUsesUnder();
+  if (under) {
+    ensureUnderMask();
+    state.layers.umaskHistory.push(cloneCanvas(state.layers.underlay.mask));
+    if (state.layers.umaskHistory.length > 10) state.layers.umaskHistory.shift();
+  } else {
+    if (!state.layers.backup) state.layers.backup = cloneCanvas(state.img);
+    state.layers.history.push(cloneCanvas(state.img));
+    if (state.layers.history.length > 12) state.layers.history.shift();
+  }
+  const p = getLocal(e);
+  const ip = canvas2img(p.x, p.y);
+  const out = canvas2out(p.x, p.y);
+  holeStroke = { lastX: ip.x, lastY: ip.y, lastOx: out.x, lastOy: out.y, under };
+  if (under) paintHoleUnderAt(out.x, out.y, state.layers.restore);
+  else paintHoleAt(ip.x, ip.y);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  requestRender();
+}
+function holeMove(e) {
+  const p = getLocal(e);
+  const out = canvas2out(p.x, p.y);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  if (!holeStroke) { requestRender(); return; }
+  const ip = canvas2img(p.x, p.y);
+  if (holeStroke.under) {
+    const dx = out.x - holeStroke.lastOx, dy = out.y - holeStroke.lastOy;
+    const dist = Math.hypot(dx, dy);
+    const step = Math.max(1, state.layers.holeSize * 0.18);
+    const steps = Math.max(1, Math.ceil(dist / step));
+    for (let i = 1; i <= steps; i++) {
+      const t = i / steps;
+      paintHoleUnderAt(holeStroke.lastOx + dx * t, holeStroke.lastOy + dy * t, state.layers.restore);
+    }
+    holeStroke.lastOx = out.x; holeStroke.lastOy = out.y;
+    requestRender();
+    return;
+  }
+  const dx = ip.x - holeStroke.lastX;
+  const dy = ip.y - holeStroke.lastY;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(1, state.layers.holeSize * 0.18);
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 1; i <= steps; i++) {
+    const t = i / steps;
+    paintHoleAt(holeStroke.lastX + dx * t, holeStroke.lastY + dy * t);
+  }
+  holeStroke.lastX = ip.x;
+  holeStroke.lastY = ip.y;
+  requestRender();
+}
+function holeEnd() { holeStroke = null; }
+
+/* 用方形卷积给画布加锐化（usm 近似） */
+function applySharpenCanvas(cv, amount) {
+  const w = cv.width, h = cv.height;
+  if (w < 3 || h < 3) return;
+  const c = cv.getContext('2d');
+  const id = c.getImageData(0, 0, w, h);
+  const d = id.data;
+  const out = new Uint8ClampedArray(d);
+  const k = clamp(amount, 0, 1) * 1.15;
+  for (let y = 1; y < h - 1; y++) {
+    const row = y * w;
+    for (let x = 1; x < w - 1; x++) {
+      const i = (row + x) * 4;
+      for (let ch = 0; ch < 3; ch++) {
+        const center = d[i + ch];
+        const blur = (d[i - 4 + ch] + d[i + 4 + ch] + d[i - w * 4 + ch] + d[i + w * 4 + ch]) / 4;
+        out[i + ch] = center + (center - blur) * k;
+      }
+    }
+  }
+  c.putImageData(new ImageData(out, w, h), 0, 0);
+}
+
+/* 只模糊 alpha 通道：让挖空/抠图的边缘自然过渡 */
+function blurAlphaChannel(cv, radius, passes = 2) {
+  const r = Math.round(radius);
+  if (r <= 0) return;
+  const w = cv.width, h = cv.height;
+  const c = cv.getContext('2d');
+  const id = c.getImageData(0, 0, w, h);
+  const d = id.data;
+  let a = new Float32Array(w * h);
+  for (let i = 0; i < w * h; i++) a[i] = d[i * 4 + 3];
+  const tmp = new Float32Array(w * h);
+  const prefix = new Float64Array(Math.max(w, h) + 1);
+
+  for (let pass = 0; pass < passes; pass++) {
+    // 横向
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      prefix[0] = 0;
+      for (let x = 0; x < w; x++) prefix[x + 1] = prefix[x] + a[row + x];
+      for (let x = 0; x < w; x++) {
+        const l = Math.max(0, x - r), rr = Math.min(w - 1, x + r);
+        tmp[row + x] = (prefix[rr + 1] - prefix[l]) / (rr - l + 1);
+      }
+    }
+    // 纵向
+    for (let x = 0; x < w; x++) {
+      prefix[0] = 0;
+      for (let y = 0; y < h; y++) prefix[y + 1] = prefix[y] + tmp[y * w + x];
+      for (let y = 0; y < h; y++) {
+        const t = Math.max(0, y - r), b = Math.min(h - 1, y + r);
+        a[y * w + x] = (prefix[b + 1] - prefix[t]) / (b - t + 1);
+      }
+    }
+  }
+  for (let i = 0; i < w * h; i++) d[i * 4 + 3] = Math.round(a[i]);
+  c.putImageData(id, 0, 0);
+}
+
+function underlayProc(u) {
+  const key = `${u.soft}|${u.sharpen}|${u.feather}|${u.imgW}|${u.mask ? (u.maskVer || 0) : 'x'}`;
+  if (u.proc && u.procKey === key) return u.proc;
+  const cv = document.createElement('canvas');
+  cv.width = u.imgW; cv.height = u.imgH;
+  const c = cv.getContext('2d');
+  if (u.soft > 0) c.filter = `blur(${u.soft}px)`;
+  c.drawImage(u.img, 0, 0, u.imgW, u.imgH);
+  c.filter = 'none';
+  if (u.sharpen > 0) applySharpenCanvas(cv, u.sharpen / 100);
+  if (u.feather > 0) {
+    const f = Math.min(u.feather, Math.min(u.imgW, u.imgH) / 3);
+    const mask = document.createElement('canvas');
+    mask.width = u.imgW; mask.height = u.imgH;
+    const m = mask.getContext('2d');
+    m.filter = `blur(${Math.max(1, f / 2)}px)`;
+    m.fillStyle = '#fff';
+    m.beginPath();
+    m.rect(f, f, Math.max(1, u.imgW - f * 2), Math.max(1, u.imgH - f * 2));
+    m.fill();
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(mask, 0, 0);
+    c.globalCompositeOperation = 'source-over';
+  }
+  /* 互换层次后垫层的“洞”由这张蒙版控制 */
+  if (u.mask) {
+    c.globalCompositeOperation = 'destination-in';
+    c.drawImage(u.mask, 0, 0, u.imgW, u.imgH);
+    c.globalCompositeOperation = 'source-over';
+  }
+  u.proc = cv;
+  u.procKey = key;
+  return cv;
+}
+
+function drawUnderlayOn(c, r) {
+  const u = state.layers.underlay;
+  if (!u) return;
+  const proc = underlayProc(u);
+  const p = out2canvas(u.x, u.y);
+  const w = u.w * state.viewScale;
+  const h = u.h * state.viewScale;
+  c.save();
+  c.translate(p.x, p.y);
+  c.rotate(u.rot);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(proc, -w / 2, -h / 2, w, h);
+  c.restore();
+}
+
+function setUnderlayImage(img) {
+  const cap = 1600;
+  let sw = img.naturalWidth || img.width || 1;
+  let sh = img.naturalHeight || img.height || 1;
+  const k = Math.min(1, cap / Math.max(sw, sh));
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(sw * k));
+  cv.height = Math.max(1, Math.round(sh * k));
+  cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+
+  const w = Math.min(state.cropW * 0.75, state.cropH * 0.9 * (cv.width / cv.height));
+  const h = w * cv.height / cv.width;
+  state.layers.underlay = {
+    img: cv, imgW: cv.width, imgH: cv.height,
+    x: state.cropW / 2, y: state.cropH / 2,
+    w, h, rot: 0, soft: 0, sharpen: 12, feather: 10,
+    proc: null, procKey: '', mask: null, maskVer: 0,
+  };
+  state.layers.umaskHistory = [];
+  syncUnderlayUI();
+  requestRender();
+  toast('垫层已放入，切到「挖空」把上层挖出洞来');
+}
+
+function syncUnderlayUI() {
+  syncLayerValues();
+  const u = state.layers.underlay;
+  if (!u) return;
+  $('#underScale').value = Math.round(u.w / (state.cropW * 0.75) * 100);
+  $('#underScaleVal').textContent = $('#underScale').value;
+  $('#underRot').value = Math.round(u.rot * 180 / Math.PI);
+  $('#underRotVal').textContent = $('#underRot').value;
+  $('#underSoft').value = u.soft;
+  $('#underSoftVal').textContent = u.soft;
+  $('#underSharp').value = u.sharpen;
+  $('#underSharpVal').textContent = u.sharpen;
+  $('#underFeather').value = u.feather;
+  $('#underFeatherVal').textContent = u.feather;
+}
+
+let underProcTimer;
+function scheduleUnderlayProc() {
+  clearTimeout(underProcTimer);
+  underProcTimer = setTimeout(() => {
+    const u = state.layers.underlay;
+    if (!u) return;
+    u.procKey = '';
+    requestRender();
+  }, 140);
+}
+
+$('#underUpload').onclick = () => $('#underFileInput').click();
+$('#underFileInput').onchange = e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const url = URL.createObjectURL(f);
+  const img = new Image();
+  img.onload = () => { setUnderlayImage(img); URL.revokeObjectURL(url); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('垫层图片加载失败'); };
+  img.src = url;
+  e.target.value = '';
+};
+$('#loadUnderUrl').onclick = () => {
+  const url = $('#underUrl').value.trim();
+  if (!url) { toast('请输入图片 URL'); return; }
+  const img = new Image();
+  if (!url.startsWith('data:')) img.crossOrigin = 'anonymous';
+  img.onload = () => { setUnderlayImage(img); $('#underUrl').value = ''; };
+  img.onerror = () => toast('图片加载失败（远程图需允许跨域）');
+  img.src = url;
+};
+$('#underRemove').onclick = () => {
+  state.layers.underlay = null;
+  state.layers.backup = null;
+  state.layers.umaskHistory = [];
+  state.layers.underOnTop = false;
+  const t = $('#layerOnTop'); if (t) t.checked = false;
+  requestRender();
+  toast('已移除垫层');
+};
+$('#underScale').addEventListener('input', e => {
+  const u = state.layers.underlay;
+  if (!u) return;
+  const ratio = +e.target.value / Math.max(1, Math.round(u.w / (state.cropW * 0.75) * 100));
+  const baseW = state.cropW * 0.75;
+  const newW = Math.max(30, baseW * (+e.target.value / 100));
+  const curRatio = u.w / u.h;
+  u.w = newW;
+  u.h = newW / curRatio;
+  $('#underScaleVal').textContent = e.target.value;
+  requestRender();
+});
+$('#underRot').addEventListener('input', e => {
+  const u = state.layers.underlay; if (!u) return;
+  u.rot = (+e.target.value) * Math.PI / 180;
+  $('#underRotVal').textContent = e.target.value;
+  requestRender();
+});
+$('#underSoft').addEventListener('input', e => {
+  const u = state.layers.underlay; if (!u) return;
+  u.soft = +e.target.value;
+  $('#underSoftVal').textContent = e.target.value;
+  scheduleUnderlayProc();
+});
+$('#underSharp').addEventListener('input', e => {
+  const u = state.layers.underlay; if (!u) return;
+  u.sharpen = +e.target.value;
+  $('#underSharpVal').textContent = e.target.value;
+  scheduleUnderlayProc();
+});
+$('#underFeather').addEventListener('input', e => {
+  const u = state.layers.underlay; if (!u) return;
+  u.feather = +e.target.value;
+  $('#underFeatherVal').textContent = e.target.value;
+  scheduleUnderlayProc();
+});
+
+$('#holeSize').addEventListener('input', e => {
+  state.layers.holeSize = +e.target.value;
+  $('#holeSizeVal').textContent = e.target.value;
+  requestRender();
+});
+$('#holeSoft').addEventListener('input', e => {
+  state.layers.holeSoft = +e.target.value;
+  $('#holeSoftVal').textContent = e.target.value;
+});
+$('#holeRestore').addEventListener('change', e => {
+  state.layers.restore = e.target.checked;
+  toast(e.target.checked ? '复原笔：涂抹可把挖掉的部分补回来' : '挖空笔：涂抹会挖出透明洞');
+});
+$('#holeUndo').onclick = () => {
+  if (holeUsesUnder()) {
+    if (!state.layers.umaskHistory.length) { toast('没有可撤销的笔触'); return; }
+    const prev = state.layers.umaskHistory.pop();
+    state.layers.underlay.mask = prev;
+    state.layers.underlay.maskVer = (state.layers.underlay.maskVer || 0) + 1;
+    state.layers.underlay.procKey = '';
+    requestRender();
+    toast('已撤销上一笔');
+    return;
+  }
+  if (!state.layers.history.length) { toast('没有可撤销的笔触'); return; }
+  const prev = state.layers.history.pop();
+  state.img = prev;
+  state.imgW = prev.width;
+  state.imgH = prev.height;
+  requestRender();
+  toast('已撤销上一笔');
+};
+$('#holeFeatherBtn').onclick = async () => {
+  ensureCanvasImage();
+  if (holeUsesUnder()) {
+    const u = state.layers.underlay;
+    ensureUnderMask();
+    showLoading('正在柔化边缘…');
+    await nextFrame();
+    try {
+      blurAlphaChannel(u.mask, Math.max(3, +$('#underFeather').value || 8));
+      u.maskVer = (u.maskVer || 0) + 1;
+      u.procKey = '';
+      requestRender();
+      toast('垫层边缘已羽化');
+    } catch (err) { console.error(err); toast('羽化失败'); }
+    hideLoading();
+    return;
+  }
+  const r = +$('#underFeather').value > 0 ? +$('#underFeather').value : 8;
+  showLoading('正在柔化边缘…');
+  await nextFrame();
+  try {
+    blurAlphaChannel(state.img, Math.max(3, r));
+    state.layers.backup = cloneCanvas(state.img);
+    state.layers.history = [];
+    requestRender();
+    toast('挖空边缘已羽化');
+  } catch (err) { console.error(err); toast('羽化失败'); }
+  hideLoading();
+};
+
+/* 蒙版图层面板的分页 */
+function syncLayerTab(mode) {
+  document.querySelectorAll('#layerTabs .tab').forEach(t => {
+    t.classList.toggle('active', t.dataset.lmode === mode);
+  });
+  document.querySelectorAll('#layerSheet .tab-content').forEach(c => {
+    c.hidden = c.dataset.lcontent !== mode;
+  });
+  syncLayerTarget();
+  if ($('#layerOnTop')) $('#layerOnTop').checked = !!state.layers.underOnTop;
+  if (mode === 'hole') {
+    ensureCanvasImage();
+    if (!state.layers.backup) state.layers.backup = cloneCanvas(state.img);
+    exitMode('hole');
+    openSheet('#layerSheet', true);
+  } else {
+    exitMode('underlay');
+    openSheet('#layerSheet', true);
+  }
+}
+$('#layerTabs').addEventListener('click', e => {
+  const tab = e.target.closest('.tab');
+  if (!tab) return;
+  syncLayerTab(tab.dataset.lmode);
+});
+
+/* =========================================================
+   ★ 新增：抠图「圈选保留区」
+   先大致涂一圈人像，圈外一律变背景色/背景图，避免自动抠图抠过头
+========================================================= */
+let regionStroke = null;
+
+function ensureRegionMask() {
+  const rg = state.cutout.region;
+  const w = state.imgW, h = state.imgH;
+  if (rg.mask && rg.mask.width === w && rg.mask.height === h) return rg.mask;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  if (rg.mask) cv.getContext('2d').drawImage(rg.mask, 0, 0, w, h);
+  rg.mask = cv;
+  rg.tintDirty = true;
+  return cv;
+}
+function regionTintCanvas() {
+  const rg = state.cutout.region;
+  if (!rg.mask) return null;
+  if (rg.tint && !rg.tintDirty && rg.tint.width === rg.mask.width) return rg.tint;
+  const cv = document.createElement('canvas');
+  cv.width = rg.mask.width; cv.height = rg.mask.height;
+  const c = cv.getContext('2d');
+  c.fillStyle = 'rgba(52,211,153,0.9)';
+  c.fillRect(0, 0, cv.width, cv.height);
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(rg.mask, 0, 0);
+  rg.tint = cv; rg.tintDirty = false;
+  return cv;
+}
+function paintRegionAt(x, y, erase) {
+  const m = ensureRegionMask();
+  const c = m.getContext('2d');
+  const r = Math.max(4, state.cutout.region.size / 2 / Math.max(state.imgScale, 0.05));
+  c.save();
+  c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.68, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  c.restore();
+  state.cutout.region.tintDirty = true;
+}
+function regionBegin(e) {
+  ensureCanvasImage();
+  ensureRegionMask();
+  /* 每一笔前存快照，供浮动条“撤销”用 */
+  const rg0 = state.cutout.region;
+  rg0.history = rg0.history || [];
+  const snap = document.createElement('canvas');
+  snap.width = rg0.mask.width; snap.height = rg0.mask.height;
+  snap.getContext('2d').drawImage(rg0.mask, 0, 0);
+  rg0.history.push(snap);
+  if (rg0.history.length > 4) rg0.history.shift();
+  const p = getLocal(e);
+  const ip = canvas2img(p.x, p.y);
+  const out = canvas2out(p.x, p.y);
+  regionStroke = { lastX: ip.x, lastY: ip.y };
+  cutoutCursor.x = out.x; cutoutCursor.y = out.y; cutoutCursor.visible = true;
+  paintRegionAt(ip.x, ip.y, state.cutout.region.erase);
+  requestRender();
+}
+function regionMove(e) {
+  const p = getLocal(e);
+  const ip = canvas2img(p.x, p.y);
+  const out = canvas2out(p.x, p.y);
+  cutoutCursor.x = out.x; cutoutCursor.y = out.y; cutoutCursor.visible = true;
+  if (!regionStroke) { requestRender(); return; }
+  const dx = ip.x - regionStroke.lastX, dy = ip.y - regionStroke.lastY;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(2, state.cutout.region.size * 0.22 / Math.max(state.imgScale, 0.05));
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 1; i <= steps; i++) {
+    const tt = i / steps;
+    paintRegionAt(regionStroke.lastX + dx * tt, regionStroke.lastY + dy * tt, state.cutout.region.erase);
+  }
+  regionStroke.lastX = ip.x; regionStroke.lastY = ip.y;
+  requestRender();
+}
+function regionEnd() { regionStroke = null; }
+
+/* 取一份没有被抠图改动过的原图（重复抠不会越抠越糊） */
+function pristineCanvas() {
+  const src = (originalSnapshot && originalSnapshot.img) || state.img;
+  const w = (originalSnapshot && originalSnapshot.imgW) || state.imgW;
+  const h = (originalSnapshot && originalSnapshot.imgH) || state.imgH;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  try { cv.getContext('2d').drawImage(src, 0, 0, w, h); } catch (err) { return cloneCanvas(state.img); }
+  return cv;
+}
+/* 只按圈选抠图：圈内像素一律不动，只改圈外的透明度 */
+function cutoutByRegion() {
+  const rg = state.cutout.region;
+  if (!rg.mask) { toast('先打开「先圈出人像大致区域」，把人像涂一圈'); return; }
+  const base = pristineCanvas();
+  const m = document.createElement('canvas');
+  m.width = base.width; m.height = base.height;
+  const mc = m.getContext('2d');
+  const soft = 1 + Math.max(0, state.cutout.feather) * 1.4;
+  mc.filter = `blur(${soft}px)`;
+  mc.drawImage(rg.mask, 0, 0, base.width, base.height);
+  mc.filter = 'none';
+  const c = base.getContext('2d');
+  c.save();
+  c.globalCompositeOperation = rg.mode === 'invert' ? 'destination-out' : 'destination-in';
+  c.drawImage(m, 0, 0);
+  c.restore();
+  pushHistory();
+  state.img = base;
+  state.imgW = base.width; state.imgH = base.height;
+  if (!state.cutout.baseCanvas) state.cutout.baseCanvas = cloneCanvas(base);
+  requestRender();
+  toast(rg.mode === 'invert'
+    ? '已按圈选抠图：涂过的地方变透明'
+    : '已按圈选抠图：涂过的地方原样保留，其余变透明');
+}
+
+/* 把圈选蒙版套到抠图结果上：圈外透明 */
+function applyRegionMaskToCanvas(cv) {
+  const rg = state.cutout.region;
+  if (!rg.mask) return false;
+  const w = cv.width, h = cv.height;
+  const m = document.createElement('canvas');
+  m.width = w; m.height = h;
+  const mc = m.getContext('2d');
+  mc.imageSmoothingQuality = 'high';
+  mc.filter = 'blur(2px)';
+  mc.drawImage(rg.mask, 0, 0, w, h);
+  const c = cv.getContext('2d');
+  c.save();
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(m, 0, 0);
+  c.restore();
+  return true;
+}
+
+$('#cutRegionOn').addEventListener('change', e => {
+  const rg = state.cutout.region;
+  rg.on = e.target.checked;
+  $('#cutRegionBox').hidden = !rg.on;
+  if (rg.on) {
+    ensureCanvasImage();
+    ensureRegionMask();
+    state.cutout.mode = 'auto';
+    /* 面板收起（关闭时会顺手退出涂抹态），所以先关面板再开涂抹 */
+    closeSheet('#cutoutSheet');
+    state.cutout.painting = true;
+    if ($('#btnRegionCut')) $('#btnRegionCut').hidden = false;
+    $('#regionBar').classList.add('on');
+    placeRegionBar();
+    requestAnimationFrame(placeRegionBar);
+    /* 面板收起/画布尺寸变化要过一会儿才稳定，再补两次定位 */
+    setTimeout(placeRegionBar, 80);
+    setTimeout(placeRegionBar, 200);
+    $('#rbSize').value = rg.size;
+    $('#rbErase').classList.toggle('active', rg.erase);
+    toast('在人像上涂一圈（圈外会变背景），涂完点“完成”');
+  } else {
+    state.cutout.painting = false;
+    cutoutCursor.visible = false;
+    $('#regionBar').classList.remove('on');
+    if ($('#btnRegionCut')) $('#btnRegionCut').hidden = true;
+  }
+  requestRender();
+});
+$('#cutRegionSize').addEventListener('input', e => {
+  state.cutout.region.size = +e.target.value;
+  $('#cutRegionSizeVal').textContent = e.target.value;
+  requestRender();
+});
+$('#cutRegionErase').onclick = () => {
+  const rg = state.cutout.region;
+  rg.erase = !rg.erase;
+  $('#cutRegionErase').classList.toggle('active', rg.erase);
+  toast(rg.erase ? '擦除圈选：把多涂的地方擦掉' : '画笔模式：继续涂');
+};
+$('#cutRegionClear').onclick = () => {
+  state.cutout.region.mask = null;
+  state.cutout.region.tint = null;
+  state.cutout.region.tintDirty = true;
+  requestRender();
+  toast('已清除圈选');
+};
+
+/* =========================================================
+   ★ 新增：蒙版双层（两层都能调 + 上下互换）
+========================================================= */
+function ensureUnderMask(force) {
+  const u = state.layers.underlay;
+  if (!u) return null;
+  if (!u.mask || force || u.mask.width !== u.imgW || u.mask.height !== u.imgH) {
+    const m = document.createElement('canvas');
+    m.width = u.imgW; m.height = u.imgH;
+    const c = m.getContext('2d');
+    c.fillStyle = '#fff';
+    c.fillRect(0, 0, u.imgW, u.imgH);
+    u.mask = m;
+    u.maskVer = (u.maskVer || 0) + 1;
+    u.procKey = '';
+  }
+  return u.mask;
+}
+function out2under(ox, oy) {
+  const u = state.layers.underlay;
+  if (!u) return null;
+  const dx = ox - u.x, dy = oy - u.y;
+  const cos = Math.cos(u.rot), sin = Math.sin(u.rot);
+  const rx = dx * cos + dy * sin;
+  const ry = -dx * sin + dy * cos;
+  return { x: rx * (u.imgW / u.w) + u.imgW / 2, y: ry * (u.imgH / u.h) + u.imgH / 2 };
+}
+function paintHoleUnderAt(ox, oy, restore) {
+  const u = state.layers.underlay;
+  if (!u || !u.mask) return;
+  const pt = out2under(ox, oy);
+  if (!pt) return;
+  const c = u.mask.getContext('2d');
+  const rr = Math.max(3, (state.layers.holeSize / 2) * (u.imgW / Math.max(u.w, 1)));
+  const hard = clamp(1 - state.layers.holeSoft / 100, 0.05, 0.98);
+  c.save();
+  c.globalCompositeOperation = restore ? 'source-over' : 'destination-out';
+  const g = c.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, rr);
+  g.addColorStop(0, restore ? 'rgba(255,255,255,1)' : 'rgba(0,0,0,1)');
+  g.addColorStop(hard, restore ? 'rgba(255,255,255,1)' : 'rgba(0,0,0,1)');
+  g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(pt.x, pt.y, rr, 0, Math.PI * 2); c.fill();
+  c.restore();
+  u.maskVer = (u.maskVer || 0) + 1;
+  u.procKey = '';
+}
+
+/* 当前要调整的层的外框（输出坐标） */
+function layerFrame() {
+  if (!state.img) return null;
+  if (state.layers.target === 'top') {
+    return {
+      top: true, x: state.cropW / 2 + state.imgX, y: state.cropH / 2 + state.imgY,
+      w: state.imgW * state.imgScale, h: state.imgH * state.imgScale,
+      rot: state.rot * Math.PI / 180,
+    };
+  }
+  const u = state.layers.underlay;
+  if (!u) return null;
+  return { top: false, x: u.x, y: u.y, w: u.w, h: u.h, rot: u.rot };
+}
+function framePoint(f, lx, ly) {
+  const dx = lx * f.w / 2, dy = ly * f.h / 2;
+  const cos = Math.cos(f.rot), sin = Math.sin(f.rot);
+  return { x: f.x + dx * cos - dy * sin, y: f.y + dx * sin + dy * cos };
+}
+function layerHandlesOut(f) {
+  /* 图比画布大时角会跑到画布外，把柄点夹回可视区，保证始终抓得到 */
+  const keepIn = (pt) => {
+    const c = out2canvas(pt.x, pt.y);
+    return canvas2out(clamp(c.x, 14, cw - 14), clamp(c.y, 14, ch - 14));
+  };
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => keepIn(framePoint(f, a, b)));
+  const up = framePoint(f, 0, -1);
+  const dx = up.x - f.x, dy = up.y - f.y;
+  const len = Math.hypot(dx, dy) || 1;
+  const off = 26 / Math.max(state.viewScale, 0.05);
+  return { corners, rot: keepIn({ x: up.x + dx / len * off, y: up.y + dy / len * off }) };
+}
+function drawLayerFrames(c) {
+  const f = layerFrame();
+  if (!f) return;
+  const p = out2canvas(f.x, f.y);
+  const w = f.w * state.viewScale, h = f.h * state.viewScale;
+  const hs = layerHandlesOut(f);
+  c.save();
+  c.translate(p.x, p.y); c.rotate(f.rot);
+  c.strokeStyle = 'rgba(56,189,248,.95)';
+  c.lineWidth = 1.5;
+  c.setLineDash([8, 5]);
+  c.strokeRect(-w / 2, -h / 2, w, h);
+  c.setLineDash([]);
+  c.restore();
+  /* 手柄统一按“夹回屏幕”后的坐标画，和手指能抓到的位置一致 */
+  c.save();
+  c.fillStyle = '#fff';
+  c.strokeStyle = 'rgba(56,189,248,.95)';
+  c.lineWidth = 1.5;
+  for (const cp of hs.corners) {
+    const cc = out2canvas(cp.x, cp.y);
+    c.beginPath(); c.arc(cc.x, cc.y, 5, 0, Math.PI * 2);
+    c.fill(); c.stroke();
+  }
+  const upPt = out2canvas(framePoint(f, 0, -1).x, framePoint(f, 0, -1).y);
+  const rh = out2canvas(hs.rot.x, hs.rot.y);
+  c.beginPath(); c.moveTo(upPt.x, upPt.y); c.lineTo(rh.x, rh.y); c.stroke();
+  c.beginPath(); c.arc(rh.x, rh.y, 5.5, 0, Math.PI * 2);
+  c.fill(); c.stroke();
+  c.restore();
+
+  /* 标签 */
+  const lp = out2canvas(hs.corners[0].x, hs.corners[0].y);
+  c.save();
+  c.font = '600 11px -apple-system, sans-serif';
+  c.fillStyle = 'rgba(2,6,23,.72)';
+  const txt = f.top ? '上层图' : '垫层';
+  const tw = c.measureText(txt).width;
+  c.fillRect(lp.x - 2, lp.y - 20, tw + 10, 16);
+  c.fillStyle = '#7dd3fc';
+  c.fillText(txt, lp.x + 3, lp.y - 8);
+  c.restore();
+}
+
+let layerGesture = null;
+function beginLayerGesture(p) {
+  const f = layerFrame();
+  if (!f) return false;
+  const out = canvas2out(p.x, p.y);
+  const hs = layerHandlesOut(f);
+  const rh = out2canvas(hs.rot.x, hs.rot.y);
+  const g = {
+    type: '', target: state.layers.target, f0: { ...f },
+    out0: { x: out.x, y: out.y },
+    startImgX: state.imgX, startImgY: state.imgY,
+    startScale: state.imgScale, startRot: state.rot,
+    startUW: f.w, startUH: f.h, startURot: f.rot,
+    dist0: Math.max(6, Math.hypot(out.x - f.x, out.y - f.y)),
+  };
+  if (Math.hypot(p.x - rh.x, p.y - rh.y) <= 17) g.type = 'rot';
+  else {
+    let hitCorner = false;
+    for (const cp of hs.corners) {
+      const cc = out2canvas(cp.x, cp.y);
+      if (Math.hypot(p.x - cc.x, p.y - cc.y) <= 17) { hitCorner = true; break; }
+    }
+    if (hitCorner) g.type = 'scale';
+    else if (pointInRotRect(out.x, out.y, f.x, f.y, f.w, f.h, f.rot)) g.type = 'move';
+  }
+  if (!g.type) return false;
+  layerGesture = g;
+  pushHistory();
+  return true;
+}
+function layerGestureMove(p) {
+  if (!layerGesture) return false;
+  const g = layerGesture;
+  const out = canvas2out(p.x, p.y);
+  if (g.type === 'move') {
+    const dx = out.x - g.out0.x, dy = out.y - g.out0.y;
+    if (g.target === 'top') { state.imgX = g.startImgX + dx; state.imgY = g.startImgY + dy; }
+    else if (state.layers.underlay) {
+      state.layers.underlay.x = g.f0.x + dx;
+      state.layers.underlay.y = g.f0.y + dy;
+    }
+  } else if (g.type === 'scale') {
+    const d = Math.max(2, Math.hypot(out.x - g.f0.x, out.y - g.f0.y));
+    const k = clamp(d / g.dist0, 0.04, 24);
+    if (g.target === 'top') {
+      state.imgScale = clamp(g.startScale * k, minScale(), maxScale());
+    } else if (state.layers.underlay) {
+      const u = state.layers.underlay;
+      u.w = Math.max(24, g.startUW * k);
+      u.h = Math.max(24, g.startUH * k);
+    }
+  } else if (g.type === 'rot') {
+    const ang = Math.atan2(out.y - g.f0.y, out.x - g.f0.x) + Math.PI / 2;
+    if (g.target === 'top') state.rot = ang * 180 / Math.PI;
+    else if (state.layers.underlay) state.layers.underlay.rot = ang;
+  }
+  syncLayerValues();
+  requestRender();
+  return true;
+}
+function layerGestureEnd() {
+  if (!layerGesture) return;
+  layerGesture = null;
+  requestRender();
+}
+function syncLayerValues() {
+  const u = state.layers.underlay;
+  if (u) {
+    const pct = Math.round(u.w / (state.cropW * 0.75) * 100);
+    if ($('#underScale')) { $('#underScale').value = clamp(pct, 20, 300); $('#underScaleVal').textContent = pct; }
+    if ($('#underRot')) { const deg = Math.round(u.rot * 180 / Math.PI); $('#underRot').value = clamp(deg, -180, 180); $('#underRotVal').textContent = deg; }
+  }
+  if ($('#topScale')) {
+    const pct = Math.round(state.imgScale / Math.max(coverScale(), 0.0001) * 100);
+    $('#topScale').value = clamp(pct, 10, 300);
+    $('#topScaleVal').textContent = pct;
+  }
+  if ($('#topRot')) {
+    const deg = Math.round(state.rot);
+    $('#topRot').value = clamp(deg, -180, 180);
+    $('#topRotVal').textContent = deg;
+  }
+}
+function syncLayerTarget() {
+  document.querySelectorAll('#layerTargetSeg button').forEach(b => {
+    b.classList.toggle('active', b.dataset.ltarget === state.layers.target);
+  });
+  const isTop = state.layers.target === 'top';
+  $('#topLayerCtrls').hidden = !isTop;
+  syncLayerValues();
+}
+$('#layerTargetSeg').addEventListener('click', e => {
+  const b = e.target.closest('button[data-ltarget]');
+  if (!b) return;
+  state.layers.target = b.dataset.ltarget;
+  syncLayerTarget();
+  requestRender();
+  toast(state.layers.target === 'top' ? '现在调的是上层图：拖动/缩放/旋转都作用在它上面' : '现在调的是垫层');
+});
+$('#layerOnTop').addEventListener('change', e => {
+  const u = state.layers.underlay;
+  state.layers.underOnTop = e.target.checked;
+  if (e.target.checked && u) ensureUnderMask();
+  $('#holeHint').textContent = e.target.checked
+    ? '垫层现在盖在最上面：在这里涂抹会把垫层擦出洞，露出下面的上层图。'
+    : '在上层原图上涂抹要“露出来”的地方（比如整张脸）。打开“复原笔”可以把涂掉的部分补回来。';
+  if (u) u.procKey = '';
+  pushHistory();
+  requestRender();
+});
+$('#topScale').addEventListener('input', e => {
+  state.imgScale = clamp(coverScale() * (+e.target.value) / 100, minScale(), maxScale());
+  $('#topScaleVal').textContent = e.target.value;
+  requestRender();
+});
+$('#topRot').addEventListener('input', e => {
+  state.rot = +e.target.value;
+  $('#topRotVal').textContent = e.target.value;
+  updateFlipInfo && updateFlipInfo();
+  requestRender();
+});
+
+/* =========================================================
+   ★ 新增：修图工具箱（瘦脸 / 大眼 / 腮红 / 口红 / 美白 / 祛痘）
+========================================================= */
+let rtStroke = null;
+const RT_HINT = {
+  slim: '👧 瘦脸：在脸侧按住，往脸中间推，推得越多越瘦。',
+  eye: '👁 大眼：点「一键美化」后直接在眼睛上涂一圈，松手自动放大；之后可调强度与透明度。',
+  blush: '🌸 腮红：点脸颊位置，可多点几下加深，颜色可换。',
+  lip: '💄 口红：点「一键美化」后涂出嘴唇，松手自动上色，再调色泽与透明度。',
+  whiten: '💡 美白：点下面「一键美白」按钮，力度由强度滑块决定。',
+  heal: '🩹 祛痘：笔刷调到比痘印稍大，点一下痘印就融合掉。',
+  scope: '⭕ 圈范围：涂出想变透明的区域，松手即生效；拖动「圈选区域不透明度」可调强度，做到局部挖空。',
+};
+function hexToRgb(h) {
+  h = (h || '#000000').replace('#', '');
+  if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+  return { r: parseInt(h.slice(0, 2), 16) || 0, g: parseInt(h.slice(2, 4), 16) || 0, b: parseInt(h.slice(4, 6), 16) || 0 };
+}
+/* ============== ★ 圈范围（只记范围，不做效果） ============== */
+function ensureScopeMask() {
+  const sc = state.retouch.scope;
+  const w = state.imgW, h = state.imgH;
+  if (sc.mask && sc.mask.width === w && sc.mask.height === h) return sc.mask;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const c = cv.getContext('2d');
+  if (sc.mask) c.drawImage(sc.mask, 0, 0, w, h);
+  sc.mask = cv; sc.tintDirty = true;
+  return cv;
+}
+function paintScopeAt(x, y, erase) {
+  const m = ensureScopeMask();
+  const c = m.getContext('2d');
+  const r = Math.max(4, state.retouch.scope.size / 2 / Math.max(state.imgScale, 0.05));
+  c.save();
+  c.globalCompositeOperation = erase ? 'destination-out' : 'source-over';
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, 'rgba(255,255,255,1)');
+  g.addColorStop(0.7, 'rgba(255,255,255,1)');
+  g.addColorStop(1, 'rgba(255,255,255,0)');
+  c.fillStyle = g;
+  c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+  c.restore();
+  state.retouch.scope.tintDirty = true;
+}
+function scopeTintCanvas() {
+  const sc = state.retouch.scope;
+  if (!sc.mask) return null;
+  if (sc.tint && !sc.tintDirty && sc.tint.width === sc.mask.width) return sc.tint;
+  const cv = document.createElement('canvas');
+  cv.width = sc.mask.width; cv.height = sc.mask.height;
+  const c = cv.getContext('2d');
+  c.fillStyle = 'rgba(96,165,250,0.95)';
+  c.fillRect(0, 0, cv.width, cv.height);
+  c.globalCompositeOperation = 'destination-in';
+  c.drawImage(sc.mask, 0, 0);
+  sc.tint = cv; sc.tintDirty = false;
+  return cv;
+}
+function scopeHasPaint() {
+  const sc = state.retouch.scope;
+  if (!sc.mask) return false;
+  const c = sc.mask.getContext('2d');
+  const w = sc.mask.width, h = sc.mask.height;
+  const id = c.getImageData(0, 0, w, h).data;
+  for (let i = 3; i < id.length; i += 4 * 9) if (id[i] > 40) return true;
+  return false;
+}
+
+/* ============== ★ 圈选会话：一次一用，用完即清 ============== */
+let scopeTimer = null;
+function resetScopeMask() {
+  const sc = state.retouch.scope;
+  sc.mask = null; sc.tint = null; sc.tintDirty = true;
+}
+function pushRetouchHistory() {
+  const h = state.retouch.history;
+  h.push(cloneCanvas(state.img));
+  if (h.length > 12) h.shift();
+}
+/* 结束一次圈选会话（提交局部透明结果 / 丢弃待美化范围） */
+function endScopeSession() {
+  clearTimeout(scopeTimer); scopeTimer = null;
+  const sc = state.retouch.scope;
+  if (!sc.on && sc.mode === null && !sc.clear.active) { resetScopeMask(); return; }
+  sc.on = false; sc.mode = null;
+  sc.clear.active = false; sc.clear.base = null;
+  resetScopeMask();
+  syncRetouchUI();
+}
+const BEAUTY_LABEL = { eye: '眼睛', lip: '嘴唇', blush: '脸颊' };
+/* 点「一键美化」：清掉旧范围 → 直接进入圈范围 → 松手自动生效 */
+function startScopeBeauty() {
+  const t = state.retouch;
+  if (t.tool !== 'eye' && t.tool !== 'lip' && t.tool !== 'blush') return;
+  endScopeSession();
+  t.scope.on = true; t.scope.mode = 'beauty'; t.scope.erase = false;
+  if (t.scope.size < 40) t.scope.size = 60;
+  toast('在' + (BEAUTY_LABEL[t.tool] || '目标') + '上涂一圈，松手后自动生效');
+  requestRender();
+  syncRetouchUI();
+}
+/* 圈范围独立使用：圈完 → 区域按不透明度变透明 */
+function startScopeClear() {
+  const t = state.retouch;
+  endScopeSession();
+  t.scope.on = true; t.scope.mode = 'clear'; t.scope.erase = false;
+  t.scope.clear.alpha = 0;
+  toast('涂出要变透明的区域，松手即生效；滑块可调透明程度');
+  requestRender();
+  syncRetouchUI();
+}
+/* 局部透明：以会话开始时的图像为底，按蒙版 + 不透明度重新合成 */
+function renderScopeClear() {
+  const t = state.retouch, sc = t.scope, cl = sc.clear;
+  if (!cl.active || !cl.base) return;
+  ensureCanvasImage();
+  const m = ensureScopeMask();
+  const cv = state.img, c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.drawImage(cl.base, 0, 0);
+  const cut = document.createElement('canvas');
+  cut.width = m.width; cut.height = m.height;
+  const cc = cut.getContext('2d');
+  try { cc.filter = 'blur(1.2px)'; } catch (e) {}
+  cc.drawImage(m, 0, 0);
+  cc.filter = 'none';
+  c.save();
+  c.globalAlpha = Math.max(0, Math.min(1, 1 - cl.alpha / 100));
+  c.globalCompositeOperation = 'destination-out';
+  c.drawImage(cut, 0, 0);
+  c.restore();
+}
+/* 一次圈选结束（松手）后的收尾 */
+function onScopeStrokeEnd() {
+  const t = state.retouch, sc = t.scope;
+  if (!sc.on) return;
+  if (sc.mode === 'clear') {
+    if (!scopeHasPaint()) { renderScopeClear(); syncRetouchUI(); return; }
+    renderScopeClear();
+    syncRetouchUI();
+    return;
+  }
+  if (sc.mode === 'beauty') {
+    clearTimeout(scopeTimer);
+    scopeTimer = setTimeout(() => {
+      scopeTimer = null;
+      if (state.retouch.scope.on && state.retouch.scope.mode === 'beauty') applyScopeBeauty();
+    }, 1300);
+  }
+}
+/* 关面板时收尾：还在等美化的范围立即生效，其他情况直接丢弃 */
+function finishRetouchScope() {
+  const sc = state.retouch.scope;
+  if (sc.on && sc.mode === 'beauty' && scopeHasPaint()) { clearTimeout(scopeTimer); scopeTimer = null; applyScopeBeauty(); return; }
+  endScopeSession();
+}
+/* 用当前圈选范围直接美化，完成后立刻清空范围，避免下次复用到别的部位 */
+function applyScopeBeauty() {
+  const t = state.retouch;
+  if (!(t.tool === 'eye' || t.tool === 'lip' || t.tool === 'blush')) return;
+  if (!scopeHasPaint()) {
+    toast('还没涂范围：先涂一圈，松手会自动生效');
+    return;
+  }
+  const mask = ensureScopeMask();
+  applyBeauty(mask);
+  t.scope.on = false; t.scope.mode = null;
+  resetScopeMask();
+  syncRetouchUI();
+  requestRender();
+  toast('已生成，下面的「强度 / 透明度 / 色泽」可微调；想重来就再点一次一键美化');
+}
+
+/* ============== ★ 区块分析（支持多个 blob） ============== */
+function maskBlobs(mask, maxN) {
+  maxN = maxN || 4;
+  if (!mask) return [];
+  const G = 72;
+  const gh = Math.max(8, Math.round(G * mask.height / mask.width));
+  const sm = document.createElement('canvas');
+  sm.width = G; sm.height = gh;
+  const sc = sm.getContext('2d');
+  sc.drawImage(mask, 0, 0, G, gh);
+  const d = sc.getImageData(0, 0, G, gh).data;
+  const seen = new Uint8Array(G * gh);
+  const blobs = [];
+  const cw = mask.width / G, chh = mask.height / gh;
+  for (let y = 0; y < gh; y++) {
+    for (let x = 0; x < G; x++) {
+      const i = y * G + x;
+      if (seen[i] || d[i * 4 + 3] < 90) continue;
+      const stack = [i]; seen[i] = 1;
+      const pts = [];
+      while (stack.length) {
+        const k = stack.pop();
+        const kx = k % G, ky = Math.floor(k / G);
+        pts.push([kx, ky]);
+        const nb = [[kx - 1, ky], [kx + 1, ky], [kx, ky - 1], [kx, ky + 1]];
+        for (const [nx, ny] of nb) {
+          if (nx < 0 || ny < 0 || nx >= G || ny >= gh) continue;
+          const ni = ny * G + nx;
+          if (seen[ni] || d[ni * 4 + 3] < 90) continue;
+          seen[ni] = 1; stack.push(ni);
+        }
+      }
+      if (pts.length < 4) continue;
+      let sx = 0, sy = 0;
+      for (const [px, py] of pts) { sx += px; sy += py; }
+      const cx = (sx / pts.length + 0.5) * cw;
+      const cy = (sy / pts.length + 0.5) * chh;
+      const rad = Math.max(cw, chh) * Math.sqrt(pts.length / Math.PI) * 1.15;
+      blobs.push({ cx, cy, r: rad, n: pts.length, x0: pts.reduce((m, q) => Math.min(m, q[0]), 99) });
+    }
+  }
+  blobs.sort((a, b) => b.n - a.n);
+  return blobs.slice(0, maxN);
+}
+
+/* 没有圈选时，粗略猜一下眼睛/嘴唇的位置 */
+function autoMask(kind) {
+  const cv = state.img;
+  if (!(cv instanceof HTMLCanvasElement)) return null;
+  const W = 120, H = Math.max(12, Math.round(120 * cv.height / cv.width));
+  const sm = document.createElement('canvas');
+  sm.width = W; sm.height = H;
+  sm.getContext('2d').drawImage(cv, 0, 0, W, H);
+  const d = sm.getContext('2d').getImageData(0, 0, W, H).data;
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const oc = out.getContext('2d');
+  const id = oc.createImageData(W, H);
+  const od = id.data;
+  if (kind === 'lip') {
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      const r = d[o], g = d[o + 1], b = d[o + 2];
+      const ny = y / H;
+      const hit = ny > 0.45 && r > 70 && r > g + 24 && r > b + 14 && r < 250;
+      if (hit) { od[o] = 255; od[o + 1] = 255; od[o + 2] = 255; od[o + 3] = 255; }
+    }
+  } else {
+    let sum = 0, cnt = 0;
+    for (let y = Math.floor(H * 0.12); y < H * 0.6; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      sum += 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2]; cnt++;
+    }
+    const mean = cnt ? sum / cnt : 128;
+    const thr = mean * 0.52;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const o = (y * W + x) * 4;
+      const ny = y / H, nx = x / W;
+      const l = 0.299 * d[o] + 0.587 * d[o + 1] + 0.114 * d[o + 2];
+      if (ny > 0.1 && ny < 0.62 && nx > 0.1 && nx < 0.9 && l < thr) {
+        od[o] = 255; od[o + 1] = 255; od[o + 2] = 255; od[o + 3] = 255;
+      }
+    }
+  }
+  oc.putImageData(id, 0, 0);
+  const big = document.createElement('canvas');
+  big.width = cv.width; big.height = cv.height;
+  const bc = big.getContext('2d');
+  bc.filter = 'blur(3px)';
+  bc.drawImage(out, 0, 0, big.width, big.height);
+  bc.filter = 'none';
+  const blobs = maskBlobs(big, 6);
+  if (!blobs.length) return null;
+  if (kind === 'lip') return blobs[0].n >= 4 ? big : null;
+  /* 眼睛：取两个面积相近、左右分布的块 */
+  const cand = blobs.filter(b => b.n >= 3);
+  if (cand.length < 2) return cand.length === 1 ? big : null;
+  return big;
+}
+
+/* 用蒙版上色（口红 / 腮红） */
+function paintMaskedColor(cv, mask, color, alpha, blend) {
+  const w = cv.width, h = cv.height;
+  const layer = document.createElement('canvas');
+  layer.width = w; layer.height = h;
+  const lc = layer.getContext('2d');
+  const { r, g, b } = hexToRgb(color);
+  lc.fillStyle = `rgb(${r},${g},${b})`;
+  lc.fillRect(0, 0, w, h);
+  const m2 = document.createElement('canvas');
+  m2.width = w; m2.height = h;
+  const mc = m2.getContext('2d');
+  mc.filter = 'blur(2px)';
+  mc.drawImage(mask, 0, 0, w, h);
+  mc.filter = 'none';
+  lc.globalCompositeOperation = 'destination-in';
+  lc.drawImage(m2, 0, 0);
+  const c = cv.getContext('2d');
+  c.save();
+  c.globalAlpha = clamp(alpha, 0, 1);
+  c.globalCompositeOperation = blend;
+  c.drawImage(layer, 0, 0);
+  c.restore();
+}
+
+/* 一键美化：眼睛放大 / 上口红 / 打腮红 */
+function applyBeauty(maskOverride) {
+  const t = state.retouch;
+  if (t.tool !== 'eye' && t.tool !== 'lip' && t.tool !== 'blush') return;
+  ensureCanvasImage();
+  let mask = null;
+  const useScope = !!maskOverride || scopeHasPaint();
+  if (maskOverride) mask = maskOverride;
+  else if (useScope) mask = ensureScopeMask();
+  else mask = autoMask(t.tool === 'lip' ? 'lip' : 'eye');
+  if (!mask) {
+    toast('没识别到位置：先在「圈范围」里把眼睛 / 嘴唇涂出来，再点一键美化');
+    return;
+  }
+  let blobs = maskBlobs(mask, 6);
+  if (!useScope && t.tool === 'eye') {
+    /* 自动识别时掐掉衣服、阴影这类大块，只留脸上小而集中的深色块 */
+    blobs = blobs.filter(b2 => b2.cy < state.imgH * 0.55 && b2.r < state.imgW * 0.16 && b2.r > state.imgW * 0.004);
+  }
+  blobs = blobs.slice(0, t.tool === 'eye' ? 2 : 1);
+  if (!blobs.length) { toast('圈选范围太小，涂大一点再试'); return; }
+  t.beauty.tool = t.tool;
+  t.beauty.base = cloneCanvas(state.img);
+  t.beauty.mask = mask;
+  t.beauty.blobs = blobs;
+  t.history.push(cloneCanvas(state.img));
+  if (t.history.length > 12) t.history.shift();
+  renderBeauty();
+  requestRender();
+  toast('已一键美化，下面的「强度 / 透明度 / 色泽」都能微调');
+}
+function renderBeauty() {
+  const t = state.retouch, b = t.beauty;
+  if (!b.base || !(state.img instanceof HTMLCanvasElement)) return;
+  const cv = state.img;
+  const c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.drawImage(b.base, 0, 0);
+  const k = t.strength / 100, op = t.opacity / 100;
+  const amt = Math.max(0.02, k * op);
+  if (b.tool === 'eye') {
+    const list = b.blobs.slice(0, 2);
+    const zoom = 0.85 * amt;
+    /* 半径给到眼块的两倍多，让整只眼睛都在放大区里，而不是只动中心一点 */
+    for (const bl of list) rtWarp('eye', bl.cx, bl.cy, 0, 0, Math.max(10, bl.r * 2.1), zoom);
+  } else {
+    const col = b.tool === 'lip' ? t.lip : t.blush;
+    const baseA = b.tool === 'lip' ? 0.85 : 0.5;
+    paintMaskedColor(cv, b.mask, col, baseA * amt, 'multiply');
+    paintMaskedColor(cv, b.mask, col, baseA * amt * 0.35, 'source-over');
+  }
+}
+
+function rtWarp(mode, cx, cy, dxImg, dyImg, R, k) {
+  if (!(state.img instanceof HTMLCanvasElement)) return;
+  const cv = state.img, c = cv.getContext('2d');
+  R = Math.max(3, R);
+  const x0 = Math.max(0, Math.floor(cx - R)), y0 = Math.max(0, Math.floor(cy - R));
+  const x1 = Math.min(cv.width, Math.ceil(cx + R) + 1), y1 = Math.min(cv.height, Math.ceil(cy + R) + 1);
+  const w = x1 - x0, h = y1 - y0;
+  if (w < 3 || h < 3) return;
+  const src = c.getImageData(x0, y0, w, h).data;
+  const outData = c.createImageData(w, h);
+  const dd = outData.data;
+  const kPush = k * 1.05, kZoom = k * 0.95;
+  for (let y = 0; y < h; y++) {
+    const py = y0 + y + 0.5;
+    for (let x = 0; x < w; x++) {
+      const px = x0 + x + 0.5;
+      const vx = px - cx, vy = py - cy;
+      const dist = Math.sqrt(vx * vx + vy * vy) / R;
+      const o = (y * w + x) * 4;
+      if (dist >= 1) {
+        dd[o] = src[o]; dd[o + 1] = src[o + 1]; dd[o + 2] = src[o + 2]; dd[o + 3] = src[o + 3];
+        continue;
+      }
+      const t = 1 - dist * dist;
+      const fall = t * t;
+      let sx, sy;
+      if (mode === 'eye') {
+        const s = 1 + kZoom * fall;
+        sx = cx + vx / s; sy = cy + vy / s;
+      } else {
+        sx = px - dxImg * fall * kPush;
+        sy = py - dyImg * fall * kPush;
+      }
+      /* 转到 bbox 局部坐标并做双线性取样 */
+      const lx = clamp(sx - x0 - 0.5, 0, w - 1.001);
+      const ly = clamp(sy - y0 - 0.5, 0, h - 1.001);
+      const ix = Math.floor(lx), iy = Math.floor(ly);
+      const fx = lx - ix, fy = ly - iy;
+      const i00 = (iy * w + ix) * 4;
+      const i10 = i00 + 4, i01 = i00 + w * 4, i11 = i01 + 4;
+      for (let ch = 0; ch < 4; ch++) {
+        const top = src[i00 + ch] * (1 - fx) + src[i10 + ch] * fx;
+        const bot = src[i01 + ch] * (1 - fx) + src[i11 + ch] * fx;
+        dd[o + ch] = top * (1 - fy) + bot * fy;
+      }
+    }
+  }
+  c.putImageData(outData, x0, y0);
+}
+function rtSoftPaint(cx, cy, R, color, alpha, blend) {
+  const c = state.img.getContext('2d');
+  const { r, g, b } = hexToRgb(color);
+  c.save();
+  c.globalCompositeOperation = blend;
+  const grad = c.createRadialGradient(cx, cy, 0, cx, cy, R);
+  grad.addColorStop(0, `rgba(${r},${g},${b},${alpha})`);
+  grad.addColorStop(0.55, `rgba(${r},${g},${b},${alpha * 0.6})`);
+  grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+  c.fillStyle = grad;
+  c.beginPath(); c.arc(cx, cy, R, 0, Math.PI * 2); c.fill();
+  c.restore();
+}
+function rtHealAt(cx, cy, R) {
+  const cv = state.img, c = cv.getContext('2d');
+  const pad = Math.ceil(R * 1.5);
+  const x0 = Math.max(0, Math.floor(cx - pad)), y0 = Math.max(0, Math.floor(cy - pad));
+  const x1 = Math.min(cv.width, Math.ceil(cx + pad)), y1 = Math.min(cv.height, Math.ceil(cy + pad));
+  const w = x1 - x0, h = y1 - y0;
+  if (w < 4 || h < 4) return;
+  const id = c.getImageData(x0, y0, w, h);
+  const d = id.data;
+  let sr = 0, sg = 0, sb = 0, n = 0;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ddx = x0 + x + 0.5 - cx, ddy = y0 + y + 0.5 - cy;
+    const dist = Math.hypot(ddx, ddy);
+    if (dist < R * 1.0 || dist > R * 1.45) continue;
+    const o = (y * w + x) * 4;
+    sr += d[o]; sg += d[o + 1]; sb += d[o + 2]; n++;
+  }
+  if (!n) return;
+  sr /= n; sg /= n; sb /= n;
+  /* 3x3 均值保留一点皮肤明暗，避免补成一块死色 */
+  const mean = new Uint8ClampedArray(d.length);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    let ar = 0, ag = 0, ab = 0, cnt = 0;
+    for (let jy = -1; jy <= 1; jy++) for (let jx = -1; jx <= 1; jx++) {
+      const yy = y + jy, xx = x + jx;
+      if (yy < 0 || yy >= h || xx < 0 || xx >= w) continue;
+      const o = (yy * w + xx) * 4;
+      ar += d[o]; ag += d[o + 1]; ab += d[o + 2]; cnt++;
+    }
+    const o = (y * w + x) * 4;
+    mean[o] = ar / cnt; mean[o + 1] = ag / cnt; mean[o + 2] = ab / cnt; mean[o + 3] = d[o + 3];
+  }
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ddx = x0 + x + 0.5 - cx, ddy = y0 + y + 0.5 - cy;
+    const dist = Math.hypot(ddx, ddy);
+    if (dist >= R) continue;
+    const t = 1 - (dist / R) * (dist / R);
+    const wgt = Math.min(1, t * t * 1.2);
+    const o = (y * w + x) * 4;
+    d[o] = d[o] * (1 - wgt) + (sr * 0.82 + mean[o] * 0.18) * wgt;
+    d[o + 1] = d[o + 1] * (1 - wgt) + (sg * 0.82 + mean[o + 1] * 0.18) * wgt;
+    d[o + 2] = d[o + 2] * (1 - wgt) + (sb * 0.82 + mean[o + 2] * 0.18) * wgt;
+  }
+  c.putImageData(id, x0, y0);
+}
+function rtWhiten(s) {
+  const cv = state.img, c = cv.getContext('2d');
+  const id = c.getImageData(0, 0, cv.width, cv.height);
+  const d = id.data;
+  const k = clamp(s, 0, 1);
+  for (let i = 0; i < d.length; i += 4) {
+    if (d[i + 3] < 8) continue;
+    const r0 = d[i], g0 = d[i + 1], b0 = d[i + 2];
+    /* 暗部（眼睛、头发、阴影）少提亮，避免洗白成灰 */
+    const l0 = (0.299 * r0 + 0.587 * g0 + 0.114 * b0) / 255;
+    const wLift = clamp((l0 - 0.14) / 0.42, 0, 1);
+    let r = r0 + (255 - r0) * k * 0.52 * wLift;
+    let g = g0 + (255 - g0) * k * 0.60 * wLift;
+    let b = b0 + (255 - b0) * k * 0.58 * wLift;
+    const lum = 0.299 * r + 0.587 * g + 0.114 * b;
+    r = r + (lum - r) * k * 0.10;
+    g = g + (lum - g) * k * 0.10;
+    b = b + (lum - b) * k * 0.10;
+    d[i] = r; d[i + 1] = g; d[i + 2] = b;
+  }
+  c.putImageData(id, 0, 0);
+}
+function rtApplyAt(x, y, dxImg, dyImg) {
+  const t = state.retouch;
+  const R = Math.max(4, t.size / 2 / Math.max(state.imgScale, 0.05));
+  const k = t.strength / 100;
+  switch (t.tool) {
+    case 'slim': rtWarp('push', x, y, dxImg, dyImg, R, k); break;
+    case 'eye': rtWarp('eye', x, y, 0, 0, R * 0.95, k); break;
+    case 'blush': rtSoftPaint(x, y, R, t.blush, 0.40 * k, 'multiply'); break;
+    case 'lip': rtSoftPaint(x, y, R * 0.8, t.lip, 0.62 * k, 'multiply'); break;
+    case 'heal': rtHealAt(x, y, R * 0.55); break;
+    default: break;
+  }
+}
+function rtBegin(e) {
+  ensureCanvasImage();
+  const t = state.retouch;
+  if (t.tool === 'whiten' && !t.scope.on) { toast('点下面的「一键美白」按钮'); return; }
+  if (t.scope.on || t.tool === 'scope') {
+    if (!t.scope.on) { t.scope.on = true; t.scope.mode = 'clear'; }
+    const p0 = getLocal(e);
+    const ip0 = canvas2img(p0.x, p0.y);
+    const out0 = canvas2out(p0.x, p0.y);
+    if (t.scope.mode === 'clear' && !t.scope.clear.active) {
+      t.scope.clear.base = cloneCanvas(state.img);
+      t.scope.clear.active = true;
+      pushRetouchHistory();
+    }
+    rtStroke = { lastX: ip0.x, lastY: ip0.y };
+    paintScopeAt(ip0.x, ip0.y, t.scope.erase);
+    brushCursor.x = out0.x; brushCursor.y = out0.y; brushCursor.visible = true;
+    requestRender();
+    return;
+  }
+  t.history.push(cloneCanvas(state.img));
+  if (t.history.length > 12) t.history.shift();
+  const p = getLocal(e);
+  const ip = canvas2img(p.x, p.y);
+  const out = canvas2out(p.x, p.y);
+  rtStroke = { lastX: ip.x, lastY: ip.y };
+  rtApplyAt(ip.x, ip.y, 0, 0);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  requestRender();
+}
+function rtMove(e) {
+  const p = getLocal(e);
+  const out = canvas2out(p.x, p.y);
+  brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+  if (!rtStroke) { requestRender(); return; }
+  const ip = canvas2img(p.x, p.y);
+  if (state.retouch.scope.on || state.retouch.tool === 'scope') {
+    const dxs = ip.x - rtStroke.lastX, dys = ip.y - rtStroke.lastY;
+    const ds = Math.hypot(dxs, dys);
+    const stp = Math.max(2, state.retouch.scope.size * 0.22 / Math.max(state.imgScale, 0.05));
+    const ns = Math.max(1, Math.ceil(ds / stp));
+    for (let i = 1; i <= ns; i++) {
+      const tt = i / ns;
+      paintScopeAt(rtStroke.lastX + dxs * tt, rtStroke.lastY + dys * tt, state.retouch.scope.erase);
+    }
+    rtStroke.lastX = ip.x; rtStroke.lastY = ip.y;
+    requestRender();
+    return;
+  }
+  const dx = ip.x - rtStroke.lastX, dy = ip.y - rtStroke.lastY;
+  const dist = Math.hypot(dx, dy);
+  const step = Math.max(2, state.retouch.size * 0.22 / Math.max(state.imgScale, 0.05));
+  const steps = Math.max(1, Math.ceil(dist / step));
+  for (let i = 1; i <= steps; i++) {
+    const tt = i / steps;
+    rtApplyAt(rtStroke.lastX + dx * tt, rtStroke.lastY + dy * tt, dx / steps, dy / steps);
+  }
+  rtStroke.lastX = ip.x; rtStroke.lastY = ip.y;
+  requestRender();
+}
+function rtEnd() {
+  const had = !!rtStroke;
+  rtStroke = null;
+  if (had) onScopeStrokeEnd();
+  requestRender();
+}
+function syncRetouchUI() {
+  const t = state.retouch;
+  document.querySelectorAll('#rtGrid .rt-chip').forEach(b => b.classList.toggle('active', b.dataset.rt === t.tool));
+  $('#rtSizeVal').textContent = t.size;
+  $('#rtSize').value = t.size;
+  $('#rtStrengthVal').textContent = t.strength;
+  $('#rtStrength').value = t.strength;
+  $('#rtColorRow').hidden = !(t.tool === 'blush' || t.tool === 'lip');
+  $('#rtColor').value = t.tool === 'lip' ? t.lip : t.blush;
+  $('#rtColorVal').textContent = $('#rtColor').value;
+  $('#rtWhitenBtn').hidden = t.tool !== 'whiten';
+  const canBeauty = t.tool === 'eye' || t.tool === 'lip' || t.tool === 'blush';
+  $('#rtBeautyBtn').hidden = !canBeauty;
+  $('#rtOpacityRow').hidden = !(t.beauty.base && t.beauty.tool === t.tool);
+  $('#rtScopeAlphaRow').hidden = !(t.tool === 'scope' && t.scope.clear.active);
+  $('#rtScopeAlpha').value = t.scope.clear.alpha;
+  $('#rtScopeAlphaVal').textContent = t.scope.clear.alpha;
+  $('#rtOpacity').value = t.opacity;
+  $('#rtOpacityVal').textContent = t.opacity;
+  const sizeNow = (t.tool === 'scope' || t.scope.on) ? t.scope.size : t.size;
+  $('#rtSize').value = sizeNow;
+  $('#rtSizeVal').textContent = sizeNow;
+  $('#rtHint').textContent = RT_HINT[t.tool] || '';
+}
+$('#btnRetouch').onclick = () => {
+  if (!state.img) return;
+  ensureCanvasImage();
+  if (state.mode === 'retouch') { endScopeSession(); closeSheet('#retouchSheet'); exitMode('crop'); return; }
+  exitMode('retouch');
+  openSheet('#retouchSheet', true);
+  syncRetouchUI();
+};
+$('#rtGrid').addEventListener('click', e => {
+  const b = e.target.closest('.rt-chip');
+  if (!b) return;
+  const t = state.retouch;
+  if (b.dataset.rt === t.tool && t.scope.on) { syncRetouchUI(); return; }
+  endScopeSession();
+  t.tool = b.dataset.rt;
+  if (t.tool === 'lip') t.color = t.lip;
+  if (t.tool === 'scope') startScopeClear();
+  syncRetouchUI();
+  requestRender();
+});
+$('#rtSize').addEventListener('input', e => {
+  const t = state.retouch;
+  if (t.tool === 'scope' || t.scope.on) t.scope.size = +e.target.value;
+  else t.size = +e.target.value;
+  $('#rtSizeVal').textContent = e.target.value;
+  requestRender();
+});
+$('#rtStrength').addEventListener('input', e => {
+  const t = state.retouch;
+  t.strength = +e.target.value;
+  $('#rtStrengthVal').textContent = e.target.value;
+  if (t.beauty.base && t.beauty.tool === t.tool) { renderBeauty(); requestRender(); }
+});
+$('#rtOpacity').addEventListener('input', e => {
+  const t = state.retouch;
+  t.opacity = +e.target.value;
+  $('#rtOpacityVal').textContent = e.target.value;
+  if (t.beauty.base && t.beauty.tool === t.tool) { renderBeauty(); requestRender(); }
+});
+$('#rtScopeAlpha').addEventListener('input', e => {
+  const t = state.retouch;
+  t.scope.clear.alpha = +e.target.value;
+  $('#rtScopeAlphaVal').textContent = e.target.value;
+  renderScopeClear();
+  requestRender();
+});
+$('#rtColor').addEventListener('input', e => {
+  const t = state.retouch;
+  if (t.tool === 'lip') t.lip = e.target.value; else t.blush = e.target.value;
+  $('#rtColorVal').textContent = e.target.value;
+  if (t.beauty.base && t.beauty.tool === t.tool) { renderBeauty(); requestRender(); }
+});
+$('#rtBeautyBtn').onclick = () => { startScopeBeauty(); };
+$('#rtWhitenBtn').onclick = () => {
+  if (!state.img) return;
+  ensureCanvasImage();
+  state.retouch.history.push(cloneCanvas(state.img));
+  if (state.retouch.history.length > 12) state.retouch.history.shift();
+  rtWhiten(state.retouch.strength / 100);
+  requestRender();
+  toast('已美白，强度可在滑块里调后再点一次');
+};
+$('#rtUndo').onclick = () => {
+  endScopeSession();
+  state.retouch.beauty.base = null;
+  const h = state.retouch.history;
+  if (!h.length) { toast('没有可撤销的修图'); return; }
+  state.img = h.pop();
+  state.imgW = state.img.width;
+  state.imgH = state.img.height;
+  requestRender();
+  toast('已撤销这一步');
+};
+
+/* =========================================================
+   ★ 新增：全屏
+========================================================= */
+async function toggleFullscreen() {
+  try {
+    const doc = document;
+    const el = doc.documentElement;
+    if (!doc.fullscreenElement && !doc.webkitFullscreenElement) {
+      const fn = el.requestFullscreen || el.webkitRequestFullscreen;
+      if (!fn) { toast('当前浏览器不支持全屏'); return; }
+      await fn.call(el);
+    } else {
+      const fn = doc.exitFullscreen || doc.webkitExitFullscreen;
+      if (fn) await fn.call(doc);
+    }
+  } catch (err) {
+    toast('当前环境不支持全屏（iPhone 可用「添加到主屏幕」）');
+  }
+}
+$('#btnFull').onclick = toggleFullscreen;
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => {
+  document.addEventListener(ev, () => {
+    const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
+    $('#btnFull').textContent = on ? '⤡' : '⛶';
+    $('#btnFull').title = on ? '退出全屏' : '全屏显示';
+    setTimeout(() => { fitView(); requestRender(); }, 260);
+  });
+});
+/* 屏幕旋转 / 尺寸变化：重新计算可视区域 */
+if (window.matchMedia) {
+  try {
+    screen.orientation && screen.orientation.addEventListener('change', () => {
+      setTimeout(() => { fitView(); requestRender(); }, 320);
+    });
+  } catch (e) { /* 忽略 */ }
+}
+
+/* =========================================================
    弹层
 ========================================================= */
-function openSheet(sel) { $(sel).hidden = false; }
+function openSheet(sel, dock) {
+  const el = $(sel);
+  if (!el) return;
+  /* 打开别的面板时收起圈选浮动条，避免两个操作层同时抢指针 */
+  if (sel !== '#cutoutSheet' && $('#regionBar') && $('#regionBar').classList.contains('on')) {
+    $('#regionBar').classList.remove('on');
+    state.cutout.painting = false;
+    cutoutCursor.visible = false;
+    requestRender();
+  }
+  /* 横屏矮屏：面板若占满高度会完全挡住画布，统一改成侧边停靠 */
+  if (sel !== '#sizeSheet') dock = true;
+  else if (window.innerHeight <= 520 && window.innerWidth >= 640) dock = true;
+  el.hidden = false;
+  el.classList.toggle('dock', !!dock);
+  el.classList.remove('collapsed');
+  if (!el.querySelector('.dock-close')) {
+    const c = document.createElement('button');
+    c.className = 'dock-close';
+    c.type = 'button';
+    c.title = '关闭面板';
+    c.textContent = '✕';
+    c.addEventListener('click', () => closeSheet('#' + el.id));
+    const chev = el.querySelector('.dock-chev');
+    if (chev && chev.parentNode) chev.parentNode.insertBefore(c, chev);
+    else el.querySelector('.sheet-body').appendChild(c);
+  }
+  const t = $('#toast'); if (t) t.classList.remove('show');
+  syncStageForDock();
+}
+/* 停靠面板打开时把画布区让出来，保证图片完整可见、下半部分可涂抹 */
+let dockTimer;
+function syncStageForDock() {
+  clearTimeout(dockTimer);
+  dockTimer = setTimeout(() => {
+    const app = document.querySelector('.app');
+    const side = window.innerWidth >= 1000 || (window.innerWidth >= 640 && window.innerWidth / window.innerHeight >= 1.3);
+    let h = 0, w = 0;
+    document.querySelectorAll('.sheet.dock').forEach(s => {
+      if (s.hidden || s.classList.contains('collapsed')) return;
+      const b = s.querySelector('.sheet-body');
+      if (!b) return;
+      const r = b.getBoundingClientRect();
+      h = Math.max(h, r.height);
+      w = Math.max(w, r.width);
+    });
+    if (side) {
+      app.style.paddingBottom = '';
+      app.style.paddingRight = w ? Math.round(w) + 'px' : '';
+      app.classList.toggle('side-dock', !!w);
+    } else {
+      app.style.paddingRight = '';
+      app.style.paddingBottom = h ? Math.round(h) + 'px' : '';
+      app.classList.remove('side-dock');
+    }
+    if (typeof selBoxes !== 'undefined') closeAllSelPops();
+    syncCanvasSize();
+    if (state.img) fitView();
+    requestRender();
+  }, 26);
+}
 function closeSheet(sel) {
-  $(sel).hidden = true;
+  const el = $(sel);
+  if (!el) return;
+  el.hidden = true;
+  el.classList.remove('dock', 'collapsed');
   if (sel === '#cutoutSheet') {
     state.cutout.painting = false;
     cutoutCursor.visible = false;
     requestRender();
   }
+  if (sel === '#stampSheet' && state.mode === 'stamp') exitMode('crop');
+  if (sel === '#layerSheet' && (state.mode === 'hole' || state.mode === 'underlay')) exitMode('crop');
+  if (sel === '#retouchSheet' && state.mode === 'retouch') { finishRetouchScope(); exitMode('crop'); }
+  if (sel === '#eraseSheet' && state.mode === 'erase') exitMode('crop');
+  if (sel === '#doodleSheet' && state.mode === 'doodle') exitMode('crop');
+  syncStageForDock();
 }
+/* 面板右上角“⌄”收起 / 展开 */
+document.querySelectorAll('[data-dock-toggle]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const sheet = btn.closest('.sheet');
+    sheet.classList.toggle('collapsed');
+    syncStageForDock();
+  });
+});
 document.querySelectorAll('[data-close]').forEach(el => {
   el.addEventListener('click', () => {
     const sheet = el.closest('.sheet');
-    if (sheet) sheet.hidden = true;
+    if (!sheet) return;
+    /* 统一走 closeSheet，确保停靠面板、绘制模式一起退出 */
+    closeSheet('#' + sheet.id);
   });
 });
 
@@ -2891,10 +5380,27 @@ function buildOutputCanvas(forceBg, ignoreShape) {
     c.fillRect(0, 0, W, H);
   }
 
-  c.translate(W / 2 + state.imgX, H / 2 + state.imgY);
-  c.rotate(state.rot * Math.PI / 180);
-  c.scale(state.imgScale * state.flipH, state.imgScale * state.flipV);
-  c.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+  /* ★ 两层：可互换上下。默认垫层在下、带“洞”的上层图盖在上面 */
+  const u = state.layers.underlay;
+  const drawUnder = () => {
+    if (!u) return;
+    const proc = underlayProc(u);
+    c.save();
+    c.translate(u.x, u.y);
+    c.rotate(u.rot);
+    c.drawImage(proc, -u.w / 2, -u.h / 2, u.w, u.h);
+    c.restore();
+  };
+  const drawTopImg = () => {
+    c.save();
+    c.translate(W / 2 + state.imgX, H / 2 + state.imgY);
+    c.rotate(state.rot * Math.PI / 180);
+    c.scale(state.imgScale * state.flipH, state.imgScale * state.flipV);
+    c.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+    c.restore();
+  };
+  if (u && state.layers.underOnTop) { drawTopImg(); drawUnder(); }
+  else { drawUnder(); drawTopImg(); }
   c.restore();
 
   for (const d of state.doodles) {
@@ -3022,6 +5528,86 @@ function buildOutputCanvas(forceBg, ignoreShape) {
   return cv;
 }
 
+/* =========================================================
+   导出下拉（格式 / 画质）：空间不足自动向上弹，始终留在视口内
+========================================================= */
+const selBoxes = [];
+function closeAllSelPops() {
+  selBoxes.forEach(b => b.close());
+}
+(function initSelBoxes() {
+  document.querySelectorAll('.sel').forEach(box => {
+    const sel = box.querySelector('select');
+    const btn = box.querySelector('.sel-btn');
+    const txt = box.querySelector('.sel-txt');
+    if (!sel || !btn) return;
+    const pop = document.createElement('div');
+    pop.className = 'sel-pop';
+    pop.hidden = true;
+    pop.setAttribute('role', 'listbox');
+    box.appendChild(pop);
+
+    const syncLabel = () => {
+      const o = sel.options[sel.selectedIndex];
+      if (o && txt) txt.textContent = o.textContent.trim();
+    };
+    const close = () => {
+      if (pop.hidden) return;
+      pop.hidden = true;
+      btn.setAttribute('aria-expanded', 'false');
+    };
+    const place = () => {
+      const r = btn.getBoundingClientRect();
+      const w = Math.min(Math.max(150, Math.round(r.width)), 260);
+      pop.style.width = w + 'px';
+      const h = pop.offsetHeight;
+      const below = window.innerHeight - r.bottom - 12;
+      const above = r.top - 12;
+      const goDown = (h <= below) || (below >= above);
+      pop.dataset.dir = goDown ? 'down' : 'up';
+      let top = goDown ? r.bottom + 6 : r.top - 6 - h;
+      top = Math.min(Math.max(top, 8), Math.max(8, window.innerHeight - h - 8));
+      pop.style.top = Math.round(top) + 'px';
+      pop.style.left = Math.round(clamp(r.left, 8, Math.max(8, window.innerWidth - w - 8))) + 'px';
+    };
+    const open = () => {
+      selBoxes.forEach(b => { if (b.box !== box) b.close(); });
+      pop.innerHTML = '';
+      [...sel.options].forEach((o, i) => {
+        const item = document.createElement('button');
+        item.type = 'button';
+        item.setAttribute('role', 'option');
+        item.className = i === sel.selectedIndex ? 'active' : '';
+        item.innerHTML = `<span>${o.textContent}</span><span class="tick">✓</span>`;
+        item.addEventListener('click', () => {
+          sel.selectedIndex = i;
+          syncLabel();
+          close();
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        pop.appendChild(item);
+      });
+      pop.hidden = false;
+      btn.setAttribute('aria-expanded', 'true');
+      place();
+    };
+    btn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (pop.hidden) open(); else close();
+    });
+    pop.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
+    selBoxes.push({ box, close, place });
+    syncLabel();
+  });
+
+  document.addEventListener('pointerdown', e => {
+    selBoxes.forEach(b => { if (!b.box.contains(e.target)) b.close(); });
+  }, true);
+  window.addEventListener('resize', closeAllSelPops);
+  window.addEventListener('scroll', closeAllSelPops, true);
+})();
+
 $('#btnExport').onclick = async () => {
   if (!state.img) { toast('请先上传图片'); return; }
   const fmt = $('#selFormat').value;
@@ -3105,7 +5691,13 @@ $('#btnClear').onclick = () => {
   state.cutout.baseCanvas = null;
   state.cutout.history = [];
   state.cutout.painting = false;
+  state.stamp.source = null; state.stamp.picking = false; state.stamp.history = [];
+  state.layers.underlay = null; state.layers.backup = null; state.layers.history = [];
+  state.retouch.scope.mask = null; state.retouch.scope.tint = null;
+  state.retouch.beauty.base = null; state.retouch.beauty.mask = null; state.retouch.beauty.blobs = [];
   cutoutCursor.visible = false;
+  brushCursor.visible = false;
+  closeAllSheets();
   originalSnapshot = null;
   setCompare(false);
   exitMode('crop');
@@ -3125,10 +5717,23 @@ $('#btnClear').onclick = () => {
 /* =========================================================
    Resize
 ========================================================= */
+function updateToolFade(){
+  const row = document.querySelector('#toolRow');
+  if (!row) return;
+  const over = row.scrollWidth - row.clientWidth > 2;
+  if (!over) { row.classList.remove('fade-l', 'fade-r'); return; }
+  row.classList.toggle('fade-l', row.scrollLeft > 4);
+  row.classList.toggle('fade-r', row.scrollLeft < row.scrollWidth - row.clientWidth - 4);
+}
+const toolRowEl = document.querySelector('#toolRow');
+if (toolRowEl) toolRowEl.addEventListener('scroll', updateToolFade, { passive: true });
+requestAnimationFrame(updateToolFade);
+setTimeout(updateToolFade, 300);
 let resizeTimer;
 window.addEventListener('resize', () => {
   clearTimeout(resizeTimer);
   resizeTimer = setTimeout(() => {
+    updateToolFade();
     if (!state.img) { requestRender(); return; }
     fitView();
     requestRender();
@@ -3142,6 +5747,108 @@ document.querySelector('#sizeChips .chip[data-w="1080"]').classList.add('active'
 syncShapeUI();
 fitView();
 requestRender();
+/* =========================================================
+   ★ 圈选浮动条
+========================================================= */
+function placeRegionBar() {
+  /* 依次尝试：图片两侧留白 → 图片上下空带 → 画布底部；都不行就压缩成紧凑版 */
+  const el = $('#regionBar');
+  const cv = $('#stage').getBoundingClientRect();
+  let r = { x: 0, y: 0, w: cv.width, h: cv.height };
+  try { r = getCropRect(); } catch (err) { /* 无图片时按整块画布 */ }
+  const imgL = cv.left + r.x, imgR = cv.left + r.x + r.w;
+  const imgT = cv.top + r.y, imgB = cv.top + r.y + r.h;
+
+  el.classList.remove('compact');
+  let bw = el.offsetWidth || 320, bh = el.offsetHeight || 50;
+  const sideFree = Math.max(imgL - 8, window.innerWidth - imgR - 8);
+  if (sideFree < bw + 6) {
+    /* 普通宽度塞不下两侧留白，就收成紧凑版再试一次 */
+    el.classList.add('compact');
+    bw = el.offsetWidth || 230; bh = el.offsetHeight || 46;
+  }
+  const sideFree2 = Math.max(imgL - 8, window.innerWidth - imgR - 8);
+
+  let left, top;
+  if (sideFree2 >= bw + 4) {
+    /* 放在图片左/右的黑色留白里 */
+    left = (imgL - 8) >= (window.innerWidth - imgR - 8) ? Math.max(4, imgL - bw - 6) : Math.min(imgR + 6, window.innerWidth - bw - 4);
+    top = Math.min(Math.max(cv.top + 4, imgT + (r.h - bh) / 2), Math.min(cv.bottom, window.innerHeight) - bh - 4);
+  } else {
+    left = Math.min(Math.max(6, imgL + r.w / 2 - bw / 2), Math.max(6, window.innerWidth - bw - 6));
+    if (imgB + 4 + bh <= Math.min(cv.bottom, window.innerHeight) - 4) top = imgB + 4;
+    else if (imgT - 4 - bh >= cv.top + 2) top = imgT - 4 - bh;
+    else if (Math.min(cv.bottom, window.innerHeight) - bh - 6 >= cv.top) top = Math.min(cv.bottom, window.innerHeight) - bh - 6;
+    else top = Math.max(4, cv.top);
+  }
+  el.style.left = Math.round(left) + 'px';
+  el.style.top = Math.round(top) + 'px';
+  el.style.bottom = 'auto';
+  el.style.transform = 'none';
+}
+$('#rbSize').addEventListener('input', e => {
+  state.cutout.region.size = +e.target.value;
+  const cs = $('#cutRegionSize');
+  if (cs) { cs.value = e.target.value; }
+  const cv = $('#cutRegionSizeVal'); if (cv) cv.textContent = e.target.value;
+  requestRender();
+});
+$('#rbErase').onclick = () => {
+  const rg = state.cutout.region;
+  rg.erase = !rg.erase;
+  $('#rbErase').classList.toggle('active', rg.erase);
+  const oe = $('#cutRegionErase'); if (oe) oe.classList.toggle('active', rg.erase);
+  toast(rg.erase ? '擦除模式：擦掉多涂的部分' : '画笔模式：继续涂');
+};
+$('#rbUndo').onclick = () => {
+  const rg = state.cutout.region;
+  if (!rg.history || !rg.history.length) { toast('没有可撤销的笔画'); return; }
+  const snap = rg.history.pop();
+  const m = ensureRegionMask();
+  const c = m.getContext('2d');
+  c.clearRect(0, 0, m.width, m.height);
+  c.drawImage(snap, 0, 0);
+  rg.tintDirty = true;
+  requestRender();
+};
+$('#rbClear').onclick = () => {
+  const rg = state.cutout.region;
+  rg.mask = null; rg.tint = null; rg.history = []; rg.tintDirty = true;
+  ensureRegionMask();
+  requestRender();
+  toast('已清除圈选');
+};
+$('#rbDone').onclick = () => {
+  state.cutout.painting = false;
+  cutoutCursor.visible = false;
+  $('#regionBar').classList.remove('on');
+  requestRender();
+  openSheet('#cutoutSheet', window.innerWidth < 900);
+  const rb = $('#btnRegionCut');
+  if (rb) {
+    setTimeout(() => {
+      try { rb.scrollIntoView({ block: 'center' }); } catch (err) {}
+    }, 220);
+  }
+  toast('圈好了，点「只按圈选抠图」');
+};
+window.addEventListener('resize', () => { if ($('#regionBar').classList.contains('on')) placeRegionBar(); });
+
+/* =========================================================
+   ★ 圈选抠图：保留 / 反选
+========================================================= */
+$('#btnRegionCut').onclick = () => cutoutByRegion();
+document.querySelectorAll('#cutRegionMode button').forEach(b => {
+  b.addEventListener('click', () => {
+    state.cutout.region.mode = b.dataset.rmode;
+    document.querySelectorAll('#cutRegionMode button').forEach(x => x.classList.toggle('active', x === b));
+    $('#cutRegionTip').textContent = b.dataset.rmode === 'invert'
+      ? '反选涂画区：涂过的地方变透明，其余保留。做镂空、挖洞时用。'
+      : '保留涂画区：涂过的地方原样不动，其余全部透明（露出背景色/背景图）。';
+    requestRender();
+  });
+});
+
 </script>
 </body>
 </html>
