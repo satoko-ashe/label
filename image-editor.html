@@ -34,6 +34,12 @@ body{
 .topbar-right{display:flex;gap:4px;margin-left:auto;flex-shrink:0;position:relative;z-index:3}
 .app.side-dock .topbar-actions{transform:translateX(calc(-50% - var(--dock-w, 0px) / 2));transition:transform .18s ease}
 .app.side-dock .topbar-right{margin-right:calc(var(--dock-w, 0px) - 6px);transition:margin-right .18s ease}
+/* 打开任意工具面板时，顶栏按钮统一只留图标，节省横向空间 */
+.app.tool-open .topbar-actions .icon-btn .tl,
+.app.tool-open .topbar-right .icon-btn .tl{display:none}
+.app.tool-open .topbar-actions .icon-btn,
+.app.tool-open .topbar-right .icon-btn{min-width:32px;height:32px;padding:0 6px}
+.app.tool-open .topbar-actions{gap:3px}
 .brand{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px;flex-shrink:0;min-width:0}
 .brand .logo{width:24px;height:24px;border-radius:7px;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:grid;place-items:center;color:#fff;font-size:13px;flex-shrink:0}
 .back-btn{
@@ -186,7 +192,8 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .qc:hover{transform:scale(1.08)}
 .qc.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.2)}
 .qc-custom{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:50%;border-color:#d8d5e3;background:conic-gradient(from 90deg,#ef4444,#f97316,#facc15,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ef4444);box-shadow:inset 0 0 0 2px rgba(255,255,255,.88),0 3px 8px rgba(79,70,229,.14)}
-.qc-custom::after{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 0 1.5px rgba(15,23,42,.14);pointer-events:none}
+.qc-custom::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--picked,#fff);box-shadow:0 0 0 1.5px rgba(15,23,42,.16),0 0 0 4px rgba(255,255,255,.3);pointer-events:none}
+.qc-eye{position:absolute;right:2px;bottom:2px;width:14px;height:14px;border-radius:50%;border:none;background:rgba(15,23,42,.78);color:#fff;font-size:10px;line-height:14px;text-align:center;cursor:pointer;z-index:3;padding:0;box-shadow:0 1px 4px rgba(15,23,42,.25)}.qc-eye:hover{background:#4f46e5}.qc-eye:active{transform:scale(.94)}
 .qc-custom input{position:absolute;inset:0;width:100%;height:100%;border:none;padding:0;background:none;opacity:0;cursor:pointer}
 
 .text-input{width:100%;height:44px;border-radius:10px;border:1px solid var(--border);padding:0 12px;font-size:14px;outline:none;margin-bottom:12px}
@@ -280,6 +287,7 @@ emoji-picker{
 /* 工具图标上色：保留线性 SVG，但不再全是灰色 */
 #btnUndo .ico,#btnRedo .ico{color:#8b5cf6}
 #btnRestore .ico{color:#10b981}
+#btnSave .ico{color:#8b5cf6}
 #btnCompare .ico{color:#0ea5e9}
 #btnPick .ico{color:#f59e0b}
 #btnClear .ico{color:#ef4444}
@@ -688,6 +696,7 @@ emoji-picker{
 .zoombar button:active{background:rgba(255,255,255,.28)}
 .zoombar button.zfit{font-size:12px}
 .zoombar .zv{font-size:12px;color:#e2e8f0;min-width:46px;text-align:center;font-variant-numeric:tabular-nums;padding:0 2px}
+@media (max-width:860px){ .brand span{display:none} }
 @media (max-width:560px){
   .zoombar{right:8px;bottom:8px;padding:2px}
   .zoombar button{height:28px;min-width:28px;font-size:13px}
@@ -711,6 +720,24 @@ emoji-picker{
   .brand span{display:none}
 }
 
+/* ★ 天空面板：页签、云朵落点、日月星单选控制 */
+.sky-cloud-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0 8px}
+.sky-cloud-grid button{height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;color:#94a3b8;font-size:13px;line-height:1;cursor:pointer;transition:.15s}
+.sky-cloud-grid button:hover{border-color:#c7d2fe;color:var(--primary);background:#f8faff}
+.sky-cloud-grid button.active{border-color:#818cf8;background:#eef2ff;color:var(--primary);box-shadow:0 0 0 2px rgba(99,102,241,.12)}
+.sky-cloud-note{font-size:11px;color:#64748b;margin:0 0 8px;min-height:16px}
+.sky-cloud-clear{width:100%;height:32px!important;font-size:12px!important;border-radius:8px!important}
+.sky-obj-row .style-btn{flex:1;min-width:0;position:relative;padding-right:23px}
+.sky-lock{position:absolute;right:4px;top:3px;width:17px;height:17px;display:grid;place-items:center;border-radius:50%;font-size:11px;line-height:1;opacity:0;pointer-events:none;transition:.15s;background:rgba(255,255,255,.75);box-shadow:0 1px 4px rgba(15,23,42,.15)}
+.sky-obj.on .sky-lock{opacity:1;pointer-events:auto;cursor:pointer}
+.sky-obj.active .sky-lock{background:rgba(255,255,255,.92)}
+.sky-lock:hover{transform:scale(1.12);background:#fff}
+.sky-obj-row .style-btn.active{background:var(--primary);border-color:var(--primary);color:#fff}
+.sky-obj-row .style-btn.active .sky-lock{box-shadow:0 0 0 1px rgba(255,255,255,.45)}
+#skyMoonStyles{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+#skyMoonStyles .style-btn{padding:6px 2px;font-size:11.5px;white-space:nowrap}
+.sky-obj-ctl{border-top:1px dashed #e2e8f0;padding-top:10px;margin-top:2px}
+.sky-obj-tip{background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;font-size:11.5px;line-height:1.5;border-radius:9px;padding:8px 10px;margin:6px 0 10px}
 /* ★ 换天空面板：顶色/底色取色器 */
 .sky-colors{display:flex;gap:10px;margin:10px 0 4px}
 .sky-c{flex:1;display:flex;align-items:center;gap:8px;font-size:12.5px;color:#475569;
@@ -851,6 +878,7 @@ emoji-picker{
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
   <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.8 14.5A8 8 0 1 0 7 7"/></symbol>
+  <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M8 3v6h7V3"/><path d="M8 21v-7h8v7"/></symbol>
   <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
   <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 20"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
@@ -892,6 +920,7 @@ emoji-picker{
       <button class="icon-btn" id="btnRedo" disabled title="重做 Ctrl+Y"><svg class="ico"><use href="#i-redo"></use></svg></button>
       <button class="icon-btn" id="btnRestore" disabled title="恢复原图"><span class="ti"><svg class="ico"><use href="#i-restore"></use></svg></span><span class="tl">复原</span></button>
       <button class="icon-btn compare-btn" id="btnCompare" disabled title="按住查看原图"><span class="ti"><svg class="ico"><use href="#i-eye"></use></svg></span><span class="tl">对比</span></button>
+      <button class="icon-btn" id="btnSave" disabled title="保存为新的原图（合并当前操作）"><span class="ti"><svg class="ico"><use href="#i-save"></use></svg></span><span class="tl">保存</span></button>
       <button class="icon-btn" id="btnPick" title="打开其他图片"><span class="ti"><svg class="ico"><use href="#i-image"></use></svg></span><span class="tl">换图</span></button>
       <button class="icon-btn" id="btnClear" title="清空画布"><span class="ti"><svg class="ico"><use href="#i-trash"></use></svg></span><span class="tl">清空</span></button>
     </div>
@@ -1058,6 +1087,7 @@ emoji-picker{
     <div class="client-download">
       <div class="rt-section-title">客户端下载 <span>Windows 电脑版 · 更优质抠图</span></div>
       <div class="client-desc">手机/平板继续用本网页；电脑想要更高质量的抠图，可以下载桌面客户端。</div>
+      <a class="btn-ghost" id="btnWebOnline" href="https://satoko-ashe.github.io/label/image-editor.html" target="_blank" rel="noopener" style="width:100%;height:44px;margin-bottom:10px;background:#fff">🌐 网页版在线</a>
       <button class="btn-primary" id="btnClientDownload">客户端下载</button>
       <div class="client-pass">密码：<b>2026</b><button class="btn-ghost" id="btnCopyClientPass">复制密码</button></div>
       <div class="client-tip">点「客户端下载」会自动复制密码并打开下载页；如果设备没复制成功，直接看上面的密码手动输入。</div>
@@ -1168,7 +1198,11 @@ emoji-picker{
     </div>
     <div class="cutout-row">
       <label>线宽 <b id="annotWidthVal">3</b></label>
-      <input type="range" id="annotWidth" min="1" max="24" value="3">
+      <input type="range" id="annotWidth" min="0" max="24" value="3">
+    </div>
+    <div class="cutout-row">
+      <label>边缘柔和 <b id="annotSoftnessVal">0</b> px</label>
+      <input type="range" id="annotSoftness" min="0" max="40" value="0">
     </div>
     <div class="annot-fill-box">
       <div class="fill-head">
@@ -1353,7 +1387,7 @@ emoji-picker{
       </div>
       <div class="cutout-row" id="paramStrokeWidth" style="display:none;">
         <label>描边粗细 <b id="strokeWidthVal">4</b></label>
-        <input type="range" id="strokeWidthInput" min="1" max="20" value="4">
+        <input type="range" id="strokeWidthInput" min="0" max="20" value="4">
       </div>
 
       <div class="cutout-row" id="paramShadowColor" style="display:none;">
@@ -1444,8 +1478,8 @@ emoji-picker{
       <input type="range" id="wmSize" min="12" max="120" value="28">
     </div>
     <div class="cutout-row">
-      <label>透明度 <b id="wmOpacityVal">18</b>%</label>
-      <input type="range" id="wmOpacity" min="3" max="80" value="18">
+      <label>透明度 <b id="wmOpacityVal">60</b>%</label>
+      <input type="range" id="wmOpacity" min="3" max="80" value="60">
     </div>
     <div class="cutout-row">
       <label>旋转角度 <b id="wmAngleVal">-30</b>°</label>
@@ -1481,24 +1515,24 @@ emoji-picker{
     <div class="sheet-title">去水印 / 涂抹修复</div>
     <div class="sheet-desc">涂抹即可修复。不圈也行：点「一键去水印」会先自动框出水印位置，虚线框会一直显示，可拖动微调，再点一次才真正去除。</div>
     <div class="cutout-row">
-      <label>笔刷大小 <b id="eraseSizeVal">24</b></label>
-      <input type="range" id="eraseSize" min="8" max="120" value="24">
+      <label>笔刷大小 <b id="eraseSizeVal">48</b></label>
+      <input type="range" id="eraseSize" min="8" max="120" value="48">
     </div>
     <div class="cutout-row">
-      <label>修复柔和度 <b id="eraseStrengthVal">40</b></label>
-      <input type="range" id="eraseStrength" min="10" max="120" value="40">
+      <label>修复柔和度 <b id="eraseStrengthVal">65</b></label>
+      <input type="range" id="eraseStrength" min="10" max="120" value="65">
     </div>
     <div class="cutout-row" style="gap:8px;margin-bottom:2px">
       <button class="btn-ghost" id="eraseMark" style="flex:1">🖊 圈出水印位置</button>
       <button class="btn-primary" id="eraseOneClick" style="flex:1">⚡ 一键去水印</button>
     </div>
     <div class="cutout-row">
-      <label>识别灵敏度 <b id="eraseSensVal">60</b></label>
-      <input type="range" id="eraseSens" min="20" max="100" value="60">
+      <label>识别灵敏度 <b id="eraseSensVal">70</b></label>
+      <input type="range" id="eraseSens" min="20" max="100" value="70">
     </div>
     <div class="cutout-row">
-      <label>效果增强 <b id="eraseBoostVal">0</b>%</label>
-      <input type="range" id="eraseBoost" min="0" max="100" value="0">
+      <label>效果增强 <b id="eraseBoostVal">30</b>%</label>
+      <input type="range" id="eraseBoost" min="0" max="100" value="30">
     </div>
     <div class="gest-tip">算法会先拿紧邻的干净像素把涂抹区铺满（保留原纹理），再按此值做柔和过渡：调高更平滑、调低保留更多细节；残留白边可再涂一遍。</div>
     <div class="sheet-actions">
@@ -1971,86 +2005,153 @@ emoji-picker{
       </div>
     </div>
     <div class="hint-box" id="skyStatus">还没圈区域：手动圈一块，或点「自动圈天空」。</div>
-    <div class="rt-section-title">天空样式 <span>选一个，可再改颜色</span></div>
-    <div class="retouch-grid" id="skyStyles" style="grid-template-columns:repeat(3,1fr)">
-      <button class="rt-chip active" data-sky="clear"><i>☀️</i>晴空</button>
-      <button class="rt-chip" data-sky="sunset"><i>🌅</i>晚霞</button>
-      <button class="rt-chip" data-sky="dusk"><i>🌇</i>黄昏</button>
-      <button class="rt-chip" data-sky="cloudy"><i>☁️</i>阴天</button>
-      <button class="rt-chip" data-sky="night"><i>🌃</i>夜色</button>
-      <button class="rt-chip" data-sky="pure"><i>🎨</i>纯色底</button>
+    <div class="tabs" id="skyTabs">
+      <button class="tab active" data-skytab="sky">🌤 天空样式</button>
+      <button class="tab" data-skytab="skyobj">☀️ 日月星</button>
     </div>
-    <div class="sky-colors">
-      <label class="sky-c">顶色<input type="color" id="skyTop" value="#5aa9e6"></label>
-      <label class="sky-c">底色<input type="color" id="skyBottom" value="#dff1ff"></label>
+    <div class="tab-content" data-skycontent="sky">
+      <div class="rt-section-title">天空样式 <span>选一个，可再改颜色</span></div>
+      <div class="retouch-grid" id="skyStyles" style="grid-template-columns:repeat(3,1fr)">
+        <button class="rt-chip active" data-sky="clear"><i>☀️</i>晴空</button>
+        <button class="rt-chip" data-sky="sunset"><i>🌅</i>晚霞</button>
+        <button class="rt-chip" data-sky="dusk"><i>🌇</i>黄昏</button>
+        <button class="rt-chip" data-sky="cloudy"><i>☁️</i>阴天</button>
+        <button class="rt-chip" data-sky="night"><i>🌃</i>夜色</button>
+        <button class="rt-chip" data-sky="pure"><i>🎨</i>纯色底</button>
+      </div>
+      <div class="sky-colors">
+        <label class="sky-c">顶色<input type="color" id="skyTop" value="#5aa9e6"></label>
+        <label class="sky-c">底色<input type="color" id="skyBottom" value="#dff1ff"></label>
+      </div>
+      <div class="cutout-row">
+        <label>云量 <b id="skyCloudVal">30</b></label>
+        <input type="range" id="skyCloud" min="0" max="100" value="30">
+      </div>
+      <div class="cutout-row">
+        <label>云朵形态 <span style="font-weight:400;color:#94a3b8;font-size:11px">可切换</span></label>
+        <div class="style-row" id="skyCloudTypes" style="margin-bottom:0">
+          <button class="style-btn active" data-cloud="puff">☁️ 大团</button>
+          <button class="style-btn" data-cloud="scallop">🐟 鱼鳞</button>
+          <button class="style-btn" data-cloud="streak">〰️ 条状</button>
+          <button class="style-btn" data-cloud="block">▦ 大块</button>
+        </div>
+      </div>
+      <div class="rt-section-title">云朵分布 <span>点格子指定落点，不选就自动</span></div>
+      <div class="sky-cloud-grid" id="skyCloudGrid">
+        <button data-cx="18" data-cy="14" title="左上">↖</button>
+        <button data-cx="50" data-cy="14" title="中上">↑</button>
+        <button data-cx="82" data-cy="14" title="右上">↗</button>
+        <button data-cx="18" data-cy="28" title="左中">←</button>
+        <button data-cx="50" data-cy="28" title="中间">•</button>
+        <button data-cx="82" data-cy="28" title="右中">→</button>
+        <button data-cx="18" data-cy="42" title="左下">↙</button>
+        <button data-cx="50" data-cy="42" title="中下">↓</button>
+        <button data-cx="82" data-cy="42" title="右下">↘</button>
+      </div>
+      <div class="sky-cloud-note" id="skyCloudPointHint">自动分布</div>
+      <button class="btn-ghost sky-cloud-clear" id="skyCloudClear">清除指定点</button>
     </div>
-    <div class="cutout-row">
-      <label>云量 <b id="skyCloudVal">30</b></label>
-      <input type="range" id="skyCloud" min="0" max="100" value="30">
-    </div>
-    <div class="cutout-row">
-      <label>云朵形态 <span style="font-weight:400;color:#94a3b8;font-size:11px">可切换</span></label>
-      <div class="style-row" id="skyCloudTypes" style="margin-bottom:0">
-        <button class="style-btn active" data-cloud="puff">☁️ 大团</button>
-        <button class="style-btn" data-cloud="scallop">🐟 鱼鳞</button>
-        <button class="style-btn" data-cloud="streak">〰️ 条状</button>
-        <button class="style-btn" data-cloud="block">▦ 大块</button>
+    <div class="tab-content" data-skycontent="skyobj" hidden>
+      <div class="rt-section-title">日月星 <span>点按钮锁定显示；点🔒取消</span></div>
+      <div class="style-row sky-obj-row" id="skyObjects" style="margin-bottom:8px">
+        <button class="style-btn sky-obj active" data-obj="sun" aria-pressed="false">☀️ 太阳<span class="sky-lock" data-lock="sun" role="button" tabindex="0" title="取消显示">🔒</span></button>
+        <button class="style-btn sky-obj" data-obj="moon" aria-pressed="false">🌙 月亮<span class="sky-lock" data-lock="moon" role="button" tabindex="0" title="取消显示">🔒</span></button>
+        <button class="style-btn sky-obj" data-obj="stars" aria-pressed="false">✨ 星星<span class="sky-lock" data-lock="stars" role="button" tabindex="0" title="取消显示">🔒</span></button>
       </div>
-    </div>
-    <div class="rt-section-title">日月星 <span>可多选，云会遮挡</span></div>
-    <div class="style-row" id="skyObjects" style="margin-bottom:8px">
-      <button class="style-btn" data-obj="sun">☀️ 太阳</button>
-      <button class="style-btn" data-obj="moon">🌙 月亮</button>
-      <button class="style-btn" data-obj="stars">✨ 星星</button>
-    </div>
-    <div id="skySunCtl" hidden>
-      <div class="cutout-row">
-        <label>太阳大小 <b id="skySunSizeVal">18</b>%</label>
-        <input type="range" id="skySunSize" min="4" max="45" value="18">
+      <div class="sky-obj-tip">点天体按钮会选中并锁住显示；右上角🔒亮起表示已锁定。再点🔒就是取消这个天体，其他已锁定的仍会同时显示。</div>
+      <div id="skySunCtl" class="sky-obj-ctl" hidden>
+        <div class="cutout-row">
+          <label>太阳大小 <b id="skySunSizeVal">18</b>%</label>
+          <input type="range" id="skySunSize" min="4" max="45" value="18">
+        </div>
+        <div class="cutout-row">
+          <label>太阳光晕 <b id="skySunGlowVal">58</b></label>
+          <input type="range" id="skySunGlow" min="0" max="100" value="58">
+        </div>
+        <div class="cutout-row">
+          <label>日食 / 圆缺 <b id="skySunPhaseVal">满日</b> <span style="font-weight:400;color:#94a3b8;font-size:11px">0/100 日全食 · 50 满日</span></label>
+          <input type="range" id="skySunPhase" min="0" max="100" value="50">
+        </div>
+        <div class="cutout-row">
+          <label>太阳远近 <b id="skySunDistVal">32</b></label>
+          <input type="range" id="skySunDist" min="0" max="100" value="32">
+        </div>
+        <div class="row-2">
+          <div class="cutout-row">
+            <label>水平位置 <b id="skySunXVal">74</b></label>
+            <input type="range" id="skySunX" min="0" max="100" value="74">
+          </div>
+          <div class="cutout-row">
+            <label>垂直位置 <b id="skySunYVal">26</b></label>
+            <input type="range" id="skySunY" min="0" max="100" value="26">
+          </div>
+        </div>
+        <div class="cutout-row">
+          <label>旋转角度 <b id="skySunAngleVal">0</b>°</label>
+          <input type="range" id="skySunAngle" min="-180" max="180" value="0">
+        </div>
       </div>
-      <div class="cutout-row">
-        <label>太阳光晕 <b id="skySunGlowVal">58</b></label>
-        <input type="range" id="skySunGlow" min="0" max="100" value="58">
+      <div id="skyMoonCtl" class="sky-obj-ctl" hidden>
+        <div class="cutout-row">
+          <label>月亮大小 <b id="skyMoonSizeVal">14</b>%</label>
+          <input type="range" id="skyMoonSize" min="4" max="40" value="14">
+        </div>
+        <div class="cutout-row">
+          <label>月亮光晕 <b id="skyMoonGlowVal">52</b></label>
+          <input type="range" id="skyMoonGlow" min="0" max="100" value="52">
+        </div>
+        <div class="cutout-row">
+          <label>月相 <b id="skyMoonPhaseVal">满月</b> <span style="font-weight:400;color:#94a3b8;font-size:11px">0 新月 · 50 满月 · 100 新月</span></label>
+          <input type="range" id="skyMoonPhase" min="0" max="100" value="50">
+        </div>
+        <div class="cutout-row">
+          <label>月球质感 <span style="font-weight:400;color:#94a3b8;font-size:11px">可切换</span></label>
+          <div class="style-row" id="skyMoonStyles" style="margin-bottom:0">
+            <button class="style-btn active" data-moonstyle="classic">🌕 奶油月</button>
+            <button class="style-btn" data-moonstyle="space">🪨 银灰月球</button>
+            <button class="style-btn" data-moonstyle="blood">🩸 血月</button>
+          </div>
+        </div>
+        <div class="cutout-row">
+          <label>月亮远近 <b id="skyMoonDistVal">32</b></label>
+          <input type="range" id="skyMoonDist" min="0" max="100" value="32">
+        </div>
+        <div class="row-2">
+          <div class="cutout-row">
+            <label>水平位置 <b id="skyMoonXVal">27</b></label>
+            <input type="range" id="skyMoonX" min="0" max="100" value="27">
+          </div>
+          <div class="cutout-row">
+            <label>垂直位置 <b id="skyMoonYVal">26</b></label>
+            <input type="range" id="skyMoonY" min="0" max="100" value="26">
+          </div>
+        </div>
+        <div class="cutout-row">
+          <label>旋转角度 <b id="skyMoonAngleVal">0</b>°</label>
+          <input type="range" id="skyMoonAngle" min="-180" max="180" value="0">
+        </div>
       </div>
-      <div class="cutout-row">
-        <label>太阳远近 <b id="skySunDistVal">32</b></label>
-        <input type="range" id="skySunDist" min="0" max="100" value="32">
-      </div>
-    </div>
-    <div id="skyMoonCtl" hidden>
-      <div class="cutout-row">
-        <label>月亮大小 <b id="skyMoonSizeVal">14</b>%</label>
-        <input type="range" id="skyMoonSize" min="4" max="40" value="14">
-      </div>
-      <div class="cutout-row">
-        <label>月亮光晕 <b id="skyMoonGlowVal">52</b></label>
-        <input type="range" id="skyMoonGlow" min="0" max="100" value="52">
-      </div>
-      <div class="cutout-row">
-        <label>月相 <b id="skyMoonPhaseVal">满月</b> <span style="font-weight:400;color:#94a3b8;font-size:11px">0 新月 · 50 满月 · 100 新月</span></label>
-        <input type="range" id="skyMoonPhase" min="0" max="100" value="50">
-      </div>
-      <div class="cutout-row">
-        <label>月亮远近 <b id="skyMoonDistVal">32</b></label>
-        <input type="range" id="skyMoonDist" min="0" max="100" value="32">
-      </div>
-    </div>
-    <div id="skyStarsCtl" hidden>
-      <div class="cutout-row">
-        <label>星星数量 <b id="skyStarCountVal">60</b> 颗</label>
-        <input type="range" id="skyStarCount" min="0" max="220" value="60">
-      </div>
-      <div class="cutout-row">
-        <label>星星光晕 <b id="skyStarGlowVal">30</b></label>
-        <input type="range" id="skyStarGlow" min="0" max="100" value="30">
-      </div>
-      <div class="cutout-row">
-        <label>星星大小 <b id="skyStarSizeVal">2.2</b> px</label>
-        <input type="range" id="skyStarSize" min="0.6" max="6" step="0.2" value="2.2">
-      </div>
-      <div class="cutout-row">
-        <label>星星远近 <b id="skyStarDistVal">55</b></label>
-        <input type="range" id="skyStarDist" min="0" max="100" value="55">
+      <div id="skyStarsCtl" class="sky-obj-ctl" hidden>
+        <div class="cutout-row">
+          <label>星星数量 <b id="skyStarCountVal">60</b> 颗</label>
+          <input type="range" id="skyStarCount" min="0" max="220" value="60">
+        </div>
+        <div class="cutout-row">
+          <label>星星光晕 <b id="skyStarGlowVal">30</b></label>
+          <input type="range" id="skyStarGlow" min="0" max="100" value="30">
+        </div>
+        <div class="cutout-row">
+          <label>星星大小 <b id="skyStarSizeVal">2.2</b> px</label>
+          <input type="range" id="skyStarSize" min="0.6" max="6" step="0.2" value="2.2">
+        </div>
+        <div class="cutout-row">
+          <label>星星远近 <b id="skyStarDistVal">55</b></label>
+          <input type="range" id="skyStarDist" min="0" max="100" value="55">
+        </div>
+        <div class="cutout-row">
+          <label>星星分散 <b id="skyStarSpreadVal">70</b></label>
+          <input type="range" id="skyStarSpread" min="0" max="100" value="70">
+        </div>
       </div>
     </div>
     <div class="cutout-row">
@@ -2309,6 +2410,7 @@ const loadingText = $('#loadingText');
 const btnUndo = $('#btnUndo');
 const btnRedo = $('#btnRedo');
 const btnRestore = $('#btnRestore');
+const btnSave = $('#btnSave');
 const btnCompare = $('#btnCompare');
 const compareBadge = $('#compareBadge');
 
@@ -2378,12 +2480,12 @@ const state = {
   compare: false,
   watermark: {
     enabled: false, text: '@我的水印', size: 28,
-    opacity: 0.18, angle: -30, color: '#ef4444',
+    opacity: 0.60, angle: -30, color: '#ef4444',
     gap: 260
   },
   doodle: { color: '#ef4444', width: 8, erase: false, eraserSize: 32, eraserStrength: 0.6 },
   collage: { layout: '2h', imgs: [], gap: 8, bg: '#ffffff', sel: -1, tab: 'layout', rows: 2, cols: 2, fillAll: false, cellW: 560, cellH: 560, cellPreset: 'square' },
-  erase:  { size: 24, strength: 40, sens: 60, boost: 0, smart: { on: false, rect: null, passes: 0 }, history: [] },
+  erase:  { size: 48, strength: 65, sens: 70, boost: 30, smart: { on: false, rect: null, passes: 0 }, history: [] },
   cutout: {
     painting: false,
     mode: 'keep',
@@ -2423,16 +2525,17 @@ const state = {
   /* ★ 新增：一键换天空 / 换背景 */
   sky: {
     style: 'clear', top: '#5aa9e6', bottom: '#dff1ff', cloud: 30, cloudShape: 'puff', feather: 12,
-    sun: { on: false, size: 18, glow: 58, dist: 32 },
-    moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32 },
-    stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55 },
+    cloudPoints: [], selObj: 'sun', tab: 'sky',
+    sun: { on: false, size: 18, glow: 58, phase: 50, dist: 32, x: 74, y: 26, angle: 0 },
+    moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32, x: 27, y: 26, angle: 0, style: 'classic' },
+    stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55, spread: 70 },
     picking: false, base: null, result: null
   },
   /* ★ 新增：2.5D 立体（只作用于底图，文字/贴纸仍可编辑） */
   p25d: { preview: false, live: true, ry: 30, rx: -12, depth: 22, dir: 135, shadow: 30, scale: 86, gloss: 30 },
   /* ★ 新增：修图工具箱 */
   annots: [],
-  annot: { tool: 'line', color: '#ef4444', width: 3, len: 100, unit: 'cm', ratio: 100,
+  annot: { tool: 'line', color: '#ef4444', width: 3, softness: 0, len: 100, unit: 'cm', ratio: 100,
     fill: { on: true, color: '#ef4444', gradOn: false, a: '#f97316', b: '#a855f7', angle: 90, alpha: 30 } },
   retouch: {
     tool: 'slim', size: 120, strength: 50, blush: '#f0857f', lip: '#c0435a', history: [], sceneAmt: 60, sceneBoost: 0, sceneBase: null, sceneBaseKey: null, sceneResult: null,
@@ -2540,6 +2643,55 @@ btnRedo.onclick = () => {
   updateHistButtons();
   toast('已重做');
 };
+function saveAsNewOriginal() {
+  if (state.collage && state.collage.cellEdit) {
+    toast('单格编辑中不能保存整张图；先点左上角完成');
+    return;
+  }
+  if (!state.img) { toast('先上传一张图'); return; }
+  /* 把当前面板里的水印预览也当作“当前画面”一起合并 */
+  const wmDraft = wmPreview ? { ...wmPreview } : null;
+  closeAllSheets();
+  if (wmDraft) state.watermark = wmDraft;
+  const out = buildOutputCanvas(state.bg, false);
+  if (!out || !out.width || !out.height) { toast('保存失败：画布为空'); return; }
+
+  const W = out.width, H = out.height;
+  state.img = out;
+  state.imgW = W; state.imgH = H;
+  state.cropW = W; state.cropH = H;
+  state.imgX = 0; state.imgY = 0; state.imgScale = 1;
+  state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
+  state.shape = 'rect'; state.roundness = 0;
+  state.cropShapeParts = []; state.cropPartBase = 'rect'; state.cropPartSel = -1;
+  state.shapeScale = 1; state.shapeRot = 0;
+  state.feather = 0;
+  state.doodles = []; state.overlays = []; state.annots = [];
+  state.selectedId = null;
+  state.watermark = JSON.parse(JSON.stringify(STATE_INIT.watermark));
+  state.sky = JSON.parse(JSON.stringify(STATE_INIT.sky));
+  state.cutout = JSON.parse(JSON.stringify(STATE_INIT.cutout));
+  state.stamp = JSON.parse(JSON.stringify(STATE_INIT.stamp));
+  state.layers = JSON.parse(JSON.stringify(STATE_INIT.layers));
+  state.retouch = JSON.parse(JSON.stringify(STATE_INIT.retouch));
+  state.erase = JSON.parse(JSON.stringify(STATE_INIT.erase));
+  state.p25d = JSON.parse(JSON.stringify(STATE_INIT.p25d));
+  state.collage = JSON.parse(JSON.stringify(STATE_INIT.collage));
+  state.compare = false; compareBadge.hidden = true;
+  state.mode = 'crop';
+  wmPreview = null; annotDraft = null; annotSelId = null; annotGesture = null; textPreview = null;
+
+  /* 关键：新原图和当前底图分开存，后续编辑不会改到“复原/对比”用的快照 */
+  originalSnapshot = { img: cloneCanvas(out), imgW: W, imgH: H };
+  undoStack.length = 0; redoStack.length = 0;
+  btnRestore.disabled = false; btnCompare.disabled = false; btnSave.disabled = false;
+  updateHistButtons();
+  syncCanvasSize(); syncSizeRanges(); fitImage(); fitView(); syncShapeUI(); resetAiCutUi();
+  if (typeof p25dInvalidate === 'function') p25dInvalidate();
+  requestRender();
+  toast('已保存为新的原图；之后复原只会回到这一张');
+}
+btnSave.onclick = saveAsNewOriginal;
 btnRestore.onclick = () => {
   if (state.collage && state.collage.cellEdit) { toast('单格编辑中不能复原整张图；先点左上角完成'); return; }
   if (!originalSnapshot) return;
@@ -3212,6 +3364,8 @@ function drawMergeCore(c, o, map, k, draft) {
   mc.fillRect(-lw, -lh, lw * 3, lh * 3);
   mc.restore();
   c.save();
+  const soft = Math.max(0, (o.softness == null ? 0 : o.softness) * k);
+  if (soft > 0.05) c.filter = 'blur(' + soft.toFixed(1) + 'px)';
   c.globalAlpha = annotFillOpacity(fill, draft);
   c.globalCompositeOperation = 'source-over';
   c.drawImage(mergeMaskCv, 0, 0, lw, lh);
@@ -3234,7 +3388,7 @@ function annotMergeShapes() {
       type: o.type, x1: o.x1, y1: o.y1, x2: o.x2, y2: o.y2, rot: o.rot || 0,
     })),
     x1, y1, x2, y2, rot: 0,
-    color: first.color || '#ef4444', width: first.width || 3,
+    color: first.color || '#ef4444', width: first.width || 3, softness: first.softness == null ? (state.annot.softness || 0) : first.softness,
     fill: first.fill ? { ...first.fill } : (state.annot.fill ? { ...state.annot.fill } : undefined),
   };
   state.annots = state.annots.filter(o => !shapes.includes(o));
@@ -3439,7 +3593,7 @@ function annotShapePath(c, o, x, y, w, h) {
 function drawAnnotCore(c, o, map, k, draft) {
   if (o.type === 'merge') { drawMergeCore(c, o, map, k, draft); return; }
   const p1 = map(o.x1, o.y1), p2 = map(o.x2, o.y2);
-  const lw = Math.max(1, (o.width || 3) * k);
+  const lw = Math.max(0, (o.width == null ? 3 : o.width) * k);
   const col = o.color || '#ef4444';
   const ac = annotCenter(o), sc = map(ac.x, ac.y);
   c.save();
@@ -3451,8 +3605,11 @@ function drawAnnotCore(c, o, map, k, draft) {
   c.lineWidth = lw;
   c.lineCap = 'round';
   c.lineJoin = 'round';
+  const soft = Math.max(0, (o.softness == null ? 0 : o.softness) * k);
+  if (soft > 0.05) c.filter = 'blur(' + soft.toFixed(1) + 'px)';
 
   if (o.type === 'line' || o.type === 'arrow' || o.type === 'ruler') {
+    if (lw <= 0.01) { c.restore(); c.restore(); return; }
     c.beginPath(); c.moveTo(p1.x, p1.y); c.lineTo(p2.x, p2.y); c.stroke();
     if (o.type === 'arrow') {
       const ang = Math.atan2(p2.y - p1.y, p2.x - p1.x);
@@ -3479,6 +3636,7 @@ function drawAnnotCore(c, o, map, k, draft) {
         c.lineTo(mx + nx * tl, my + ny * tl);
         c.stroke();
       }
+      c.filter = 'none';
       const label = (o.len || 0) + ' ' + (o.unit || 'cm') + ' · 1:' + (o.ratio || 100);
       const fs = Math.max(11, 14 * k);
       c.font = `600 ${fs}px -apple-system,"PingFang SC",sans-serif`;
@@ -3517,7 +3675,7 @@ function drawAnnotCore(c, o, map, k, draft) {
   c.fillStyle = col;
   c.lineWidth = lw;
   annotShapePath(c, o, b1.x, b1.y, w, h);
-  c.stroke();
+  if (lw > 0.01) c.stroke();
   c.restore();
   c.restore();
 }
@@ -3582,7 +3740,7 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
 
   const fx = textFxFlags(o);
   const strokeColor = o.strokeColor || '#000000';
-  const strokeWidth = (o.strokeWidth || 4) * k;
+  const strokeWidth = (o.strokeWidth == null ? 4 : o.strokeWidth) * k;
   const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
   const shadowBlur = (o.shadowBlur || 8) * k;
   const shadowOffset = (o.shadowOffset || 4) * k;
@@ -3602,7 +3760,7 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
     paintATextBar(c, o, k, fx, fs, Math.max(total, fs));
   }
   c.drawImage(cv, -W / 2 + cx0, -H / 2 + cy0);
-  if (fx.stroke || fx.outline) {
+  if ((fx.stroke || fx.outline) && strokeWidth > 0.01) {
     c.save();
     c.strokeStyle = strokeColor;
     c.lineWidth = strokeWidth;
@@ -3760,7 +3918,7 @@ function drawTextCore(c, o, k) {
     : null;
   const fx = textFxFlags(o);
   const strokeColor = o.strokeColor || '#000000';
-  const strokeWidth = (o.strokeWidth || 4) * k;
+  const strokeWidth = (o.strokeWidth == null ? 4 : o.strokeWidth) * k;
   const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
   const shadowBlur = (o.shadowBlur || 8) * k;
   const shadowOffset = (o.shadowOffset || 4) * k;
@@ -3809,7 +3967,7 @@ function drawTextCore(c, o, k) {
     c.save();
     c.translate(it.x, it.y);
     c.rotate(it.rot);
-    if (fx.stroke || fx.outline) {
+    if ((fx.stroke || fx.outline) && strokeWidth > 0.01) {
       c.lineWidth = strokeWidth;
       c.lineJoin = 'round';
       c.strokeStyle = strokeColor;
@@ -4658,6 +4816,7 @@ function loadImage(file) {
     updateHistButtons();
     btnRestore.disabled = false;
     btnCompare.disabled = false;
+    btnSave.disabled = false;
     state.doodles = [];
     state.overlays = [];
     state.annots = [];
@@ -4706,6 +4865,7 @@ async function loadPDF(file) {
     hideLoading();
     btnRestore.disabled = false;
     btnCompare.disabled = false;
+    btnSave.disabled = false;
   } catch (err) { console.error(err); hideLoading(); toast('PDF 解析失败'); }
 }
 async function renderPdfPage(n) {
@@ -4991,6 +5151,7 @@ function syncAnnotUI() {
   const sel = annotGetSel();
   const showColor = sel ? (sel.color || a.color) : a.color;
   const showWidth = sel ? (sel.width || a.width) : a.width;
+  const showSoftness = sel ? (sel.softness || 0) : (a.softness || 0);
   document.querySelectorAll('#annotTools .rt-chip').forEach(b => b.classList.toggle('active', b.dataset.annot === a.tool));
   document.querySelectorAll('#annotColors .qc').forEach(b => b.classList.toggle('active', (b.dataset.c || '').toLowerCase() === String(showColor).toLowerCase()));
   if ($('#annotRulerBox')) $('#annotRulerBox').hidden = a.tool !== 'ruler';
@@ -5003,6 +5164,8 @@ function syncAnnotUI() {
   if ($('#annotColor')) $('#annotColor').value = showColor;
   if ($('#annotWidth')) $('#annotWidth').value = showWidth;
   if ($('#annotWidthVal')) $('#annotWidthVal').textContent = showWidth;
+  if ($('#annotSoftness')) $('#annotSoftness').value = showSoftness;
+  if ($('#annotSoftnessVal')) $('#annotSoftnessVal').textContent = showSoftness;
   if ($('#annotLen')) $('#annotLen').value = a.len;
   if ($('#annotUnit')) $('#annotUnit').value = a.unit;
   if ($('#annotRatio')) $('#annotRatio').value = a.ratio;
@@ -5028,7 +5191,7 @@ function annotBegin(e) {
   annotDraft = {
     id: 'an' + Date.now() + Math.random().toString(36).slice(2, 6),
     type: a.tool, x1: p.x, y1: p.y, x2: p.x, y2: p.y,
-    color: a.color, width: a.width, len: a.len, unit: a.unit, ratio: a.ratio,
+    color: a.color, width: a.width, softness: a.softness, len: a.len, unit: a.unit, ratio: a.ratio,
     fill: a.fill ? { ...a.fill } : undefined,
   };
   requestRender();
@@ -5080,7 +5243,7 @@ function openBlankCanvas() {
   state.layers.underlay = null; state.layers.mainOpacity = 1; state.layers.underOnTop = false;
   state.layers.holeShapeStore = {};
   setImage(cv, cv.width, cv.height);
-  originalSnapshot = null; btnRestore.disabled = true;
+  originalSnapshot = null; btnRestore.disabled = true; btnSave.disabled = true;
   openAnnotSheet(state.annot.tool || 'line');
   toast('已新建 1200×900 空白画布，可画直线、箭头、图形、尺子');
 }
@@ -6864,6 +7027,13 @@ function setAnnotWidth(v) {
   if ($('#annotWidthVal')) $('#annotWidthVal').textContent = v;
   syncAnnotUI(); requestRender();
 }
+function setAnnotSoftness(v) {
+  const sel = annotGetSel();
+  state.annot.softness = v;
+  if (sel) { annotStyleHistory(); sel.softness = v; }
+  if ($('#annotSoftnessVal')) $('#annotSoftnessVal').textContent = v;
+  syncAnnotUI(); requestRender();
+}
 function bindAnnotNumber(id, key, min, max, isFloat) {
   const el = $(id); if (!el) return;
   el.addEventListener('input', () => {
@@ -6871,11 +7041,13 @@ function bindAnnotNumber(id, key, min, max, isFloat) {
     if (!isFinite(v)) v = min;
     v = clamp(v, min, max);
     if (key === 'width') { setAnnotWidth(v); return; }
+    if (key === 'softness') { setAnnotSoftness(v); return; }
     state.annot[key] = v;
     requestRender();
   });
 }
-bindAnnotNumber('#annotWidth', 'width', 1, 24, false);
+bindAnnotNumber('#annotWidth', 'width', 0, 24, false);
+bindAnnotNumber('#annotSoftness', 'softness', 0, 40, false);
 bindAnnotNumber('#annotLen', 'len', 0.1, 100000, true);
 bindAnnotNumber('#annotRatio', 'ratio', 1, 100000, false);
 if ($('#annotUnit')) $('#annotUnit').addEventListener('change', e => { state.annot.unit = e.target.value; });
@@ -7727,6 +7899,7 @@ function startCollageCellEdit(idx, sheet) {
   updateHistButtons();
   btnRestore.disabled = true;
   btnCompare.disabled = true;
+  btnSave.disabled = true;
   syncCanvasSize();
   fitView();
   requestRender();
@@ -7767,6 +7940,7 @@ function endCollageCellEdit(commit, quiet) {
   updateHistButtons();
   btnRestore.disabled = !originalSnapshot;
   btnCompare.disabled = !originalSnapshot;
+  btnSave.disabled = !originalSnapshot;
   updateCollageUI();
   renderCollagePreview();
   requestRender();
@@ -8135,7 +8309,7 @@ if ($('#colApply')) $('#colApply').onclick = () => {
   setImage(cv, cv.width, cv.height);
   originalSnapshot = { img: cv, imgW: cv.width, imgH: cv.height };
   updateHistButtons();
-  btnRestore.disabled = false; btnCompare.disabled = false;
+  btnRestore.disabled = false; btnCompare.disabled = false; btnSave.disabled = false;
   if (typeof syncPieceButtons === 'function') syncPieceButtons();
   toast('拼图已生成到画布 · ' + cv.width + ' × ' + cv.height + '，面板保留，可继续调整，点“完成”收起');
 };
@@ -11559,6 +11733,12 @@ if (window.matchMedia) {
 /* =========================================================
    弹层
 ========================================================= */
+function syncTopbarCompact() {
+  const app = document.querySelector('.app');
+  if (!app) return;
+  const open = [...document.querySelectorAll('.sheet')].some(x => !x.hidden);
+  app.classList.toggle('tool-open', open);
+}
 function openSheet(sel, dock) {
   const el = $(sel);
   if (!el) return;
@@ -11592,6 +11772,7 @@ function openSheet(sel, dock) {
   el.hidden = false;
   el.classList.toggle('dock', !!dock);
   el.classList.remove('collapsed');
+  syncTopbarCompact();
   if (!el.querySelector('.dock-close')) {
     const c = document.createElement('button');
     c.className = 'dock-close';
@@ -11669,6 +11850,7 @@ function closeSheet(sel) {
   if (!el) return;
   el.hidden = true;
   el.classList.remove('dock', 'collapsed');
+  syncTopbarCompact();
   if (sel === '#cutoutSheet') {
     state.cutout.painting = false;
     cutoutCursor.visible = false;
@@ -12074,6 +12256,7 @@ $('#btnClear').onclick = () => {
   updateHistButtons();
   btnRestore.disabled = true;
   btnCompare.disabled = true;
+  btnSave.disabled = true;
   emptyState.hidden = false;
   controls.hidden = false;          /* ★ 工具栏不再跟着清空消失 */
   stageTip.hidden = true;
@@ -12713,7 +12896,7 @@ function applySceneStyle(key, reuseBase, noHistory) {
 function loadImageFromElement(img, w, h) {
   undoStack.length = 0; redoStack.length = 0;
   updateHistButtons();
-  btnRestore.disabled = false; btnCompare.disabled = false;
+  btnRestore.disabled = false; btnCompare.disabled = false; btnSave.disabled = false;
   state.doodles = []; state.overlays = []; state.annots = []; state.selectedId = null;
   state.erase.history = [];
   state.cutout.baseCanvas = null; state.cutout.history = [];
@@ -13070,9 +13253,9 @@ document.querySelectorAll('#cutRegionMode button').forEach(b => {
    ★ 新增：一键换天空 / 换背景（先圈区域，再替换）
 ========================================================= */
 const SKY_OBJ_DEFAULTS = {
-  sun: { on: false, size: 18, glow: 58, dist: 32 },
-  moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32 },
-  stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55 },
+  sun: { on: false, size: 18, glow: 58, phase: 50, dist: 32, x: 74, y: 26, angle: 0 },
+  moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32, x: 27, y: 26, angle: 0, style: 'classic' },
+  stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55, spread: 70 },
 };
 function ensureSkyObjects(sk) {
   if (!sk.sun) sk.sun = { ...SKY_OBJ_DEFAULTS.sun };
@@ -13081,6 +13264,9 @@ function ensureSkyObjects(sk) {
   else sk.moon = Object.assign({}, SKY_OBJ_DEFAULTS.moon, sk.moon);
   if (!sk.stars) sk.stars = { ...SKY_OBJ_DEFAULTS.stars };
   else sk.stars = Object.assign({}, SKY_OBJ_DEFAULTS.stars, sk.stars);
+  if (!Array.isArray(sk.cloudPoints)) sk.cloudPoints = [];
+  if (sk.selObj !== 'sun' && sk.selObj !== 'moon' && sk.selObj !== 'stars') sk.selObj = 'sun';
+  if (sk.tab !== 'sky' && sk.tab !== 'skyobj') sk.tab = 'sky';
   return sk;
 }
 function skyNum(v, d, lo, hi) {
@@ -13127,75 +13313,159 @@ function skyMoonPhaseLabel(p) {
   if (p < 80) return '下弦月';
   return '残月';
 }
+function skySunPhaseLabel(p) {
+  p = skyNum(p, 50, 0, 100);
+  if (p <= 2 || p >= 98) return '日全食';
+  if (p < 12 || p > 88) return '日偏食';
+  if (p < 20) return '蛾眉日';
+  if (p < 30) return '半日';
+  if (p < 48) return '盈凸日';
+  if (p <= 52) return '满日';
+  if (p < 70) return '亏凸日';
+  if (p < 80) return '半日';
+  return '日偏食';
+}
+function skyCelestialPos(o, w, h, defX, defY) {
+  return {
+    cx: w * skyNum(o.x, defX, 0, 100) / 100,
+    cy: h * skyNum(o.y, defY, 0, 100) / 100
+  };
+}
 function drawSkySun(c, w, h, o) {
   const minD = Math.min(w, h);
   const dist = skyNum(o.dist, 32, 0, 100) / 100;
   const size = skyNum(o.size, 18, 4, 60) / 100;
   const r = Math.max(2, minD * size / 2 * (0.82 + dist * 0.36));
-  const cx = w * 0.74;
-  const cy = h * (0.32 - dist * 0.18);
+  const pos = skyCelestialPos(o, w, h, 74, 26);
+  const cx = pos.cx, cy = pos.cy;
   const glowAmt = skyNum(o.glow, 58, 0, 100) / 100;
-  if (glowAmt > 0.01) {
-    skyGlow(c, cx, cy, r * (2.1 + glowAmt * 2.4), '#ffd77a', 0.12 + glowAmt * 0.34);
-    skyGlow(c, cx, cy, r * (1.1 + glowAmt * 0.45), '#fff2bd', 0.16 + glowAmt * 0.28);
+  const phase = skyNum(o.phase, 50, 0, 100);
+  const waxing = phase <= 50;
+  const f = phase <= 50 ? phase / 50 : (100 - phase) / 50;
+  const total = f < 0.055;
+  const angle = skyNum(o.angle, 0, -180, 180) * Math.PI / 180;
+
+  /* 日全食也有外圈光晕，不能让画面变成纯黑 */
+  if (glowAmt > 0.01 || total) {
+    const k = total ? 1 : glowAmt;
+    skyGlow(c, cx, cy, r * (total ? 3.7 : 2.1 + k * 2.4), '#ffd36e', total ? 0.34 + k * 0.22 : 0.12 + k * 0.34);
+    skyGlow(c, cx, cy, r * (total ? 1.45 : 1.1 + k * 0.45), '#fff2bd', total ? 0.34 + k * 0.2 : 0.16 + k * 0.28);
   }
+
+  if (total) {
+    /* 日全食：暗月盘盖住太阳，只留柔和的日冕 */
+    const eg = c.createRadialGradient(cx - r * 0.22, cy - r * 0.24, 0, cx, cy, r * 0.96);
+    eg.addColorStop(0, 'rgba(23,24,33,.98)');
+    eg.addColorStop(0.75, 'rgba(10,11,18,.99)');
+    eg.addColorStop(1, 'rgba(4,5,10,.99)');
+    c.fillStyle = eg;
+    c.beginPath(); c.arc(cx, cy, r * 0.94, 0, Math.PI * 2); c.fill();
+    return;
+  }
+  if (f <= 0.002) return;
+
+  /* 亮面只画新月/凸月形状，不再套一个完整圆圈 */
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(angle);
+  c.scale(waxing ? 1 : -1, 1);
+  c.translate(-cx, -cy);
+  moonLitPath(c, cx, cy, r, f);
   const dg = c.createRadialGradient(cx - r * 0.24, cy - r * 0.28, 0, cx, cy, r * 1.04);
   dg.addColorStop(0, '#fffef9');
   dg.addColorStop(0.38, '#fff6c9');
   dg.addColorStop(0.76, '#ffdd79');
   dg.addColorStop(1, '#ffb83f');
   c.fillStyle = dg;
-  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-  c.strokeStyle = 'rgba(255,214,112,.55)';
-  c.lineWidth = Math.max(1, r * 0.05);
-  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+  c.fill();
+  c.restore();
 }
 function drawSkyMoon(c, w, h, o) {
   const minD = Math.min(w, h);
   const dist = skyNum(o.dist, 32, 0, 100) / 100;
   const size = skyNum(o.size, 14, 4, 55) / 100;
   const r = Math.max(2, minD * size / 2 * (0.82 + dist * 0.36));
-  const cx = w * 0.27;
-  const cy = h * (0.28 - dist * 0.15);
+  const pos = skyCelestialPos(o, w, h, 27, 26);
+  const cx = pos.cx, cy = pos.cy;
   const glowAmt = skyNum(o.glow, 52, 0, 100) / 100;
   const phase = skyNum(o.phase, 50, 0, 100);
   const waxing = phase <= 50;
   const f = phase <= 50 ? phase / 50 : (100 - phase) / 50;
+  const space = o.style === 'space';
+  const blood = o.style === 'blood';
+  const angle = skyNum(o.angle, 0, -180, 180) * Math.PI / 180;
+  if (f <= 0.002) return;
   if (glowAmt > 0.01) {
-    skyGlow(c, cx, cy, r * (2.0 + glowAmt * 2.2), '#cdddff', 0.10 + glowAmt * 0.28);
+    skyGlow(c, cx, cy, r * (2.0 + glowAmt * 2.2), blood ? '#ff7b7b' : (space ? '#aebbd4' : '#cdddff'), 0.10 + glowAmt * 0.28);
   }
-  /* 暗面：新月时也能看出一个圆盘 */
-  c.fillStyle = 'rgba(31,40,66,.92)';
-  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
-  /* 亮面：按相位画右半圆 / 亮凸月 / 亮蛾眉，再用 scale 镜像到左侧 */
-  if (f > 0.002) {
-    c.save();
-    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
-    c.translate(cx, cy);
-    c.scale(waxing ? 1 : -1, 1);
-    c.translate(-cx, -cy);
-    moonLitPath(c, cx, cy, r, f);
-    const mg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+
+  c.save();
+  c.translate(cx, cy);
+  c.rotate(angle);
+  c.scale(waxing ? 1 : -1, 1);
+  c.translate(-cx, -cy);
+  moonLitPath(c, cx, cy, r, f);
+  const mg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+  if (blood) {
+    mg.addColorStop(0, '#ff8b7c');
+    mg.addColorStop(0.30, '#e33b3b');
+    mg.addColorStop(0.62, '#b01224');
+    mg.addColorStop(0.86, '#6b0716');
+    mg.addColorStop(1, '#34030b');
+  } else if (space) {
+    mg.addColorStop(0, '#ffffff');
+    mg.addColorStop(0.42, '#d9dee9');
+    mg.addColorStop(0.74, '#a8b0c0');
+    mg.addColorStop(1, '#737d90');
+  } else {
     mg.addColorStop(0, '#fffdf2');
     mg.addColorStop(0.55, '#f6efcb');
     mg.addColorStop(1, '#ddd2a9');
-    c.fillStyle = mg;
-    c.fill();
-    /* 很淡的月海，只在亮面上出现 */
-    c.save();
-    moonLitPath(c, cx, cy, r, f);
-    c.clip();
+  }
+  c.fillStyle = mg;
+  c.fill();
+
+  /* 纹理只出现在亮面里；不画暗盘、不描整圈轮廓 */
+  c.save();
+  moonLitPath(c, cx, cy, r, f);
+  c.clip();
+  if (space || blood) {
+    c.fillStyle = blood ? 'rgba(84,4,16,.28)' : 'rgba(58,66,84,.18)';
+    [[-0.27, -0.18, .36, .24], [0.19, -0.08, .29, .20], [0.03, .30, .25, .16], [-0.05, -0.40, .12, .10]].forEach(q => {
+      c.beginPath();
+      c.ellipse(cx + q[0] * r, cy + q[1] * r, q[2] * r, q[3] * r, 0.2, 0, Math.PI * 2);
+      c.fill();
+    });
+    let seed = 20261210;
+    const rnd = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    for (let i = 0; i < 18; i++) {
+      const a = rnd() * Math.PI * 2;
+      const d = Math.sqrt(rnd()) * r * 0.84;
+      const px = cx + Math.cos(a) * d;
+      const py = cy + Math.sin(a) * d;
+      const cr = r * (0.022 + rnd() * 0.07);
+      c.fillStyle = blood
+        ? 'rgba(72,2,13,' + (0.24 + rnd() * 0.20).toFixed(3) + ')'
+        : 'rgba(54,62,78,' + (0.20 + rnd() * 0.18).toFixed(3) + ')';
+      c.beginPath(); c.ellipse(px, py, cr, cr * (0.72 + rnd() * 0.3), a, 0, Math.PI * 2); c.fill();
+      c.fillStyle = blood
+        ? 'rgba(255,150,140,' + (0.10 + rnd() * 0.12).toFixed(3) + ')'
+        : 'rgba(255,255,255,' + (0.10 + rnd() * 0.12).toFixed(3) + ')';
+      c.beginPath(); c.arc(px - cr * 0.22, py - cr * 0.22, cr * 0.55, 0, Math.PI * 2); c.fill();
+    }
+  } else {
     c.fillStyle = 'rgba(96,94,80,.10)';
     [[-0.22, -0.18, 0.20], [0.18, 0.04, 0.14], [0.04, 0.32, 0.10], [-0.40, 0.22, 0.08]].forEach(q => {
       c.beginPath(); c.arc(cx + q[0] * r, cy + q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill();
     });
-    c.restore();
-    c.restore();
   }
-  c.strokeStyle = 'rgba(226,236,255,.36)';
-  c.lineWidth = Math.max(1, r * 0.045);
-  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+  c.restore();
+  c.restore();
 }
+
 function drawSkyStars(c, w, h, o) {
   const count = Math.round(skyNum(o.count, 60, 0, 240));
   if (count <= 0) return;
@@ -13211,30 +13481,50 @@ function drawSkyStars(c, w, h, o) {
   const dist = skyNum(o.dist, 55, 0, 100) / 100;
   const starSize = skyNum(o.size, 2.2, 0.2, 8);
   const glowAmt = skyNum(o.glow, 30, 0, 100) / 100;
+  const spread = skyNum(o.spread, 70, 0, 100) / 100;
   const yRange = 0.09 + dist * 0.29;
+  /* spread 控制星星横向铺开的范围：0 集中在中间一小片，100 铺满整个天空 */
+  const spanX = 0.18 + spread * 0.82;
+  const stars = [];
   for (let i = 0; i < count; i++) {
-    const x = (0.02 + rnd() * 0.96) * w;
-    const y = h * (0.045 + rnd() * yRange);
+    const x = clamp(w * (0.5 + (rnd() - 0.5) * spanX), 2, w - 2);
+    const y = clamp(h * (0.045 + rnd() * yRange), h * 0.02, h * (0.045 + yRange));
     const r = Math.max(0.55, (starSize + rnd() * 0.8) * minD / 1000);
     const a = 0.45 + rnd() * 0.55;
-    if (glowAmt > 0.02) {
-      skyGlow(c, x, y, Math.max(1.5, r * (2.0 + glowAmt * 4.0)), '#dceaff', a * (0.08 + glowAmt * 0.18));
+    stars.push({ x, y, r, a, warm: rnd() > 0.82, glint: (r > 2.2 && i % 7 === 0) });
+  }
+
+  /* 光晕合并成一次路径，避免每颗星星单独建径向渐变 */
+  if (glowAmt > 0.02) {
+    c.save();
+    c.fillStyle = 'rgba(220,235,255,' + (0.035 + glowAmt * 0.09).toFixed(3) + ')';
+    c.beginPath();
+    for (const st of stars) {
+      const rr = Math.max(1.5, st.r * (2.0 + glowAmt * 4.0));
+      c.moveTo(st.x + rr, st.y);
+      c.arc(st.x, st.y, rr, 0, Math.PI * 2);
     }
-    c.globalAlpha = a;
-    c.fillStyle = rnd() > 0.82 ? '#fff1c8' : '#f2f8ff';
-    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
-    if (r > 2.2 && i % 7 === 0) {
-      c.globalAlpha = a * 0.55;
+    c.fill();
+    c.restore();
+  }
+
+  for (const st of stars) {
+    c.globalAlpha = st.a;
+    c.fillStyle = st.warm ? '#fff1c8' : '#f2f8ff';
+    c.beginPath(); c.arc(st.x, st.y, st.r, 0, Math.PI * 2); c.fill();
+    if (st.glint) {
+      c.globalAlpha = st.a * 0.55;
       c.strokeStyle = '#eaf4ff';
-      c.lineWidth = Math.max(0.6, r * 0.22);
+      c.lineWidth = Math.max(0.6, st.r * 0.22);
       c.beginPath();
-      c.moveTo(x - r * 2.4, y); c.lineTo(x + r * 2.4, y);
-      c.moveTo(x, y - r * 2.4); c.lineTo(x, y + r * 2.4);
+      c.moveTo(st.x - st.r * 2.4, st.y); c.lineTo(st.x + st.r * 2.4, st.y);
+      c.moveTo(st.x, st.y - st.r * 2.4); c.lineTo(st.x, st.y + st.r * 2.4);
       c.stroke();
     }
     c.globalAlpha = 1;
   }
 }
+
 const SKY_STYLES = {
   clear:  { top: '#3d8fd6', bottom: '#cfeaff', cloud: 28, sunOn: true, moonOn: false, starsOn: false },
   sunset: { top: '#f4773b', bottom: '#ffe3b8', cloud: 45, sunOn: true, moonOn: false, starsOn: false },
@@ -13255,6 +13545,16 @@ function skyStatusUpdate() {
     el.style.color = '';
   }
 }
+function syncSkyTab() {
+  const sk = state.sky;
+  const tab = sk.tab === 'skyobj' ? 'skyobj' : 'sky';
+  document.querySelectorAll('#skyTabs .tab').forEach(b => {
+    b.classList.toggle('active', b.dataset.skytab === tab);
+  });
+  document.querySelectorAll('[data-skycontent]').forEach(el => {
+    el.hidden = el.dataset.skycontent !== tab;
+  });
+}
 function syncSkyControls() {
   const sk = state.sky;
   ensureSkyObjects(sk);
@@ -13271,25 +13571,53 @@ function syncSkyControls() {
     b.classList.toggle('active', b.dataset.cloud === (sk.cloudShape || 'puff'));
   });
   document.querySelectorAll('#skyObjects .style-btn').forEach(b => {
-    b.classList.toggle('active', !!sk[b.dataset.obj].on);
+    const on = !!sk[b.dataset.obj].on;
+    b.classList.toggle('active', b.dataset.obj === sk.selObj);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const lock = b.querySelector('.sky-lock');
+    if (lock) {
+      lock.title = on ? '取消显示' : '锁定显示';
+      lock.setAttribute('aria-hidden', on ? 'false' : 'true');
+      lock.tabIndex = on ? 0 : -1;
+    }
+  });
+  document.querySelectorAll('#skyMoonStyles .style-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.moonstyle === (sk.moon.style || 'classic'));
   });
   const sun = sk.sun, moon = sk.moon, stars = sk.stars;
   const setVal = (id, v) => { const el = $(id); if (el) el.textContent = v; };
   const setRange = (id, v) => { const el = $(id); if (el) el.value = v; };
-  if ($('#skySunCtl')) $('#skySunCtl').hidden = !sun.on;
-  if ($('#skyMoonCtl')) $('#skyMoonCtl').hidden = !moon.on;
-  if ($('#skyStarsCtl')) $('#skyStarsCtl').hidden = !stars.on;
+  const sel = sk.selObj || 'sun';
+  if ($('#skySunCtl')) $('#skySunCtl').hidden = sel !== 'sun';
+  if ($('#skyMoonCtl')) $('#skyMoonCtl').hidden = sel !== 'moon';
+  if ($('#skyStarsCtl')) $('#skyStarsCtl').hidden = sel !== 'stars';
   setRange('#skySunSize', sun.size); setVal('#skySunSizeVal', Math.round(sun.size));
   setRange('#skySunGlow', sun.glow); setVal('#skySunGlowVal', Math.round(sun.glow));
+  setRange('#skySunPhase', sun.phase); setVal('#skySunPhaseVal', skySunPhaseLabel(sun.phase));
   setRange('#skySunDist', sun.dist); setVal('#skySunDistVal', Math.round(sun.dist));
+  setRange('#skySunX', sun.x); setVal('#skySunXVal', Math.round(sun.x));
+  setRange('#skySunY', sun.y); setVal('#skySunYVal', Math.round(sun.y));
+  setRange('#skySunAngle', sun.angle); setVal('#skySunAngleVal', Math.round(sun.angle) + '°');
   setRange('#skyMoonSize', moon.size); setVal('#skyMoonSizeVal', Math.round(moon.size));
   setRange('#skyMoonGlow', moon.glow); setVal('#skyMoonGlowVal', Math.round(moon.glow));
   setRange('#skyMoonPhase', moon.phase); setVal('#skyMoonPhaseVal', skyMoonPhaseLabel(moon.phase));
   setRange('#skyMoonDist', moon.dist); setVal('#skyMoonDistVal', Math.round(moon.dist));
+  setRange('#skyMoonX', moon.x); setVal('#skyMoonXVal', Math.round(moon.x));
+  setRange('#skyMoonY', moon.y); setVal('#skyMoonYVal', Math.round(moon.y));
+  setRange('#skyMoonAngle', moon.angle); setVal('#skyMoonAngleVal', Math.round(moon.angle) + '°');
   setRange('#skyStarCount', stars.count); setVal('#skyStarCountVal', Math.round(stars.count));
   setRange('#skyStarGlow', stars.glow); setVal('#skyStarGlowVal', Math.round(stars.glow));
   setRange('#skyStarSize', stars.size); setVal('#skyStarSizeVal', Number(stars.size).toFixed(1));
   setRange('#skyStarDist', stars.dist); setVal('#skyStarDistVal', Math.round(stars.dist));
+  setRange('#skyStarSpread', stars.spread); setVal('#skyStarSpreadVal', Math.round(stars.spread));
+  const pts = sk.cloudPoints || [];
+  document.querySelectorAll('#skyCloudGrid button').forEach(b => {
+    const x = +b.dataset.cx / 100, y = +b.dataset.cy / 100;
+    b.classList.toggle('active', pts.some(p => Math.abs(p.x - x) < 0.02 && Math.abs(p.y - y) < 0.02));
+  });
+  if ($('#skyCloudPointHint')) $('#skyCloudPointHint').textContent = pts.length ? ('已指定 ' + pts.length + ' 个落点') : '自动分布';
+  syncSkyTab();
 }
 function makeSkyCanvas(w, h) {
   const cv = document.createElement('canvas');
@@ -13326,42 +13654,87 @@ function makeSkyCanvas(w, h) {
     c.beginPath(); c.arc(px, py, Math.max(2, prx), 0, Math.PI * 2); c.fill();
     c.restore();
   };
-  const cloudShape = sk.cloudShape || 'puff';
+const cloudShape = sk.cloudShape || 'puff';
+  const cloudPts = (sk.cloudPoints || []).map(p => ({
+    x: skyNum(p.x * 100, 50, 0, 100) / 100,
+    y: skyNum(p.y * 100, 28, 0, 100) / 100
+  }));
+  const pointAt = (i) => {
+    const p = cloudPts[i % cloudPts.length];
+    return {
+      x: p.x * w + (rnd() - 0.5) * w * 0.07,
+      y: p.y * h + (rnd() - 0.5) * h * 0.04
+    };
+  };
 
   if (cloudShape === 'scallop') {
     /* 鱼鳞云：成排的小云块，边缘有细碎的层叠感 */
-    const rows = 5 + Math.round(amount * 3);
-    for (let r = 0; r < rows; r++) {
-      const y = h * (0.12 + r * 0.058 + rnd() * 0.018);
-      const offset = (r % 2 ? 0.026 : 0) * w;
-      const step = w * (0.045 + rnd() * 0.012);
-      for (let x = -w * 0.04 + offset; x < w * 1.04; x += step) {
-        if (rnd() > 0.28 + amount * 0.65) continue;
-        const rx = w * (0.026 + rnd() * 0.014);
-        const ry = rx * (0.42 + rnd() * 0.18);
-        const a = cloudA * (0.48 + rnd() * 0.34);
-        puff(x + (rnd() - 0.5) * w * 0.02, y, rx, ry, a);
-        if (rnd() > 0.55) puff(x + rx * 0.55, y - ry * 0.55, rx * 0.55, ry * 0.55, a * 0.8);
+    if (cloudPts.length) {
+      const per = 3 + Math.round(amount * 2);
+      for (let pi = 0; pi < cloudPts.length; pi++) {
+        const pt = pointAt(pi);
+        for (let r = 0; r < per; r++) {
+          const y = pt.y + (r - per / 2) * h * 0.026;
+          for (let k = -2; k <= 2; k++) {
+            if (rnd() > 0.46 + amount * 0.44) continue;
+            const x = pt.x + k * w * 0.028 + (rnd() - 0.5) * w * 0.02;
+            const rx = w * (0.016 + rnd() * 0.012);
+            const ry = rx * (0.45 + rnd() * 0.2);
+            puff(x, y, rx, ry, cloudA * (0.54 + rnd() * 0.3));
+          }
+        }
+      }
+    } else {
+      const rows = 5 + Math.round(amount * 3);
+      for (let r = 0; r < rows; r++) {
+        const y = h * (0.12 + r * 0.058 + rnd() * 0.018);
+        const offset = (r % 2 ? 0.026 : 0) * w;
+        const step = w * (0.045 + rnd() * 0.012);
+        for (let x = -w * 0.04 + offset; x < w * 1.04; x += step) {
+          if (rnd() > 0.28 + amount * 0.65) continue;
+          const rx = w * (0.026 + rnd() * 0.014);
+          const ry = rx * (0.42 + rnd() * 0.18);
+          const a = cloudA * (0.48 + rnd() * 0.34);
+          puff(x + (rnd() - 0.5) * w * 0.02, y, rx, ry, a);
+          if (rnd() > 0.55) puff(x + rx * 0.55, y - ry * 0.55, rx * 0.55, ry * 0.55, a * 0.8);
+        }
       }
     }
   } else if (cloudShape === 'streak') {
     /* 条状云：横向拉长的薄云，像被风扯开的丝带 */
-    const n = Math.max(4, Math.round(5 + amount * 12));
-    for (let i = 0; i < n; i++) {
-      const cx = (-0.08 + rnd() * 1.16) * w;
-      const cy = (0.13 + rnd() * 0.34) * h;
-      const len = w * (0.16 + rnd() * 0.34);
-      const thick = h * (0.007 + rnd() * 0.018);
-      const a = cloudA * (0.35 + rnd() * 0.42);
-      puff(cx, cy, Math.max(4, len / 2), Math.max(2, thick), a);
-      puff(cx + len * 0.16, cy - thick * 0.7, len * 0.34, thick * 0.8, a * 0.75);
+    if (cloudPts.length) {
+      for (let pi = 0; pi < cloudPts.length; pi++) {
+        const pt = pointAt(pi);
+        const n = 2 + Math.round(amount * 2);
+        for (let i = 0; i < n; i++) {
+          const cy = pt.y + (rnd() - 0.5) * h * 0.08;
+          const cx = pt.x + (rnd() - 0.5) * w * 0.25;
+          const len = w * (0.14 + rnd() * 0.22);
+          const thick = h * (0.007 + rnd() * 0.014);
+          const a = cloudA * (0.35 + rnd() * 0.38);
+          puff(cx, cy, Math.max(4, len / 2), Math.max(2, thick), a);
+          puff(cx + len * 0.16, cy - thick * 0.7, len * 0.3, thick * 0.75, a * 0.72);
+        }
+      }
+    } else {
+      const n = Math.max(4, Math.round(5 + amount * 12));
+      for (let i = 0; i < n; i++) {
+        const cx = (-0.08 + rnd() * 1.16) * w;
+        const cy = (0.13 + rnd() * 0.34) * h;
+        const len = w * (0.16 + rnd() * 0.34);
+        const thick = h * (0.007 + rnd() * 0.018);
+        const a = cloudA * (0.35 + rnd() * 0.42);
+        puff(cx, cy, Math.max(4, len / 2), Math.max(2, thick), a);
+        puff(cx + len * 0.16, cy - thick * 0.7, len * 0.34, thick * 0.8, a * 0.75);
+      }
     }
   } else if (cloudShape === 'block') {
     /* 大块云：更大、更扁、更整块的云团，云底压平 */
-    const n = Math.max(2, Math.round(2 + amount * 4));
+    const n = Math.max(2, Math.round(2 + amount * 4), cloudPts.length);
     for (let i = 0; i < n; i++) {
-      const cx = (-0.04 + rnd() * 1.08) * w;
-      const baseY = (0.18 + rnd() * 0.28) * h;
+      const pt = cloudPts.length ? pointAt(i) : null;
+      const cx = pt ? pt.x : (-0.04 + rnd() * 1.08) * w;
+      const baseY = pt ? pt.y : (0.18 + rnd() * 0.28) * h;
       const rx = w * (0.16 + rnd() * 0.15);
       const ry = rx * (0.22 + rnd() * 0.10);
       const a = cloudA * (0.55 + rnd() * 0.3);
@@ -13374,10 +13747,11 @@ function makeSkyCanvas(w, h) {
     }
   } else {
     /* 大团积云：多团柔白叠出有轮廓的云 */
-    const n = Math.max(1, Math.round(1 + sk.cloud / 13));
+    const n = Math.max(1, Math.round(1 + sk.cloud / 13), cloudPts.length);
     for (let i = 0; i < n; i++) {
-      const cx = (-0.06 + rnd() * 1.12) * w;
-      const baseY = (0.18 + rnd() * 0.34) * h;
+      const pt = cloudPts.length ? pointAt(i) : null;
+      const cx = pt ? pt.x : (-0.06 + rnd() * 1.12) * w;
+      const baseY = pt ? pt.y : (0.18 + rnd() * 0.34) * h;
       const rx = (0.09 + rnd() * 0.12) * w;
       const ry = rx * (0.42 + rnd() * 0.16);
       /* 云底薄影，让云和天空色融在一起，不会像贴纸 */
@@ -13525,7 +13899,7 @@ let skyLiveTimer = null;
 function scheduleLiveSky() {
   if (!state.sky.result || state.sky.result !== state.img) return;
   clearTimeout(skyLiveTimer);
-  skyLiveTimer = setTimeout(() => applySky(true), 220);
+  skyLiveTimer = setTimeout(() => applySky(true), 300);
 }
 $('#btnSky').onclick = () => {
   if (typeof closeGroupPop === 'function') closeGroupPop();
@@ -13624,11 +13998,62 @@ document.querySelectorAll('#skyObjects .style-btn').forEach(b => {
   b.addEventListener('click', () => {
     const key = b.dataset.obj;
     ensureSkyObjects(state.sky);
-    state.sky[key].on = !state.sky[key].on;
+    /* 点按钮=选中并锁定显示，不再用同一个按钮关掉；关掉只走右上角🔒 */
+    state.sky.selObj = key;
+    state.sky[key].on = true;
     syncSkyControls();
     scheduleLiveSky();
   });
 });
+document.querySelectorAll('.sky-lock').forEach(lock => {
+  const hideObj = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    ensureSkyObjects(state.sky);
+    const key = lock.dataset.lock;
+    if (!key || !state.sky[key]) return;
+    state.sky[key].on = false;
+    syncSkyControls();
+    scheduleLiveSky();
+  };
+  lock.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+  lock.addEventListener('click', hideObj);
+  lock.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') hideObj(e);
+  });
+});
+document.querySelectorAll('#skyTabs .tab').forEach(b => {
+  b.addEventListener('click', () => {
+    state.sky.tab = b.dataset.skytab === 'skyobj' ? 'skyobj' : 'sky';
+    syncSkyTab();
+  });
+});
+document.querySelectorAll('#skyMoonStyles .style-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    ensureSkyObjects(state.sky);
+    const ms = b.dataset.moonstyle;
+    state.sky.moon.style = (ms === 'space' || ms === 'blood') ? ms : 'classic';
+    syncSkyControls();
+    scheduleLiveSky();
+  });
+});
+document.querySelectorAll('#skyCloudGrid button').forEach(b => {
+  b.addEventListener('click', () => {
+    ensureSkyObjects(state.sky);
+    const x = +b.dataset.cx / 100, y = +b.dataset.cy / 100;
+    const pts = state.sky.cloudPoints;
+    const idx = pts.findIndex(p => Math.abs(p.x - x) < 0.02 && Math.abs(p.y - y) < 0.02);
+    if (idx >= 0) pts.splice(idx, 1);
+    else pts.push({ x, y });
+    syncSkyControls();
+    scheduleLiveSky();
+  });
+});
+if ($('#skyCloudClear')) $('#skyCloudClear').onclick = () => {
+  state.sky.cloudPoints = [];
+  syncSkyControls();
+  scheduleLiveSky();
+};
 const skyRange = (id, obj, field, valId, fmt) => {
   const el = $(id);
   if (!el) return;
@@ -13642,15 +14067,23 @@ const skyRange = (id, obj, field, valId, fmt) => {
 };
 skyRange('#skySunSize', 'sun', 'size', '#skySunSizeVal');
 skyRange('#skySunGlow', 'sun', 'glow', '#skySunGlowVal');
+skyRange('#skySunPhase', 'sun', 'phase', '#skySunPhaseVal', v => skySunPhaseLabel(v));
 skyRange('#skySunDist', 'sun', 'dist', '#skySunDistVal');
+skyRange('#skySunX', 'sun', 'x', '#skySunXVal');
+skyRange('#skySunY', 'sun', 'y', '#skySunYVal');
+skyRange('#skySunAngle', 'sun', 'angle', '#skySunAngleVal', v => Math.round(v) + '°');
 skyRange('#skyMoonSize', 'moon', 'size', '#skyMoonSizeVal');
 skyRange('#skyMoonGlow', 'moon', 'glow', '#skyMoonGlowVal');
 skyRange('#skyMoonPhase', 'moon', 'phase', '#skyMoonPhaseVal', v => skyMoonPhaseLabel(v));
 skyRange('#skyMoonDist', 'moon', 'dist', '#skyMoonDistVal');
+skyRange('#skyMoonX', 'moon', 'x', '#skyMoonXVal');
+skyRange('#skyMoonY', 'moon', 'y', '#skyMoonYVal');
+skyRange('#skyMoonAngle', 'moon', 'angle', '#skyMoonAngleVal', v => Math.round(v) + '°');
 skyRange('#skyStarCount', 'stars', 'count', '#skyStarCountVal');
 skyRange('#skyStarGlow', 'stars', 'glow', '#skyStarGlowVal');
 skyRange('#skyStarSize', 'stars', 'size', '#skyStarSizeVal', v => Number(v).toFixed(1));
 skyRange('#skyStarDist', 'stars', 'dist', '#skyStarDistVal');
+skyRange('#skyStarSpread', 'stars', 'spread', '#skyStarSpreadVal');
 $('#skyTop').addEventListener('input', e => {
   state.sky.top = e.target.value;
   state.sky.style = 'custom';
@@ -13895,6 +14328,7 @@ async function applyProjectData(data) {
   originalSnapshot = { img: cloneCanvas(main), imgW: main.naturalWidth, imgH: main.naturalHeight };
   btnRestore.disabled = false;
   btnCompare.disabled = false;
+  btnSave.disabled = false;
   updateHistButtons();
   syncShapeUI();
   syncUnderlayUI();
@@ -14005,6 +14439,47 @@ $('#btnProjectCache').onclick = () => {
   }
   toast('缓存已清空：撤销历史、滤镜、立体预览和 AI 模型缓存都已释放');
 };
+/* ★ 取色盘反馈：外显圆点跟随 input 的实际颜色；支持系统取色笔 */
+(function initColorWells() {
+  const refresh = (input) => {
+    if (!input) return;
+    const wrap = input.closest('.qc-custom');
+    if (wrap) wrap.style.setProperty('--picked', input.value || '#ffffff');
+  };
+  document.querySelectorAll('.qc-custom input[type="color"]').forEach(input => {
+    refresh(input);
+    ['input', 'change'].forEach(evt => input.addEventListener(evt, () => refresh(input)));
+    if (!window.EyeDropper) return;
+    const wrap = input.closest('.qc-custom');
+    if (!wrap) return;
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'qc-eye';
+    btn.title = '系统取色笔';
+    btn.setAttribute('aria-label', '系统取色笔');
+    btn.textContent = '⌖';
+    btn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); });
+    btn.addEventListener('click', async e => {
+      e.preventDefault();
+      e.stopPropagation();
+      try {
+        const result = await new window.EyeDropper().open();
+        if (result && result.sRGBHex) {
+          input.value = result.sRGBHex;
+          refresh(input);
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+          input.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      } catch (err) {}
+    });
+    wrap.appendChild(btn);
+  });
+  /* 快捷色块会直接改 input.value 而不派发 input 事件，点击后补一次同步 */
+  document.addEventListener('click', () => {
+    setTimeout(() => document.querySelectorAll('.qc-custom input[type="color"]').forEach(refresh), 0);
+  }, true);
+})();
+
 window.__exportProject = projectSnapshotData;
 
 </script>
