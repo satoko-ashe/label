@@ -45,7 +45,7 @@ body{
 }
 .back-btn:hover{background:var(--surface);color:var(--primary);border-color:#c7d2fe}
 .topbar-actions{display:flex;gap:4px;flex-shrink:0;white-space:nowrap}
-.icon-btn{height:32px;padding:0 9px;border-radius:8px;border:1px solid #cfd6ee;background:#eef1fc;font-size:12px;color:#1f2937;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap}
+.icon-btn{height:32px;padding:0 9px;border-radius:8px;border:1px solid #cfd6ee;background:#eef1fc;font-size:12px;color:#1f2937;font-weight:600;cursor:pointer;transition:.15s;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;line-height:1}
 .icon-btn:hover{background:#e6ebff;color:var(--primary);border-color:#b7c4f8}
 .icon-btn:disabled{opacity:.4;cursor:default}
 .icon-btn:disabled:hover{background:#fff;color:var(--text-2);border-color:var(--border)}
@@ -104,6 +104,15 @@ body{
 .tool:hover{background:var(--surface);color:var(--primary);border-color:#c7d2fe}
 .tool.active{background:var(--primary);border-color:var(--primary);color:#fff}
 .tool .tl{font-size:12px;line-height:1;white-space:nowrap}
+/* 统一 SVG 图标，避免平板/不同系统缺少 emoji 字体导致图标空白 */
+.ti{display:inline-flex;align-items:center;justify-content:center;line-height:1}
+.ico{width:17px;height:17px;display:inline-block;flex:0 0 auto;overflow:visible;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool .ico{width:18px;height:18px}
+.icon-btn .ico{width:16px;height:16px}
+.svg-sprite{position:absolute;width:0;height:0;overflow:hidden}
+#btnFull .ico-collapse{display:none}
+#btnFull[data-full="1"] .ico-expand{display:none}
+#btnFull[data-full="1"] .ico-collapse{display:inline-block}
 .tool.icon{width:38px;padding:0}
 .tool.wide{width:auto;padding:0 12px;font-size:13px;gap:4px}
 .spacer{flex:1}
@@ -176,8 +185,9 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .qc{width:38px;height:38px;border-radius:10px;border:2px solid var(--border);cursor:pointer;padding:0;transition:.15s;display:block}
 .qc:hover{transform:scale(1.08)}
 .qc.active{border-color:var(--primary);box-shadow:0 0 0 2px rgba(79,70,229,.2)}
-.qc-custom{display:grid;place-items:center;background:#fff;overflow:hidden}
-.qc-custom input{width:46px;height:46px;border:none;padding:0;background:none;cursor:pointer}
+.qc-custom{position:relative;display:grid;place-items:center;overflow:hidden;border-radius:50%;border-color:#d8d5e3;background:conic-gradient(from 90deg,#ef4444,#f97316,#facc15,#22c55e,#06b6d4,#3b82f6,#8b5cf6,#ef4444);box-shadow:inset 0 0 0 2px rgba(255,255,255,.88),0 3px 8px rgba(79,70,229,.14)}
+.qc-custom::after{content:"";width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.95);box-shadow:0 0 0 1.5px rgba(15,23,42,.14);pointer-events:none}
+.qc-custom input{position:absolute;inset:0;width:100%;height:100%;border:none;padding:0;background:none;opacity:0;cursor:pointer}
 
 .text-input{width:100%;height:44px;border-radius:10px;border:1px solid var(--border);padding:0 12px;font-size:14px;outline:none;margin-bottom:12px}
 .text-input:focus{border-color:var(--primary)}
@@ -265,7 +275,39 @@ emoji-picker{
 .ctrl-row.tools.fade-l.fade-r{-webkit-mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(90deg,transparent,#000 28px,#000 calc(100% - 36px),transparent)}
 .ctrl-row.tools > *:last-child{margin-right:2px}
 .ctrl-row.tools .spacer{display:none}
-.icon-btn .tl{font-size:12px}
+.icon-btn .tl{font-size:12px;line-height:1;display:inline-flex;align-items:center;height:100%}
+.icon-btn .ti{height:100%;align-items:center}
+/* 工具图标上色：保留线性 SVG，但不再全是灰色 */
+#btnUndo .ico,#btnRedo .ico{color:#8b5cf6}
+#btnRestore .ico{color:#10b981}
+#btnCompare .ico{color:#0ea5e9}
+#btnPick .ico{color:#f59e0b}
+#btnClear .ico{color:#ef4444}
+#btnSettings .ico{color:#8b5cf6}
+#btnFull .ico{color:#3b82f6}
+#btnTransform .ico{color:#8b5cf6}
+#btnGrid .ico{color:#14b8a6}
+#btnGroupRatio .ico{color:#f59e0b}
+#btnGroupDraw .ico{color:#ec4899}
+#btnGroupFix .ico{color:#0d9488}
+/* ★ 绘制 / 修复弹出面板里的单个工具图标也上色 */
+#popDraw #btnAnnot .ico{color:#ef4444}
+#popDraw #btnDoodle .ico{color:#ec4899}
+#popDraw #btnText .ico{color:#8b5cf6}
+#popDraw #btnSticker .ico{color:#f59e0b}
+#popDraw #btnShape .ico{color:#3b82f6}
+#popDraw #btnSky .ico{color:#06b6d4}
+#popDraw #btnCollage .ico{color:#22c55e}
+#popFix #btnWatermark .ico{color:#3b82f6}
+#popFix #btnErase .ico{color:#ef4444}
+#popFix #btnStamp .ico{color:#f59e0b}
+#popFix #btnLayer .ico{color:#8b5cf6}
+#popFix #btnCutout .ico{color:#14b8a6}
+#popFix #btnRetouch .ico{color:#ec4899}
+#popFix #btnAI .ico{color:#6366f1}
+#btnZoom .ico{color:#3b82f6}
+#btnExport .ico{color:#fff}
+.tool.active .ico,.icon-btn.active .ico{color:#fff}
 
 /* 旋转/翻转 收纳面板 */
 .flip-pop{position:fixed;z-index:130;width:186px;max-height:min(58vh,320px);overflow-y:auto;background:#fff;border:1px solid var(--border);border-radius:14px;padding:8px;display:grid;gap:3px;box-shadow:0 14px 36px rgba(15,23,42,.2);transform:translate(-50%,-100%)}
@@ -273,12 +315,18 @@ emoji-picker{
 .flip-pop button:hover{background:#eef2ff;color:var(--primary)}
 .flip-pop button i{font-style:normal;width:16px;text-align:center;font-size:15px}
 .flip-pop .fp-info{padding:7px 10px 3px;font-size:11px;color:#94a3b8;border-top:1px solid var(--border);margin-top:3px}
+.fp-free{padding:7px 10px 5px;border-top:1px solid var(--border);margin-top:3px}
+.fp-free-head{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;color:#64748b;font-weight:600}
+.fp-free-head b{font-size:12px;color:#7c3aed;letter-spacing:.3px}
+.fp-free input{width:100%;height:4px;margin:8px 0 2px;accent-color:#7c3aed;display:block}
+.fp-free-tip{font-size:10px;color:#a8b3c7;line-height:1.35;margin-top:2px}
 
 /* 底部停靠面板：涂抹类工具不遮住画布 */
-.sheet.dock{pointer-events:none}
+.sheet.dock{pointer-events:none;z-index:130}
 .sheet.dock .sheet-mask{display:none}
 .sheet.dock .sheet-body{pointer-events:auto;max-height:42vh;padding:46px 14px calc(14px + env(safe-area-inset-bottom));border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(15,23,42,.22);animation:none}
-.sheet.dock .sheet-title{margin-bottom:10px;padding-right:46px}
+.sheet.dock .sheet-title{position:absolute;top:10px;left:14px;right:90px;height:32px;margin:0;padding:0;display:flex;align-items:center;font-size:14px;font-weight:600;line-height:32px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;z-index:2;pointer-events:none}
+.sheet.dock.collapsed .sheet-title{right:48px}
 .sheet.dock .tabs{margin-bottom:10px}
 .sheet.dock .tab{padding:8px 10px;font-size:12.5px}
 .sheet.dock .sheet-body{display:flex;flex-direction:column}
@@ -286,17 +334,14 @@ emoji-picker{
 .sheet.dock .sheet-actions .btn-primary,.sheet.dock .sheet-actions .btn-ghost{height:40px}
 .sheet.dock.collapsed .sheet-actions{display:none}
 .sheet.dock .sheet-desc{display:none}
-.sheet.dock #applyCutout{position:sticky;bottom:-14px;z-index:3;margin-top:6px}
-.sheet.dock #cutoutAutoPanel .sheet-actions{display:none}
-.sheet.dock #cutoutAutoPanel{padding-bottom:58px}
 .dock-close{position:absolute;top:10px;right:48px;width:32px;height:32px;border-radius:9px;border:1px solid #fca5a5;background:#fee2e2;color:#dc2626;font-weight:700;font-size:13px;line-height:1;cursor:pointer;z-index:2;transition:background .15s,border-color .15s,color .15s}
 .dock-close:hover{background:#dc2626;border-color:#dc2626;color:#fff}
 .sheet:not(.dock) .dock-close{right:10px}
 .sheet:not(.dock) .sheet-title{padding-right:40px}
 .sheet:not(.dock) .dock-chev{display:none}
-.dock-chev{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid var(--border);background:#fff;color:var(--text-2);font-size:14px;line-height:1;cursor:pointer;z-index:2;transition:.15s}
-.dock-chev:hover{background:var(--surface);color:var(--primary)}
-.sheet.dock.collapsed .sheet-body{max-height:none;padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+.dock-chev{position:absolute;top:10px;right:10px;width:32px;height:32px;border-radius:9px;border:1px solid #d8dde5;background:linear-gradient(180deg,#f4f5f7,#eceff3);color:#596273;font-size:14px;line-height:1;cursor:pointer;z-index:2;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(15,23,42,.06);transition:.15s}
+.dock-chev:hover{background:linear-gradient(180deg,#eef1f5,#e4e8ee);border-color:#cbd2dc;color:#4338ca}
+.sheet.dock.collapsed .sheet-body{max-height:none;min-height:54px;padding-top:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
 .sheet.dock.collapsed .dock-chev{transform:rotate(180deg)}
 .sheet.dock.collapsed .sheet-body > *:not(.sheet-title):not(.dock-chev){display:none}
 
@@ -417,8 +462,8 @@ emoji-picker{
   .sheet.dock{align-items:stretch;justify-content:flex-end}
   .sheet.dock .sheet-body{width:min(430px,54vw);max-height:100%;height:auto;margin-left:auto;border-radius:16px 0 0 16px;box-shadow:-10px 0 30px rgba(15,23,42,.25);padding:50px 14px calc(12px + env(safe-area-inset-bottom))}
   /* 所有工具面板统一撑满右侧抽屉可用高度，避免绘图/修图面板悬在底部、上方留空 */
-  .sheet.dock.collapsed{align-items:flex-start}
-  .sheet.dock.collapsed .sheet-body{width:min(430px,54vw);border-radius:0 0 0 16px}
+  .sheet.dock.collapsed{align-items:flex-start;padding-top:64px}
+  .sheet.dock.collapsed .sheet-body{width:min(430px,54vw);border-radius:16px 0 0 16px}
   .sheet.dock .sheet-title{font-size:14px;margin-bottom:8px}
   .sheet.dock .tabs .tab{height:34px;padding:0 8px;font-size:12px}
 }
@@ -458,6 +503,24 @@ emoji-picker{
 .retouch-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .rt-chip{height:60px;border-radius:12px;border:1px solid var(--border);background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--text-2);cursor:pointer;transition:.15s}
 .rt-chip i{font-size:18px;font-style:normal;line-height:1}
+/* ★ 绘图 / 修复面板的小工具图标上色，和纯文字按钮区分开 */
+#annotTools .rt-chip i{width:24px;height:24px;display:grid;place-items:center;border-radius:8px;font-size:16px;font-weight:600;line-height:1;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}
+#annotTools .rt-chip:nth-child(1) i{color:#64748b;background:#f1f5f9}
+#annotTools .rt-chip:nth-child(2) i{color:#ef4444;background:#fef2f2}
+#annotTools .rt-chip:nth-child(3) i{color:#f97316;background:#fff7ed}
+#annotTools .rt-chip:nth-child(4) i{color:#3b82f6;background:#eff6ff}
+#annotTools .rt-chip:nth-child(5) i{color:#06b6d4;background:#ecfeff}
+#annotTools .rt-chip:nth-child(6) i{color:#8b5cf6;background:#f5f3ff}
+#annotTools .rt-chip:nth-child(7) i{color:#eab308;background:#fefce8}
+#annotTools .rt-chip:nth-child(8) i{color:#10b981;background:#ecfdf5}
+#rtGrid .rt-chip i{width:26px;height:26px;display:grid;place-items:center;border-radius:9px;font-size:16px;line-height:1;box-shadow:inset 0 0 0 1px rgba(15,23,42,.05)}
+#rtGrid .rt-chip:nth-child(1) i{background:#fee2e2}
+#rtGrid .rt-chip:nth-child(2) i{background:#ede9fe}
+#rtGrid .rt-chip:nth-child(3) i{background:#ffe4e6}
+#rtGrid .rt-chip:nth-child(4) i{background:#fce7f3}
+#rtGrid .rt-chip:nth-child(5) i{background:#fef9c3}
+#rtGrid .rt-chip:nth-child(6) i{background:#dcfce7}
+#rtGrid .rt-chip:nth-child(7) i{background:#cffafe}
 .rt-chip.active{background:#eef2ff;border-color:#c7d2fe;color:#4f46e5;font-weight:600}
 .rt-wide{width:100%;height:42px;margin-bottom:12px}
 .exp-bg-row{display:flex;align-items:center;gap:12px;margin:2px 0 16px;padding:4px 2px;flex-wrap:wrap}
@@ -512,6 +575,9 @@ emoji-picker{
 .annot-actions .btn-ghost:disabled{opacity:.42;cursor:not-allowed}
 .annot-blank-cta{width:100%;height:38px;min-height:38px;flex:none;margin:8px 0 8px;border-radius:10px;border:1px solid #c7d2fe;background:linear-gradient(135deg,#eef2ff 0%,#e0e7ff 100%);color:#4338ca;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(79,70,229,.10);transition:.15s}
 .annot-blank-cta:hover{background:linear-gradient(135deg,#e0e7ff,#c7d2fe);border-color:#a5b4fc;color:#3730a3;transform:translateY(-1px)}
+.annot-auto-hand{display:flex;align-items:center;gap:7px;font-size:12px;color:#64748b;margin:3px 0 2px;cursor:pointer;user-select:none}
+.annot-auto-hand input{width:16px;height:16px;accent-color:#7c3aed;flex:0 0 auto}
+.annot-auto-hand span{line-height:1.35}
 .annot-fill-box{margin:2px 0 10px;padding:10px;border:1px solid #e2e8f0;border-radius:12px;background:#f8faff}
 .fill-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font-size:12px;color:#64748b;flex-wrap:wrap}
 .fill-head label{display:flex;align-items:center;gap:7px;font-weight:600;color:#334155}
@@ -709,6 +775,34 @@ emoji-picker{
 .proj-danger-row button{flex:1;height:32px;font-size:12px;border-radius:9px}
 .proj-danger-row .del{color:#b91c1c;border-color:#fecaca;background:#fff5f5}
 
+.cutout-engine{display:block;margin-top:8px}
+.ai-cut-box{margin:10px 0 0;padding:10px;border:1px solid #e9d5ff;border-radius:12px;background:linear-gradient(135deg,#faf5ff,#fff)}
+.ai-cut-box summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 6px 5px 8px;border-radius:10px;cursor:pointer;font-size:12.5px;font-weight:700;color:#7e22ce}
+.ai-cut-box summary::-webkit-details-marker{display:none}
+.ai-cut-box summary .ai-cut-title{display:flex;flex-wrap:wrap;align-items:baseline;gap:5px;min-width:0}
+.ai-cut-box summary .ai-cut-sub{font-size:10.5px;font-weight:500;color:#a855f7;white-space:nowrap}
+.ai-cut-box summary .ai-cut-chev{width:30px;height:30px;border-radius:8px;border:1px solid #d8dde5;background:linear-gradient(180deg,#f4f5f7,#eceff3);display:grid;place-items:center;flex:0 0 auto;box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 2px 5px rgba(15,23,42,.06);transition:.15s}
+.ai-cut-box summary .ai-cut-chev svg{width:15px;height:15px;stroke:#596273;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.ai-cut-box[open] summary .ai-cut-chev svg{transform:rotate(180deg)}
+.ai-cut-inner{margin-top:9px}
+.ai-cut-box .btn-ghost{background:#fff}
+.ai-cut-ready{padding:10px;border:1px solid #bbf7d0;border-radius:12px;background:linear-gradient(135deg,#f0fdf4,#fff)}
+.ai-cut-ready-head{display:flex;align-items:center;gap:6px;font-size:11.5px;color:#15803d;line-height:1.4;margin-bottom:8px}
+.ai-cut-ready-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 3px rgba(34,197,94,.12);flex:0 0 auto}
+.ai-cut-generate{width:100%;height:42px;font-size:13.5px}
+.ai-cut-ready-note{font-size:11px;color:#64748b;line-height:1.5;margin-top:7px}
+.ai-cut-done{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 10px;border:1px solid #bbf7d0;border-radius:10px;background:#f0fdf4;font-size:11.5px;color:#15803d;line-height:1.45}
+.ai-cut-done button{flex:0 0 auto;border:none;background:transparent;color:#7c3aed;font-size:11.5px;font-weight:700;cursor:pointer;padding:4px 2px}
+
+.client-download{padding:12px;border:1px solid #e9d5ff;border-radius:13px;background:linear-gradient(135deg,#fdf4ff,#f5f3ff);margin:10px 0 12px}
+.client-download .rt-section-title{margin:0 0 5px}
+.client-desc{font-size:11.5px;color:#7e22ce;line-height:1.55;margin-bottom:9px}
+.client-download .btn-primary{width:100%;height:38px;font-size:13px;border-radius:10px}
+.client-pass{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:12px;color:#475569}
+.client-pass b{font-size:17px;letter-spacing:2px;color:#7e22ce;background:#fff;border:1px dashed #d8b4fe;border-radius:8px;padding:2px 10px}
+.client-pass button{height:30px;padding:0 10px;font-size:11.5px;border-radius:8px}
+.client-tip{font-size:10.5px;color:#94a3b8;line-height:1.5;margin-top:7px}
+
 
 /* ★ 裁剪形状合并 */
 .crop-merge-box{margin:12px 0 2px;padding:10px 11px 9px;border:1px solid #e2e8f0;border-radius:12px;background:#f8faff}
@@ -753,6 +847,38 @@ emoji-picker{
 </style>
 </head>
 <body>
+<svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
+  <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
+  <symbol id="i-restore" viewBox="0 0 24 24"><path d="M4 4v5h5"/><path d="M4.8 14.5A8 8 0 1 0 7 7"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="2.7"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="9" r="1.6"/><path d="m21 15-5-5L5 20"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="m6 7 1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="2.2" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="2.2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M21 16v5h-5M3 16v5h5"/></symbol>
+  <symbol id="i-collapse" viewBox="0 0 24 24"><path d="M3 8h5V3M21 8h-5V3M21 16h-5v5M3 16h5v5"/></symbol>
+  <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h13"/><path d="m14 5 3 3-3 3"/><path d="M20 16H7"/><path d="m10 13-3 3 3 3"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+  <symbol id="i-ratio" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M3 9.5h18"/><path d="M8 9.5v10"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24"><path d="m4 20 4.5-1 11-11-3.5-3.5-11 11L4 20z"/><path d="m14 6.5 3.5 3.5"/></symbol>
+  <symbol id="i-crayon" viewBox="0 0 24 24"><path d="m4 20 3-1 10-10-2-2-10 10-1 3z"/><path d="m14 7 2 2"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 5h14M12 5v14M8 19h8"/></symbol>
+  <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9.5" r=".8"/><circle cx="15.5" cy="9.5" r=".8"/><path d="M8 14.5c1 1.4 2.3 2 4 2s3-.6 4-2"/></symbol>
+  <symbol id="i-diamond" viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9 9-9z"/></symbol>
+  <symbol id="i-sky" viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><path d="M8 3v1.5M8 13.5v1.5M2 9h1.5M12.5 9h1.5M4.2 5.2l1 1M11.8 5.2l-1 1"/><path d="M10 18h9a3 3 0 0 0 0-6 4 4 0 0 0-7-2 3 3 0 0 0-2 8z"/></symbol>
+  <symbol id="i-collage" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></symbol>
+  <symbol id="i-droplet" viewBox="0 0 24 24"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></symbol>
+  <symbol id="i-eraser" viewBox="0 0 24 24"><path d="m4 16 9-9 5 5-9 9H6l-2-2a2 2 0 0 1 0-3z"/><path d="M10 20h10"/></symbol>
+  <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M12 3a3 3 0 0 1 2 5c-.7.7-1 1.4-1 2v3h-4v-3c0-.6-.3-1.3-1-2A3 3 0 0 1 12 3z"/><path d="M5 20h14v-4H5v4z"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 12 9 5 9-5"/><path d="m3 16 9 5 9-5"/></symbol>
+  <symbol id="i-scissors" viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><path d="m8 8.5 12 8.5M8 15.5 20 7"/></symbol>
+  <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/><path d="m19 16 .7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7.7-2z"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="11" rx="3"/><path d="M12 3v4"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><path d="M9 15h6"/></symbol>
+  <symbol id="i-wrench" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="8" rx="4" transform="rotate(-45 12 12)"/><circle cx="9" cy="9" r="1.1"/><circle cx="12" cy="12" r="1.1"/><circle cx="15" cy="15" r="1.1"/></symbol>
+  <symbol id="i-zoom" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/><path d="M10.5 7.5v6M7.5 10.5h6"/></symbol>
+  <symbol id="i-export" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+</svg>
+
 
 <div class="app">
   <header class="topbar">
@@ -762,16 +888,16 @@ emoji-picker{
       <span>图片编辑器</span>
     </div>
     <div class="topbar-actions">
-      <button class="icon-btn" id="btnUndo" disabled title="撤销 Ctrl+Z">↶</button>
-      <button class="icon-btn" id="btnRedo" disabled title="重做 Ctrl+Y">↷</button>
-      <button class="icon-btn" id="btnRestore" disabled title="恢复原图"><span class="ti">🔄</span><span class="tl">复原</span></button>
-      <button class="icon-btn compare-btn" id="btnCompare" disabled title="按住查看原图"><span class="ti">👁</span><span class="tl">对比</span></button>
-      <button class="icon-btn" id="btnPick" title="打开其他图片"><span class="ti">🙌</span><span class="tl">换图</span></button>
-      <button class="icon-btn" id="btnClear" title="清空画布"><span class="ti">💣</span><span class="tl">清空</span></button>
+      <button class="icon-btn" id="btnUndo" disabled title="撤销 Ctrl+Z"><svg class="ico"><use href="#i-undo"></use></svg></button>
+      <button class="icon-btn" id="btnRedo" disabled title="重做 Ctrl+Y"><svg class="ico"><use href="#i-redo"></use></svg></button>
+      <button class="icon-btn" id="btnRestore" disabled title="恢复原图"><span class="ti"><svg class="ico"><use href="#i-restore"></use></svg></span><span class="tl">复原</span></button>
+      <button class="icon-btn compare-btn" id="btnCompare" disabled title="按住查看原图"><span class="ti"><svg class="ico"><use href="#i-eye"></use></svg></span><span class="tl">对比</span></button>
+      <button class="icon-btn" id="btnPick" title="打开其他图片"><span class="ti"><svg class="ico"><use href="#i-image"></use></svg></span><span class="tl">换图</span></button>
+      <button class="icon-btn" id="btnClear" title="清空画布"><span class="ti"><svg class="ico"><use href="#i-trash"></use></svg></span><span class="tl">清空</span></button>
     </div>
     <div class="topbar-right">
-      <button class="icon-btn" id="btnSettings" title="项目设置 / 保存与导入"><span class="ti">⚙</span><span class="tl">设置</span></button>
-      <button class="icon-btn" id="btnFull" title="全屏显示"><span class="ti">⛶</span><span class="tl">全屏</span></button>
+      <button class="icon-btn" id="btnSettings" title="项目设置 / 保存与导入"><span class="ti"><svg class="ico"><use href="#i-gear"></use></svg></span><span class="tl">设置</span></button>
+      <button class="icon-btn" id="btnFull" title="全屏显示"><span class="ti"><svg class="ico ico-expand"><use href="#i-expand"></use></svg><svg class="ico ico-collapse"><use href="#i-collapse"></use></svg></span><span class="tl">全屏</span></button>
     </div>
   </header>
 
@@ -818,22 +944,27 @@ emoji-picker{
 
     <div class="ctrl-row tools" id="toolRow">
       <div class="flip-wrap">
-        <button class="tool" id="btnTransform" title="旋转 / 翻转（点开选四个方向）">⇄<span class="tl">变换</span></button>
+        <button class="tool" id="btnTransform" title="旋转 / 翻转（点开选四个方向）"><span class="ti"><svg class="ico"><use href="#i-swap"></use></svg></span><span class="tl">变换</span></button>
         <div class="flip-pop" id="flipPop" hidden>
           <button data-act="rotL"><i>↺</i>左转 90°</button>
           <button data-act="rotR"><i>↻</i>右转 90°</button>
           <button data-act="flipH"><i>⇋</i>水平翻转</button>
           <button data-act="flipV"><i>⇵</i>垂直翻转</button>
+          <button data-act="reset"><i>⟲</i>重置原图</button>
+          <div class="fp-free">
+            <div class="fp-free-head"><span>自由旋转 360°</span><b id="freeRotVal">0°</b></div>
+            <input type="range" id="freeRot" min="-180" max="180" step="1" value="0" aria-label="自由旋转角度">
+          </div>
           <div class="fp-info" id="flipInfo">0° · 无镜像</div>
         </div>
       </div>
-      <button class="tool active" id="btnGrid" title="网格线">▦<span class="tl">网格</span></button>
+      <button class="tool active" id="btnGrid" title="网格线"><span class="ti"><svg class="ico"><use href="#i-grid"></use></svg></span><span class="tl">网格</span></button>
       <div class="spacer"></div>
-      <button class="tool group" id="btnGroupRatio" title="画布比例"><span class="ti">▤</span><span class="tl">比例</span></button>
-      <button class="tool group" id="btnGroupDraw" title="涂鸦 / 文字 / 贴纸 / 形状 / 背景"><span class="ti">✎</span><span class="tl">绘制</span></button>
-      <button class="tool group" id="btnGroupFix" title="水印 / 去水印 / 印章 / 蒙版 / 抠图 / 修图 / AI"><span class="ti">🩹</span><span class="tl">修复</span></button>
-      <button class="tool zoom-btn" id="btnZoom" title="放大 / 缩小 / 复位"><span class="ti">🔍</span><span class="tl" id="zoomLabel">100%</span></button>
-      <button class="tool export-btn" id="btnExport" title="导出图片"><span class="ti">⬇</span><span class="tl">导出</span></button>
+      <button class="tool group" id="btnGroupRatio" title="画布比例"><span class="ti"><svg class="ico"><use href="#i-ratio"></use></svg></span><span class="tl">比例</span></button>
+      <button class="tool group" id="btnGroupDraw" title="涂鸦 / 文字 / 贴纸 / 形状 / 背景"><span class="ti"><svg class="ico"><use href="#i-pen"></use></svg></span><span class="tl">绘制</span></button>
+      <button class="tool group" id="btnGroupFix" title="水印 / 去水印 / 印章 / 蒙版 / 抠图 / 修图 / AI"><span class="ti"><svg class="ico"><use href="#i-wrench"></use></svg></span><span class="tl">修复</span></button>
+      <button class="tool zoom-btn" id="btnZoom" title="放大 / 缩小 / 复位"><span class="ti"><svg class="ico"><use href="#i-zoom"></use></svg></span><span class="tl" id="zoomLabel">100%</span></button>
+      <button class="tool export-btn" id="btnExport" title="导出图片"><span class="ti"><svg class="ico"><use href="#i-export"></use></svg></span><span class="tl">导出</span></button>
     </div>
   </section>
 </div>
@@ -916,12 +1047,20 @@ emoji-picker{
       <input type="file" id="projectFileInput" accept=".json,application/json" hidden>
     </div>
     <div class="proj-note">项目文件是 .json，不是成品图片；成品继续用底部「导出」。导入会整体替换当前项目。</div>
+
     <div class="proj-danger">
       <div class="rt-section-title">清理</div>
       <div class="proj-danger-row">
         <button class="btn-ghost del" id="btnProjectDelete">删除当前项目</button>
         <button class="btn-ghost" id="btnProjectCache">清空缓存</button>
       </div>
+    </div>
+    <div class="client-download">
+      <div class="rt-section-title">客户端下载 <span>Windows 电脑版 · 更优质抠图</span></div>
+      <div class="client-desc">手机/平板继续用本网页；电脑想要更高质量的抠图，可以下载桌面客户端。</div>
+      <button class="btn-primary" id="btnClientDownload">客户端下载</button>
+      <div class="client-pass">密码：<b>2026</b><button class="btn-ghost" id="btnCopyClientPass">复制密码</button></div>
+      <div class="client-tip">点「客户端下载」会自动复制密码并打开下载页；如果设备没复制成功，直接看上面的密码手动输入。</div>
     </div>
     <div class="sheet-actions">
       <button class="btn-ghost" data-close>关闭</button>
@@ -939,22 +1078,22 @@ emoji-picker{
       </div>
     </div>
     <div id="popDraw" hidden>
-      <button class="tool" id="btnAnnot" title="绘图：空白画布、直线、箭头、图形、尺子，选中后可拖动缩放旋转"><span class="ti">✎</span><span class="tl">绘图</span></button>
-      <button class="tool" id="btnDoodle" title="涂鸦"><span class="ti">🖍</span><span class="tl">涂鸦</span></button>
-      <button class="tool" id="btnText" title="文字/花字"><span class="ti">T</span><span class="tl">文字</span></button>
-      <button class="tool" id="btnSticker" title="贴纸表情"><span class="ti">☺</span><span class="tl">贴纸</span></button>
-      <button class="tool" id="btnShape" title="形状裁剪"><span class="ti">◇</span><span class="tl">形状</span></button>
-      <button class="tool" id="btnSky" title="一键换天空 / 换背景：先圈区域再替换"><span class="ti">🌤</span><span class="tl">天空</span></button>
-      <button class="tool" id="btnCollage" title="拼图：双图/三图/四宫格/长图拼接"><span class="ti">🧩</span><span class="tl">拼图</span></button>
+      <button class="tool" id="btnAnnot" title="绘图：空白画布、直线、箭头、图形、尺子，选中后可拖动缩放旋转"><span class="ti"><svg class="ico"><use href="#i-pen"></use></svg></span><span class="tl">绘图</span></button>
+      <button class="tool" id="btnDoodle" title="涂鸦"><span class="ti"><svg class="ico"><use href="#i-crayon"></use></svg></span><span class="tl">涂鸦</span></button>
+      <button class="tool" id="btnText" title="文字/花字"><span class="ti"><svg class="ico"><use href="#i-text"></use></svg></span><span class="tl">文字</span></button>
+      <button class="tool" id="btnSticker" title="贴纸表情"><span class="ti"><svg class="ico"><use href="#i-smile"></use></svg></span><span class="tl">贴纸</span></button>
+      <button class="tool" id="btnShape" title="形状裁剪"><span class="ti"><svg class="ico"><use href="#i-diamond"></use></svg></span><span class="tl">形状</span></button>
+      <button class="tool" id="btnSky" title="一键换天空 / 换背景：先圈区域再替换"><span class="ti"><svg class="ico"><use href="#i-sky"></use></svg></span><span class="tl">天空</span></button>
+      <button class="tool" id="btnCollage" title="拼图：双图/三图/四宫格/长图拼接"><span class="ti"><svg class="ico"><use href="#i-collage"></use></svg></span><span class="tl">拼图</span></button>
     </div>
     <div id="popFix" hidden>
-      <button class="tool" id="btnWatermark" title="水印"><span class="ti">💧</span><span class="tl">水印</span></button>
-      <button class="tool" id="btnErase" title="去水印"><span class="ti">⌫</span><span class="tl">去水印</span></button>
-      <button class="tool" id="btnStamp" title="印章：仿制周边景物覆盖涂抹区"><span class="ti">🩹</span><span class="tl">印章</span></button>
-      <button class="tool" id="btnLayer" title="蒙版换脸 / 挖空垫层"><span class="ti">🧩</span><span class="tl">蒙版</span></button>
-      <button class="tool" id="btnCutout" title="抠图 / 证件照换背景"><span class="ti">✂</span><span class="tl">抠图</span></button>
-      <button class="tool" id="btnRetouch" title="修图工具箱：瘦脸 / 大眼 / 腮红 / 口红 / 美白 / 祛痘 / 场景滤镜"><span class="ti">✨</span><span class="tl">修图</span></button>
-      <button class="tool" id="btnAI" title="AI 智能修图（需自备 API）"><span class="ti">🤖</span><span class="tl">AI</span></button>
+      <button class="tool" id="btnWatermark" title="水印"><span class="ti"><svg class="ico"><use href="#i-droplet"></use></svg></span><span class="tl">水印</span></button>
+      <button class="tool" id="btnErase" title="去水印"><span class="ti"><svg class="ico"><use href="#i-eraser"></use></svg></span><span class="tl">去水印</span></button>
+      <button class="tool" id="btnStamp" title="印章：仿制周边景物覆盖涂抹区"><span class="ti"><svg class="ico"><use href="#i-stamp"></use></svg></span><span class="tl">印章</span></button>
+      <button class="tool" id="btnLayer" title="蒙版换脸 / 挖空垫层"><span class="ti"><svg class="ico"><use href="#i-layers"></use></svg></span><span class="tl">蒙版</span></button>
+      <button class="tool" id="btnCutout" title="抠图 / 证件照换背景"><span class="ti"><svg class="ico"><use href="#i-scissors"></use></svg></span><span class="tl">抠图</span></button>
+      <button class="tool" id="btnRetouch" title="修图工具箱：瘦脸 / 大眼 / 腮红 / 口红 / 美白 / 祛痘 / 场景滤镜"><span class="ti"><svg class="ico"><use href="#i-sparkles"></use></svg></span><span class="tl">修图</span></button>
+      <button class="tool" id="btnAI" title="AI 智能修图（需自备 API）"><span class="ti"><svg class="ico"><use href="#i-robot"></use></svg></span><span class="tl">AI</span></button>
     </div>
   </div>
 </div>
@@ -1007,6 +1146,7 @@ emoji-picker{
       <button class="rt-chip" data-annot="star"><i>★</i>星形</button>
       <button class="rt-chip" data-annot="ruler"><i>📏</i>尺子</button>
     </div>
+    <label class="annot-auto-hand"><input type="checkbox" id="annotAutoHand" checked><span>画完自动切「小手」，直接拖拽 / 缩放 / 旋转</span></label>
     <button class="annot-blank-cta" id="annotBlank">＋ 新建空白画布</button>
     <div class="annot-actions">
       <button class="btn-ghost" id="annotCopy">复制</button>
@@ -1107,15 +1247,15 @@ emoji-picker{
     <div class="cutout-row" id="doodleColorRow">
       <label>画笔颜色</label>
       <div class="quick-colors" id="brushColors">
-        <button class="qc" data-c="#ef4444" style="background:#ef4444"></button>
+        <button class="qc active" data-c="#ef4444" style="background:#ef4444"></button>
         <button class="qc" data-c="#f97316" style="background:#f97316"></button>
         <button class="qc" data-c="#facc15" style="background:#facc15"></button>
         <button class="qc" data-c="#22c55e" style="background:#22c55e"></button>
         <button class="qc" data-c="#3b82f6" style="background:#3b82f6"></button>
         <button class="qc" data-c="#a855f7" style="background:#a855f7"></button>
-        <button class="qc active" data-c="#ffffff" style="background:#fff"></button>
+        <button class="qc" data-c="#ffffff" style="background:#fff"></button>
         <button class="qc" data-c="#000000" style="background:#000"></button>
-        <label class="qc qc-custom"><input type="color" id="brushColor" value="#ffffff"></label>
+        <label class="qc qc-custom"><input type="color" id="brushColor" value="#ef4444"></label>
       </div>
     </div>
     <div class="sheet-actions">
@@ -1129,6 +1269,7 @@ emoji-picker{
 <div class="sheet" id="textSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">添加文字 / 花字</div>
     <div class="sheet-desc">拖动移动位置，拖四角缩放，拖底部圆点旋转。</div>
     <div class="overlay-bind-hint" id="textBindHint" hidden></div>
@@ -1151,7 +1292,12 @@ emoji-picker{
         <button class="style-btn" data-shape="arch">拱桥</button>
         <button class="style-btn" data-shape="valley">倒拱</button>
         <button class="style-btn" data-shape="a">A形</button>
+        <button class="style-btn" data-shape="circle">圈圈</button>
       </div>
+    </div>
+    <div class="cutout-row" id="textArcRow" hidden>
+      <label>圈圈弧度 <b id="textArcVal">360</b>°</label>
+      <input type="range" id="textArc" min="60" max="360" step="5" value="360">
     </div>
     <div class="cutout-row">
       <label>字号 <b id="fontSizeVal">48</b></label>
@@ -1160,15 +1306,15 @@ emoji-picker{
     <div class="cutout-row">
       <label>颜色</label>
       <div class="quick-colors" id="textColors">
+        <button class="qc active" data-c="#ef4444" style="background:#ef4444"></button>
         <button class="qc" data-c="#ffffff" style="background:#fff"></button>
         <button class="qc" data-c="#000000" style="background:#000"></button>
-        <button class="qc" data-c="#ef4444" style="background:#ef4444"></button>
         <button class="qc" data-c="#f97316" style="background:#f97316"></button>
         <button class="qc" data-c="#facc15" style="background:#facc15"></button>
         <button class="qc" data-c="#22c55e" style="background:#22c55e"></button>
         <button class="qc" data-c="#3b82f6" style="background:#3b82f6"></button>
         <button class="qc" data-c="#a855f7" style="background:#a855f7"></button>
-        <label class="qc qc-custom"><input type="color" id="textColor" value="#ffffff"></label>
+        <label class="qc qc-custom"><input type="color" id="textColor" value="#ef4444"></label>
       </div>
     </div>
     <div class="annot-fill-box text-grad-box">
@@ -1189,7 +1335,7 @@ emoji-picker{
       </div>
     </div>
     <div class="cutout-row">
-      <label>花字样式</label>
+      <label>花字效果 <span style="font-weight:400;color:#94a3b8;font-size:11px">可多选</span></label>
       <div class="style-row" id="textStyles">
         <button class="style-btn active" data-style="plain">普通</button>
         <button class="style-btn" data-style="stroke">描边</button>
@@ -1249,6 +1395,7 @@ emoji-picker{
 <div class="sheet" id="stickerSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">添加贴纸 / 表情</div>
     <div class="sheet-desc">点选表情直接添加，或上传图片作为贴纸。</div>
     <div class="overlay-bind-hint" id="stickerBindHint" hidden></div>
@@ -1284,6 +1431,7 @@ emoji-picker{
 <div class="sheet" id="watermarkSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">水印</div>
     <div class="sheet-desc">为图片添加平铺文字水印。调节时画布实时预览，点「应用水印」才生效。</div>
     <div class="switch-row">
@@ -1311,11 +1459,11 @@ emoji-picker{
     <div class="cutout-row">
       <label>颜色</label>
       <div class="quick-colors" id="wmColors">
-        <button class="qc active" data-c="#ffffff" style="background:#fff"></button>
+        <button class="qc active" data-c="#ef4444" style="background:#ef4444"></button>
+        <button class="qc" data-c="#ffffff" style="background:#fff"></button>
         <button class="qc" data-c="#000000" style="background:#000"></button>
-        <button class="qc" data-c="#ef4444" style="background:#ef4444"></button>
         <button class="qc" data-c="#3b82f6" style="background:#3b82f6"></button>
-        <label class="qc qc-custom"><input type="color" id="wmColor" value="#ffffff"></label>
+        <label class="qc qc-custom"><input type="color" id="wmColor" value="#ef4444"></label>
       </div>
     </div>
     <div class="sheet-actions">
@@ -1691,6 +1839,7 @@ emoji-picker{
 <div class="sheet" id="shapeSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">裁剪形状</div>
     <div class="sheet-desc">形状之外的部分导出为透明（PNG）或背景色（JPG）。可调整大小、角度与边缘羽化。</div>
     <div class="shape-grid" id="shapeGrid">
@@ -1711,8 +1860,16 @@ emoji-picker{
         <button class="btn-primary" id="cropShapeAdd">＋ 加入当前形状</button>
         <button class="btn-ghost" id="cropShapeClear">清空合并</button>
       </div>
-      <div id="cropShapeList"><div class="crop-shape-empty">先在上面选形状类型，再点「加入」；叠加多个就是不规则裁剪。</div></div>
+      <div id="cropShapeList"><div class="crop-shape-empty">先选形状类型再点「加入」；叠加后点编号选中单个形状，下面的类型/位置/大小/角度/圆角只改它。</div></div>
       <div id="cropShapeCtrls" hidden>
+        <div class="cutout-row">
+          <label>选中形状</label>
+          <select class="text-select" id="cropPartType">
+            <option value="rect">矩形</option><option value="ellipse">椭圆</option><option value="circle">圆形</option>
+            <option value="diamond">菱形</option><option value="star">星形</option><option value="hexagon">六边形</option>
+            <option value="triangle">三角形</option><option value="heart">心形</option>
+          </select>
+        </div>
         <div class="cutout-row">
           <label>位置左右 <b id="cropPartXVal">0</b>%</label>
           <input type="range" id="cropPartX" min="-60" max="60" value="0">
@@ -1729,6 +1886,10 @@ emoji-picker{
           <label>单个角度 <b id="cropPartRotVal">0</b>°</label>
           <input type="range" id="cropPartRot" min="0" max="360" value="0">
         </div>
+        <div class="cutout-row">
+          <label>单个圆角 <b id="cropPartRoundVal">0</b>%</label>
+          <input type="range" id="cropPartRound" min="0" max="50" value="0">
+        </div>
         <div class="row-2">
           <button class="btn-ghost" id="cropPartDelete">删除选中形状</button>
           <button class="btn-ghost" id="cropPartReset">重置位置大小</button>
@@ -1742,12 +1903,12 @@ emoji-picker{
     </div>
 
     <div class="cutout-row">
-      <label>形状大小 <b id="shapeScaleVal">100</b>%</label>
+      <label>整体大小 <b id="shapeScaleVal">100</b>%</label>
       <input type="range" id="shapeScale" min="30" max="150" value="100">
     </div>
 
     <div class="cutout-row">
-      <label>形状角度 <b id="shapeRotVal">0</b>°</label>
+      <label>整体角度 <b id="shapeRotVal">0</b>°</label>
       <input type="range" id="shapeRot" min="0" max="360" value="0">
     </div>
 
@@ -1770,6 +1931,7 @@ emoji-picker{
 <div class="sheet" id="bgSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
+    <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">通道背景色</div>
     <div class="sheet-desc">导出时的底色通道：透明区域会填成这个颜色。选「透明」则 PNG 保留真透明。</div>
     <div class="bg-options" id="bgOptions">
@@ -1825,6 +1987,71 @@ emoji-picker{
     <div class="cutout-row">
       <label>云量 <b id="skyCloudVal">30</b></label>
       <input type="range" id="skyCloud" min="0" max="100" value="30">
+    </div>
+    <div class="cutout-row">
+      <label>云朵形态 <span style="font-weight:400;color:#94a3b8;font-size:11px">可切换</span></label>
+      <div class="style-row" id="skyCloudTypes" style="margin-bottom:0">
+        <button class="style-btn active" data-cloud="puff">☁️ 大团</button>
+        <button class="style-btn" data-cloud="scallop">🐟 鱼鳞</button>
+        <button class="style-btn" data-cloud="streak">〰️ 条状</button>
+        <button class="style-btn" data-cloud="block">▦ 大块</button>
+      </div>
+    </div>
+    <div class="rt-section-title">日月星 <span>可多选，云会遮挡</span></div>
+    <div class="style-row" id="skyObjects" style="margin-bottom:8px">
+      <button class="style-btn" data-obj="sun">☀️ 太阳</button>
+      <button class="style-btn" data-obj="moon">🌙 月亮</button>
+      <button class="style-btn" data-obj="stars">✨ 星星</button>
+    </div>
+    <div id="skySunCtl" hidden>
+      <div class="cutout-row">
+        <label>太阳大小 <b id="skySunSizeVal">18</b>%</label>
+        <input type="range" id="skySunSize" min="4" max="45" value="18">
+      </div>
+      <div class="cutout-row">
+        <label>太阳光晕 <b id="skySunGlowVal">58</b></label>
+        <input type="range" id="skySunGlow" min="0" max="100" value="58">
+      </div>
+      <div class="cutout-row">
+        <label>太阳远近 <b id="skySunDistVal">32</b></label>
+        <input type="range" id="skySunDist" min="0" max="100" value="32">
+      </div>
+    </div>
+    <div id="skyMoonCtl" hidden>
+      <div class="cutout-row">
+        <label>月亮大小 <b id="skyMoonSizeVal">14</b>%</label>
+        <input type="range" id="skyMoonSize" min="4" max="40" value="14">
+      </div>
+      <div class="cutout-row">
+        <label>月亮光晕 <b id="skyMoonGlowVal">52</b></label>
+        <input type="range" id="skyMoonGlow" min="0" max="100" value="52">
+      </div>
+      <div class="cutout-row">
+        <label>月相 <b id="skyMoonPhaseVal">满月</b> <span style="font-weight:400;color:#94a3b8;font-size:11px">0 新月 · 50 满月 · 100 新月</span></label>
+        <input type="range" id="skyMoonPhase" min="0" max="100" value="50">
+      </div>
+      <div class="cutout-row">
+        <label>月亮远近 <b id="skyMoonDistVal">32</b></label>
+        <input type="range" id="skyMoonDist" min="0" max="100" value="32">
+      </div>
+    </div>
+    <div id="skyStarsCtl" hidden>
+      <div class="cutout-row">
+        <label>星星数量 <b id="skyStarCountVal">60</b> 颗</label>
+        <input type="range" id="skyStarCount" min="0" max="220" value="60">
+      </div>
+      <div class="cutout-row">
+        <label>星星光晕 <b id="skyStarGlowVal">30</b></label>
+        <input type="range" id="skyStarGlow" min="0" max="100" value="30">
+      </div>
+      <div class="cutout-row">
+        <label>星星大小 <b id="skyStarSizeVal">2.2</b> px</label>
+        <input type="range" id="skyStarSize" min="0.6" max="6" step="0.2" value="2.2">
+      </div>
+      <div class="cutout-row">
+        <label>星星远近 <b id="skyStarDistVal">55</b></label>
+        <input type="range" id="skyStarDist" min="0" max="100" value="55">
+      </div>
     </div>
     <div class="cutout-row">
       <label>边缘羽化 <b id="skyFeatherVal">12</b> px</label>
@@ -1960,6 +2187,37 @@ emoji-picker{
     <div class="gest-tip" id="cutRegionTip">保留涂画区：涂过的地方像素原样不动，其余全部透明；反选涂画区：涂过的地方变透明。圈外透明后想换底色，直接在「证件照背景色」里换，或用导出里的「通道背景色」。</div>
   </div>
   <button class="btn-region" id="btnRegionCut" hidden>✂ 只按圈选抠图（不自动识别）</button>
+  <div class="cutout-engine">
+    <button class="btn-primary" id="applyCutout" style="width:100%;height:44px;">本地快速抠图（推荐）</button>
+    <div class="hint-box" style="margin-top:8px;background:#f0fdf4;border-color:#bbf7d0;color:#15803d">证件照、纯色/简单背景优先用本地，通常更干净；复杂背景可展开下方「AI 智能抠图」。</div>
+    <div class="ai-cut-ready" id="aiCutReadyBox" hidden>
+      <div class="ai-cut-ready-head"><span class="ai-cut-ready-dot"></span><b>AI 模型已缓存</b><span>· 无需再下载</span></div>
+      <button class="btn-primary ai-cut-generate" id="aiCutReadyBtn">✨ AI 智能抠图生成</button>
+      <div class="ai-cut-ready-note">点上方按钮生成；完成后 AI 面板会收起，用上方「保留笔 / 擦除笔」修细节。</div>
+    </div>
+    <div class="ai-cut-done" id="aiCutDoneNote" hidden>
+      <span>✅ AI 抠图已完成，用上方「保留笔 / 擦除笔」修细节。</span>
+      <button type="button" id="aiCutAgainBtn">重新生成</button>
+    </div>
+    <details class="ai-cut-box" id="aiCutDetails">
+      <summary>
+        <span class="ai-cut-title">AI 智能抠图 <span class="ai-cut-sub">可选 · 首次约 40MB</span></span>
+        <span class="ai-cut-chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span>
+      </summary>
+      <div class="ai-cut-inner">
+        <button class="btn-ghost rt-wide" id="aiCutBtn" style="width:100%;height:42px;">⬇ 下载并准备 AI 模型（约 40MB）</button>
+        <div class="hint-box" id="aiCutEngine" style="margin-top:8px">首次需下载约 40MB 模型；下载完成后这里会收起，并出现「AI 智能抠图生成」按钮。WiFi 下会自动预下载，之后不再重复下载。</div>
+        <div class="hint-box" id="wasmConsent" hidden style="border-color:#f0abfc;background:#fdf4ff">
+          <div style="color:#7e22ce;font-weight:700;margin-bottom:5px">需要先下载 AI 模型</div>
+          <div>约 40MB，下载后会缓存到本机；之后直接生成，不需要每次重新下载。当前可能是移动网络/省流量模式，或浏览器无法判断 WiFi。是否继续？</div>
+          <div class="row-2" style="margin-top:8px">
+            <button class="btn-ghost" id="wasmConsentNo">取消</button>
+            <button class="btn-primary" id="wasmConsentOk">继续下载</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
   <div class="cutout-row">
     <label>容差 <b id="tolVal">25</b></label>
     <input type="range" id="cutTol" min="5" max="80" value="25">
@@ -1981,12 +2239,12 @@ emoji-picker{
     <input type="range" id="cutFeather" min="0" max="10" value="2">
     <div style="font-size:11px;color:#94a3b8;margin-top:6px;line-height:1.5">
       💡 发丝、衣领容易留白边，柔化 1~3px 后可再切到「保留笔 / 擦除笔」手动补一圈。
+      <div style="color:#15803d;font-weight:600;margin-top:5px">抠图提醒：容差适当大一些，柔化度小一些，通常抠得更干净。</div>
     </div>
   </div>
-  <button class="btn-primary" id="applyCutout" style="width:100%;height:44px;">一键抠图并换背景</button>
-      <div class="sheet-actions" style="margin-top:10px;">
-        <button class="btn-ghost" data-close>完成</button>
-      </div>
+  <div class="sheet-actions" style="margin-top:10px;">
+    <button class="btn-ghost" data-close>完成</button>
+  </div>
     </div>
 
     <div class="tab-content" data-content="manual" id="cutoutManualPanel" hidden>
@@ -2120,10 +2378,10 @@ const state = {
   compare: false,
   watermark: {
     enabled: false, text: '@我的水印', size: 28,
-    opacity: 0.18, angle: -30, color: '#ffffff',
+    opacity: 0.18, angle: -30, color: '#ef4444',
     gap: 260
   },
-  doodle: { color: '#ffffff', width: 8, erase: false, eraserSize: 32, eraserStrength: 0.6 },
+  doodle: { color: '#ef4444', width: 8, erase: false, eraserSize: 32, eraserStrength: 0.6 },
   collage: { layout: '2h', imgs: [], gap: 8, bg: '#ffffff', sel: -1, tab: 'layout', rows: 2, cols: 2, fillAll: false, cellW: 560, cellH: 560, cellPreset: 'square' },
   erase:  { size: 24, strength: 40, sens: 60, boost: 0, smart: { on: false, rect: null, passes: 0 }, history: [] },
   cutout: {
@@ -2163,7 +2421,13 @@ const state = {
     umaskHistory: [],
   },
   /* ★ 新增：一键换天空 / 换背景 */
-  sky: { style: 'clear', top: '#5aa9e6', bottom: '#dff1ff', cloud: 30, feather: 12, picking: false, base: null, result: null },
+  sky: {
+    style: 'clear', top: '#5aa9e6', bottom: '#dff1ff', cloud: 30, cloudShape: 'puff', feather: 12,
+    sun: { on: false, size: 18, glow: 58, dist: 32 },
+    moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32 },
+    stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55 },
+    picking: false, base: null, result: null
+  },
   /* ★ 新增：2.5D 立体（只作用于底图，文字/贴纸仍可编辑） */
   p25d: { preview: false, live: true, ry: 30, rx: -12, depth: 22, dir: 135, shadow: 30, scale: 86, gloss: 30 },
   /* ★ 新增：修图工具箱 */
@@ -2202,7 +2466,7 @@ function snapshot() {
     img: state.img, imgW: state.imgW, imgH: state.imgH,
     cropW: state.cropW, cropH: state.cropH,
     imgX: state.imgX, imgY: state.imgY, imgScale: state.imgScale,
-    rot: state.rot, flipH: state.flipH, flipV: state.flipV,
+    rot: state.rot, flipH: state.flipH, flipV: state.flipV, rotCropSwaps: state.rotCropSwaps || 0,
     shape: state.shape, roundness: state.roundness,
     cropShapeParts: (state.cropShapeParts || []).map(p => ({ ...p })), cropPartBase: state.cropPartBase, cropPartSel: state.cropPartSel,
     shapeScale: state.shapeScale, shapeRot: state.shapeRot,
@@ -2314,6 +2578,7 @@ btnRestore.onclick = () => {
   if ($('#layerOnTop')) $('#layerOnTop').checked = false;
   fitImage();
   syncShapeUI();
+  resetAiCutUi();
   requestRender();
   toast('已恢复原图');
 };
@@ -2376,13 +2641,71 @@ function coverScale() {
   if (!state.imgW || !state.imgH) return 1;
   return Math.max(state.cropW / state.imgW, state.cropH / state.imgH);
 }
+/* 尺寸类滑杆跟着图片分辨率走：小图维持原范围，大图自动放宽上限，避免“拉到最大还是很小” */
+function imageSizeBoost(w, h) {
+  const base = Math.min(w || state.cropW || state.imgW || 1000, h || state.cropH || state.imgH || 1000);
+  return Math.max(1, Math.min(6, base / 1000));
+}
+const SIZE_RANGE_SPECS = [
+  ['cutBrushSize', 350], ['brushSize', 300], ['eraserSize', 300], ['eraseSize', 300],
+  ['stampSize', 500], ['rtSize', 1000], ['fontSize', 600], ['stickerSize', 600],
+  ['wmSize', 400], ['cutRegionSize', 1000], ['skyRegionSize', 1000], ['rbSize', 700],
+  ['holeSize', 700], ['cutFeather', 40], ['featherSlider', 100], ['roundSlider', 50], ['skyFeather', 40],
+  ['underFeather', 80], ['holeShapeFeather', 40], ['annotWidth', 60],
+  ['strokeWidthInput', 40], ['shadowBlurInput', 80], ['shadowOffsetInput', 60], ['glowBlurInput', 100],
+];
+function syncSizeRanges(w, h) {
+  const b = imageSizeBoost(w, h);
+  SIZE_RANGE_SPECS.forEach(([id, baseMax]) => {
+    const el = document.getElementById(id);
+    if (el) el.max = String(Math.round(baseMax * b));
+  });
+  return b;
+}
+function initSizeDefaultsForImage(w, h) {
+  const b = imageSizeBoost(w, h);
+  const v = n => Math.max(1, Math.round(n * b));
+  state.cutout.brushSize = v(40);
+  state.cutout.region.size = v(120);
+  state.doodle.width = v(8);
+  state.doodle.eraserSize = v(32);
+  state.erase.size = v(24);
+  state.stamp.size = v(48);
+  state.watermark.size = v(28);
+  state.retouch.size = v(120);
+  state.retouch.scope.size = v(90);
+  state.layers.holeSize = v(80);
+  const set = (id, val, lab) => {
+    const el = document.getElementById(id);
+    if (el) el.value = String(val);
+    const l = lab && document.getElementById(lab);
+    if (l) l.textContent = String(val);
+  };
+  set('brushSize', state.doodle.width, 'brushVal');
+  set('eraserSize', state.doodle.eraserSize, 'eraserSizeVal');
+  set('cutBrushSize', state.cutout.brushSize, 'cutBrushVal');
+  set('eraseSize', state.erase.size, 'eraseSizeVal');
+  set('stampSize', state.stamp.size, 'stampSizeVal');
+  set('fontSize', v(48), 'fontSizeVal');
+  set('stickerSize', v(80), 'stickerSizeVal');
+  set('wmSize', state.watermark.size, 'wmSizeVal');
+  set('rtSize', state.retouch.size, 'rtSizeVal');
+  set('rbSize', state.cutout.region.size, '');
+  set('cutRegionSize', state.cutout.region.size, 'cutRegionSizeVal');
+  set('skyRegionSize', state.cutout.region.size, 'skyRegionSizeVal');
+  set('holeSize', state.layers.holeSize, 'holeSizeVal');
+  syncSizeRanges(w, h);
+}
 /* 按“当前旋转角度”算铺满画框所需的最小比例 */
 function rotatedCoverScale() {
-  const swap = Math.abs((((state.rot % 360) + 360) % 360) % 180) === 90;
-  const w = swap ? state.imgH : state.imgW;
-  const h = swap ? state.imgW : state.imgH;
+  const w = state.imgW, h = state.imgH;
   if (!w || !h) return 1;
-  return Math.max(state.cropW / w, state.cropH / h);
+  const rad = state.rot * Math.PI / 180;
+  const c = Math.abs(Math.cos(rad)), s = Math.abs(Math.sin(rad));
+  /* 把裁剪框反向旋转后的外接矩形，再与图片原始尺寸比较，才是真正的“铺满不露白边” */
+  const bw = state.cropW * c + state.cropH * s;
+  const bh = state.cropW * s + state.cropH * c;
+  return Math.max(bw / Math.max(1, w), bh / Math.max(1, h));
 }
 function minScale() { return coverScale() * 0.15; }
 function maxScale() { return coverScale() * 25; }
@@ -2482,7 +2805,7 @@ function shapePath(c, x, y, w, h, shape, roundness) {
       c.save();
       c.translate(pcx, pcy);
       c.rotate((part.rot || 0) * Math.PI / 180);
-      shapeSubPath(c, -pw / 2, -ph / 2, pw, ph, part.type || 'rect', state.roundness);
+      shapeSubPath(c, -pw / 2, -ph / 2, pw, ph, part.type || 'rect', part.round == null ? state.roundness : part.round);
       c.restore();
     }
   } else {
@@ -2491,6 +2814,54 @@ function shapePath(c, x, y, w, h, shape, roundness) {
   c.restore();
 }
 function isPlainRect() { return state.shape === 'rect' && state.roundness < 0.005; }
+let cropOuterCache = { key:'', cv:null };
+/* ★ 合并形状只画外围轮廓：用膨胀层减原层，避免每个子形状的接缝露出来 */
+function drawShapeOuterOutline(c, r, color, lineWidth) {
+  const parts = state.cropShapeParts || [];
+  if (state.shape !== 'custom' || parts.length < 2) {
+    c.beginPath();
+    shapePath(c, r.x, r.y, r.w, r.h, state.shape, state.roundness);
+    c.strokeStyle = color;
+    c.lineWidth = lineWidth;
+    c.stroke();
+    return;
+  }
+  const W = Math.max(2, Math.ceil(cw || canvas.width / cdpr));
+  const H = Math.max(2, Math.ceil(ch || canvas.height / cdpr));
+  const key = [W, H, cdpr, Math.round(r.x * 10), Math.round(r.y * 10), Math.round(r.w * 10), Math.round(r.h * 10),
+    state.shapeScale, state.shapeRot, state.roundness, JSON.stringify(parts)].join('|');
+  if (cropOuterCache.key === key && cropOuterCache.cv) {
+    c.save();
+    c.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+    c.drawImage(cropOuterCache.cv, 0, 0, W, H);
+    c.restore();
+    return;
+  }
+  const mask = document.createElement('canvas');
+  mask.width = W; mask.height = H;
+  const m = mask.getContext('2d');
+  m.beginPath();
+  shapePath(m, r.x, r.y, r.w, r.h, 'custom', state.roundness);
+  m.fillStyle = '#ffffff';
+  m.fill();
+  const out = document.createElement('canvas');
+  out.width = W; out.height = H;
+  const o = out.getContext('2d');
+  const d = Math.max(1, lineWidth * 0.9);
+  for (const [dx, dy] of [[-d,0],[d,0],[0,-d],[0,d],[-d,-d],[d,-d],[-d,d],[d,d]]) {
+    o.drawImage(mask, dx, dy);
+  }
+  o.globalCompositeOperation = 'destination-out';
+  o.drawImage(mask, 0, 0);
+  o.globalCompositeOperation = 'source-in';
+  o.fillStyle = color;
+  o.fillRect(0, 0, W, H);
+  cropOuterCache = { key, cv: out };
+  c.save();
+  c.setTransform(cdpr, 0, 0, cdpr, 0, 0);
+  c.drawImage(out, 0, 0, W, H);
+  c.restore();
+}
 
 /* =========================================================
    叠加层
@@ -2588,6 +2959,14 @@ function bindOverlayToTarget(o) {
 function getOverlayBBox(o) {
   if (o.type === 'sticker') return stickerBox(o);
   measureCtx.font = `${o.bold ? 'bold ' : ''}${o.italic ? 'italic ' : ''}${o.size}px ${o.family}`;
+  if (o.type === 'text' && o.shape === 'circle') {
+    const chars = Array.from(o.text || ' ');
+    const widths = chars.map(ch => measureCtx.measureText(ch).width);
+    const total = widths.reduce((a, b) => a + b, 0);
+    const cl = textCircleLayout(o, o.size, chars, widths, total);
+    const d = cl.radius * 2 + o.size * 1.85;
+    return { w: d, h: d };
+  }
   const m = measureCtx.measureText(o.text || ' ');
   return { w: Math.max(m.width, 10), h: o.size * 1.25 };
 }
@@ -3170,8 +3549,17 @@ function drawBrushRing(c, ox, oy, radiusPx, color) {
 /* ★ 渐变文字：先用离屏层画字形，再整层套渐变，避免每个字各渐变一遍 */
 function paintGradientText(c, o, k, layout, total, fs, curve) {
   const pad = fs * 2.2;
-  const W = Math.max(2, Math.ceil(total + pad * 2));
-  const H = Math.max(2, Math.ceil(fs * 2.6 + curve * 2.4 + pad * 0.6));
+  let minX = 0, maxX = 0, minY = 0, maxY = 0;
+  for (const it of layout) {
+    minX = Math.min(minX, it.x - fs * 0.75);
+    maxX = Math.max(maxX, it.x + fs * 0.75);
+    minY = Math.min(minY, it.y - fs * 0.75);
+    maxY = Math.max(maxY, it.y + fs * 0.75);
+  }
+  const spanW = maxX - minX, spanH = maxY - minY;
+  const cx0 = (minX + maxX) / 2, cy0 = (minY + maxY) / 2;
+  const W = Math.max(2, Math.ceil(spanW + pad * 2));
+  const H = Math.max(2, Math.ceil(spanH + pad * 2));
   const cv = document.createElement('canvas');
   cv.width = W; cv.height = H;
   const lc = cv.getContext('2d');
@@ -3180,7 +3568,7 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
   lc.textBaseline = 'middle';
   for (const it of layout) {
     lc.save();
-    lc.translate(W / 2 + it.x, H / 2 + it.y);
+    lc.translate(W / 2 + it.x - cx0, H / 2 + it.y - cy0);
     lc.rotate(it.rot);
     lc.fillStyle = '#ffffff';
     lc.fillText(it.ch, 0, 0);
@@ -3188,11 +3576,11 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
   }
   lc.globalCompositeOperation = 'source-in';
   const shapeV = o.shape === 'arch' || o.shape === 'valley' ? curve * 2.2 : (o.shape === 'a' ? curve * 1.15 : 0);
-  const bw = Math.max(fs, total), bh = Math.max(fs * 1.15, fs * 1.15 + shapeV);
+  const bw = Math.max(fs, spanW), bh = Math.max(fs * 1.15, spanH + shapeV);
   lc.fillStyle = linearGradient(lc, W / 2 - bw / 2, H / 2 - bh / 2, W / 2 + bw / 2, H / 2 + bh / 2, o.grad.angle, o.grad.a, o.grad.b);
   lc.fillRect(0, 0, W, H);
 
-  const style = o.style || 'plain';
+  const fx = textFxFlags(o);
   const strokeColor = o.strokeColor || '#000000';
   const strokeWidth = (o.strokeWidth || 4) * k;
   const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
@@ -3200,26 +3588,159 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
   const shadowOffset = (o.shadowOffset || 4) * k;
   const glowColor = o.glowColor || o.color;
   const glowBlur = (o.glowBlur || 15) * k;
-  c.save();
-  if (style === 'shadow' || style === 'glow') {
-    c.fillStyle = style === 'shadow' ? shadowColor : glowColor;
-    c.shadowColor = style === 'shadow' ? shadowColor : glowColor;
-    c.shadowBlur = style === 'shadow' ? shadowBlur : glowBlur;
-    c.shadowOffsetY = style === 'shadow' ? shadowOffset : 0;
-    for (const it of layout) {
-      c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore();
-    }
+  const shadowPass = (color, blur, off) => {
+    c.save();
+    c.fillStyle = color;
+    c.shadowColor = color; c.shadowBlur = blur; c.shadowOffsetY = off || 0;
+    for (const it of layout) { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore(); }
+    c.restore();
+  };
+  if (fx.shadow) shadowPass(shadowColor, shadowBlur, shadowOffset);
+  if (fx.glow) shadowPass(glowColor, glowBlur, 0);
+  if ((o.shape || '') === 'a' && layout.length >= 1) {
+    paintASkeleton(c, o, k, fx, fs, Math.max(total, fs));
+    paintATextBar(c, o, k, fx, fs, Math.max(total, fs));
   }
-  if (style === 'stroke' || style === 'outline') {
+  c.drawImage(cv, -W / 2 + cx0, -H / 2 + cy0);
+  if (fx.stroke || fx.outline) {
+    c.save();
     c.strokeStyle = strokeColor;
     c.lineWidth = strokeWidth;
     c.lineJoin = 'round';
     for (const it of layout) {
       c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.strokeText(it.ch, 0, 0); c.restore();
     }
+    c.restore();
   }
-  c.restore();
-  c.drawImage(cv, -W / 2, -H / 2);
+}
+/* ★ 圈圈文字：按字距算半径，字符沿圆弧排布并朝外 */
+function textCircleLayout(o, fs, chars, widths, total) {
+  const n = Math.max(1, chars.length);
+  const sweepDeg = clamp(+(o.arc || 360), 60, 360);
+  const sweep = sweepDeg * Math.PI / 180;
+  const per = Math.max(fs * 1.18, (total / n) * 1.25);
+  const radius = Math.max(fs * 1.45, (per * n) / Math.max(0.02, sweep));
+  const full = sweepDeg >= 359;
+  const step = full ? sweep / n : (n > 1 ? sweep / (n - 1) : 0);
+  const start = full ? -Math.PI / 2 : (-Math.PI / 2 - sweep / 2);
+  const layout = [];
+  for (let i = 0; i < n; i++) {
+    const angle = n === 1 ? -Math.PI / 2 : start + i * step;
+    layout.push({
+      ch: chars[i],
+      x: Math.cos(angle) * radius,
+      y: Math.sin(angle) * radius,
+      rot: angle + Math.PI / 2,
+    });
+  }
+  return { layout, radius, sweep, sweepDeg };
+}
+/* A 形几何：用文字总宽度撑出一个真正像字母 A 的高宽比 */
+function textAGeo(fs, total) {
+  const W = Math.max(fs * 2.2, total * 1.08);
+  const H = Math.max(fs * 1.7, W * 0.82);
+  const baseY = fs * 0.45;
+  return { W, H, baseY, apexY: baseY - H, half: W / 2 };
+}
+/* A 形排字：左腿、右腿各排一部分，横杠单独画，文字不再只挤在一条水平线上 */
+function textALayout(fs, chars, widths, total) {
+  const g = textAGeo(fs, total);
+  const n = chars.length;
+  if (n < 2) {
+    return [{ ch: chars[0] || ' ', x: 0, y: 0, rot: 0 }];
+  }
+  const leftN = Math.max(1, Math.floor((n + 1) / 2));
+  const rightN = n - leftN;
+  const out = [];
+  let idx = 0;
+  for (let i = 0; i < leftN; i++) {
+    const t = leftN === 1 ? 0.55 : 0.22 + (i / (leftN - 1)) * 0.66;
+    out.push({
+      ch: chars[idx++],
+      x: -g.half + g.half * t,
+      y: g.baseY - g.H * t,
+      rot: -0.16,
+    });
+  }
+  for (let i = 0; i < rightN; i++) {
+    const t = rightN === 1 ? 0.55 : 0.22 + (i / (rightN - 1)) * 0.66;
+    out.push({
+      ch: chars[idx++],
+      x: g.half - g.half * t,
+      y: g.baseY - g.H * t,
+      rot: 0.16,
+    });
+  }
+  return out;
+}
+/* ★ 文字效果开关：新数据用 effects 多选，旧项目继续兼容单 style */
+function textFxFlags(o) {
+  if (o && o.effects) return {
+    stroke: !!o.effects.stroke, shadow: !!o.effects.shadow,
+    glow: !!o.effects.glow, outline: !!o.effects.outline
+  };
+  const s = (o && o.style) || 'plain';
+  return { stroke: s === 'stroke' || s === 'outline', shadow: s === 'shadow', glow: s === 'glow', outline: s === 'outline' };
+}
+/* A 形骨架：两条腿先画出来，避免两个字只挤成一条线、看不出 A */
+function paintASkeleton(c, o, k, fx, fs, span) {
+  if (span < fs * 0.9) return;
+  const g = textAGeo(fs, span);
+  const lw = Math.max(1.5, fs * 0.10);
+  const color = o.color || '#ef4444';
+  const grad = o.grad && o.grad.on
+    ? linearGradient(c, -g.half, g.apexY, g.half, g.baseY, o.grad.angle, o.grad.a, o.grad.b)
+    : null;
+  const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
+  const shadowBlur = (o.shadowBlur || 8) * k;
+  const shadowOffset = (o.shadowOffset || 4) * k;
+  const glowColor = o.glowColor || color;
+  const glowBlur = (o.glowBlur || 15) * k;
+  const pass = (stroke, alpha, blur, off) => {
+    c.save();
+    c.globalAlpha = alpha;
+    c.strokeStyle = stroke;
+    c.lineWidth = lw;
+    c.lineJoin = 'round';
+    if (blur > 0) { c.shadowColor = stroke; c.shadowBlur = blur; c.shadowOffsetY = off || 0; }
+    c.beginPath();
+    c.moveTo(-g.half, g.baseY);
+    c.lineTo(0, g.apexY);
+    c.lineTo(g.half, g.baseY);
+    c.stroke();
+    c.restore();
+  };
+  if (fx.shadow) pass(shadowColor, 0.9, shadowBlur, shadowOffset);
+  if (fx.glow) pass(glowColor, 0.9, glowBlur, 0);
+  pass(grad || color, 0.62, 0, 0);
+}
+/* A 形文字的横杠：让「峰值」真的变成字母 A，而不是一个倒 V */
+function paintATextBar(c, o, k, fx, fs, span) {
+  if (span < fs * 0.9) return;
+  const g = textAGeo(fs, span);
+  const y = g.baseY - g.H * 0.43;
+  const half = g.W * 0.32;
+  const h = Math.max(1.5, fs * 0.11);
+  const fill = fx.outline ? (o.outlineColor2 || '#ff0000') : (o.color || '#ef4444');
+  const grad = o.grad && o.grad.on
+    ? linearGradient(c, -half, y, half, y, o.grad.angle, o.grad.a, o.grad.b)
+    : null;
+  const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
+  const shadowBlur = (o.shadowBlur || 8) * k;
+  const shadowOffset = (o.shadowOffset || 4) * k;
+  const glowColor = o.glowColor || o.color || '#ffff00';
+  const glowBlur = (o.glowBlur || 15) * k;
+  const drawBar = (color, blur, off) => {
+    c.save();
+    if (blur > 0) { c.shadowColor = color; c.shadowBlur = blur; c.shadowOffsetY = off || 0; }
+    c.fillStyle = color;
+    c.fillRect(-half, y, half * 2, h);
+    c.restore();
+  };
+  if (fx.shadow) drawBar(shadowColor, shadowBlur, shadowOffset);
+  if (fx.glow) drawBar(glowColor, glowBlur, 0);
+  c.fillStyle = grad || fill;
+  c.fillRect(-half, y, half * 2, h);
 }
 /* ★ 文字统一绘制：字体、艺术字形、渐变填充、描边/投影/发光 */
 function drawTextCore(c, o, k) {
@@ -3237,7 +3758,7 @@ function drawTextCore(c, o, k) {
   const grad = o.grad && o.grad.on
     ? linearGradient(c, -span / 2, -fs * 0.8, span / 2, fs * 0.8, o.grad.angle, o.grad.a, o.grad.b)
     : null;
-  const style = o.style || 'plain';
+  const fx = textFxFlags(o);
   const strokeColor = o.strokeColor || '#000000';
   const strokeWidth = (o.strokeWidth || 4) * k;
   const shadowColor = o.shadowColor || 'rgba(0,0,0,0.65)';
@@ -3246,39 +3767,55 @@ function drawTextCore(c, o, k) {
   const glowColor = o.glowColor || o.color;
   const glowBlur = (o.glowBlur || 15) * k;
   const outlineColor2 = o.outlineColor2 || '#ff0000';
-  if (style === 'shadow') {
-    c.shadowColor = shadowColor;
-    c.shadowBlur = shadowBlur;
-    c.shadowOffsetY = shadowOffset;
-  } else if (style === 'glow') {
-    c.shadowColor = glowColor;
-    c.shadowBlur = glowBlur;
-  }
   const layout = [];
-  let x = -total / 2;
-  for (let i = 0; i < chars.length; i++) {
-    const cw = widths[i];
-    const t = total > 0.001 ? ((x + cw / 2 + total / 2) / total) * 2 - 1 : 0;
-    let y = 0, rot = 0;
-    if (shape === 'arch') { y = -curve * (1 - t * t); rot = t * 0.52; }
-    else if (shape === 'valley') { y = curve * (1 - t * t); rot = -t * 0.52; }
-    else if (shape === 'a') { y = -curve * 1.15 * (1 - Math.abs(t)); rot = t * 0.38; }
-    layout.push({ ch: chars[i], x: x + cw / 2, y, rot });
-    x += cw;
+  if (shape === 'circle') {
+    const cl = textCircleLayout(o, fs, chars, widths, total);
+    for (const it of cl.layout) layout.push(it);
+  } else if (shape === 'a') {
+    for (const it of textALayout(fs, chars, widths, total)) layout.push(it);
+  } else {
+    let x = -total / 2;
+    for (let i = 0; i < chars.length; i++) {
+      const cw = widths[i];
+      const t = total > 0.001 ? ((x + cw / 2 + total / 2) / total) * 2 - 1 : 0;
+      let y = 0, rot = 0;
+      if (shape === 'arch') { y = -curve * (1 - t * t); rot = t * 0.52; }
+      else if (shape === 'valley') { y = curve * (1 - t * t); rot = -t * 0.52; }
+      layout.push({ ch: chars[i], x: x + cw / 2, y, rot });
+      x += cw;
+    }
   }
   if (grad) { paintGradientText(c, o, k, layout, total, fs, curve); return; }
+  if (shape === 'a' && chars.length >= 1) {
+    paintASkeleton(c, o, k, fx, fs, span);
+    paintATextBar(c, o, k, fx, fs, span);
+  }
+  /* 投影、发光各画一层，能同时存在；最后再画字身，避免互相覆盖 */
+  if (fx.shadow) {
+    c.save();
+    c.fillStyle = shadowColor;
+    c.shadowColor = shadowColor; c.shadowBlur = shadowBlur; c.shadowOffsetY = shadowOffset;
+    for (const it of layout) { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore(); }
+    c.restore();
+  }
+  if (fx.glow) {
+    c.save();
+    c.fillStyle = glowColor;
+    c.shadowColor = glowColor; c.shadowBlur = glowBlur; c.shadowOffsetY = 0;
+    for (const it of layout) { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore(); }
+    c.restore();
+  }
   for (const it of layout) {
     c.save();
     c.translate(it.x, it.y);
     c.rotate(it.rot);
-    if (style === 'stroke' || style === 'outline') {
+    if (fx.stroke || fx.outline) {
       c.lineWidth = strokeWidth;
       c.lineJoin = 'round';
       c.strokeStyle = strokeColor;
       c.strokeText(it.ch, 0, 0);
     }
-    if (style === 'outline') c.fillStyle = outlineColor2;
-    else c.fillStyle = o.color;
+    c.fillStyle = fx.outline ? outlineColor2 : o.color;
     c.fillText(it.ch, 0, 0);
     c.restore();
   }
@@ -3798,7 +4335,7 @@ function render() {
     }
     if (state.cutout.painting && cutoutCursor.visible) {
       const cc = out2canvas(cutoutCursor.x, cutoutCursor.y);
-      const rad = state.cutout.brushSize / 2 * vs;
+      const rad = (state.cutout.region.on ? state.cutout.region.size : state.cutout.brushSize) / 2 * vs;
       rc.save();
       rc.strokeStyle = state.cutout.mode === 'remove' ? 'rgba(239,68,68,0.9)' : 'rgba(34,197,94,0.9)';
       rc.lineWidth = 2;
@@ -3850,9 +4387,15 @@ function render() {
       drawBrushRing(rc, brushCursor.x, brushCursor.y, state.layers.holeSize / 2 * vs,
         state.layers.restore ? 'rgba(34,197,94,.95)' : 'rgba(251,146,60,.95)');
     }
-    /* ★ 橡皮擦大小圈 */
-    if (state.mode === 'doodle' && state.doodle.erase && brushCursor.visible) {
-      drawBrushRing(rc, brushCursor.x, brushCursor.y, state.doodle.eraserSize / 2 * vs, 'rgba(239,68,68,.92)');
+    /* ★ 橡皮擦 / 涂鸦笔大小圈 */
+    if (state.mode === 'doodle' && brushCursor.visible) {
+      drawBrushRing(rc, brushCursor.x, brushCursor.y,
+        (state.doodle.erase ? state.doodle.eraserSize : state.doodle.width) / 2 * vs,
+        state.doodle.erase ? 'rgba(239,68,68,.92)' : 'rgba(129,140,248,.95)');
+    }
+    /* ★ 自由橡皮大小圈 */
+    if (state.mode === 'erase' && !(state.erase.smart && state.erase.smart.on) && brushCursor.visible) {
+      drawBrushRing(rc, brushCursor.x, brushCursor.y, state.erase.size / 2 * vs, 'rgba(239,68,68,.92)');
     }
     /* ★ 双层调整框（当前选中层） */
     if (state.mode === 'underlay' || state.mode === 'hole') drawLayerFrames(rc);
@@ -3949,11 +4492,7 @@ function render() {
   }
 
   ctx.save();
-  ctx.beginPath();
-  shapePath(ctx, r.x, r.y, r.w, r.h, state.shape, state.roundness);
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
+  drawShapeOuterOutline(ctx, r, 'rgba(255,255,255,0.9)', 1.5);
   ctx.restore();
 
   if (!isTouchDevice && state.mode === 'crop' && isPlainRect() && !isCompare && !state.cutout.painting) {
@@ -4096,6 +4635,7 @@ function setImage(img, w, h) {
   requestAnimationFrame(() => {
     syncCanvasSize();
     applyOrigRatio();       /* 默认先按原图比例打开 */
+    syncSizeRanges();
     fitView();
     requestRender();
   });
@@ -4138,8 +4678,11 @@ function loadImage(file) {
     state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 }; state.layers.holeShapeStore = {};
     state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
     state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
-    closeAllSheets();
+    state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
+    initSizeDefaultsForImage(img.naturalWidth, img.naturalHeight);
+    /* 换图不自动关左侧工具面板；用户手动关，避免打断正在用的工具 */
     setImage(img, img.naturalWidth, img.naturalHeight);
+    resetAiCutUi();
     originalSnapshot = { img, imgW: img.naturalWidth, imgH: img.naturalHeight };
     URL.revokeObjectURL(url);
     hideLoading();
@@ -4503,9 +5046,19 @@ function annotEnd() {
     annotDraft = null; requestRender(); toast('拖长一点再松手'); return;
   }
   pushHistory();
-  state.annots.push(annotDraft);
-  const t = annotDraft.type;
+  const added = annotDraft;
+  const addedId = added.id;
+  state.annots.push(added);
+  const t = added.type;
   annotDraft = null;
+  if (annotAutoHand) {
+    state.annot.tool = 'select';
+    annotSelId = addedId;
+    syncAnnotUI();
+    requestRender();
+    toast(t === 'ruler' ? '尺子已添加，已切到「小手」；可直接拖拽 / 缩放 / 旋转' : '已添加，已切到「小手」；可直接拖拽 / 缩放 / 旋转');
+    return;
+  }
   syncAnnotUI();
   requestRender();
   toast(t === 'ruler' ? '尺子已添加，可继续画；点「完成」收起面板' : '已添加，可继续画；点「完成」收起面板');
@@ -4598,11 +5151,15 @@ canvas.addEventListener('pointerdown', e => {
       erase: er, strength: er ? state.doodle.eraserStrength : undefined,
     };
     if (er) { brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true; }
+    else { brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true; }
     requestRender();
     return;
   }
   if (state.mode === 'erase') {
     const out = canvas2out(p.x, p.y);
+    if (!(state.erase.smart && state.erase.smart.on)) {
+      brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+    }
     /* 虚线框还在：拖四边/四角改大小，按住顶部圆点整体挪框 */
     const hit = eraseBoxHitTest(out);
     if (hit) {
@@ -4755,6 +5312,12 @@ canvas.addEventListener('pointermove', e => {
     return;
   }
 
+  if (state.mode === 'erase' && !(state.erase.smart && state.erase.smart.on)) {
+    const out = canvas2out(p.x, p.y);
+    brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
+    requestRender();
+  }
+
   if (eraseBoxDrag) {
     const out = canvas2out(p.x, p.y);
     const r = eraseBoxDrag.rect;
@@ -4783,7 +5346,7 @@ canvas.addEventListener('pointermove', e => {
     requestRender();
     return;
   }
-  if (state.mode === 'doodle' && state.doodle.erase) {
+  if (state.mode === 'doodle') {
     const out = canvas2out(p.x, p.y);
     brushCursor.x = out.x; brushCursor.y = out.y; brushCursor.visible = true;
     requestRender();
@@ -4801,7 +5364,7 @@ canvas.addEventListener('pointermove', e => {
   if (scalingOverlay && scalingOverlayStart) {
     const curDist = Math.max(Math.hypot(p.x - scalingOverlayStart.cx, p.y - scalingOverlayStart.cy), 10);
     const ratio = curDist / scalingOverlayStart.startDist;
-    const newSize = clamp(scalingOverlayStart.startSize * ratio, 12, 1200);
+    const newSize = clamp(scalingOverlayStart.startSize * ratio, 12, Math.max(1200, state.cropW * 0.8));
     const tk = scalingOverlay.boundId ? overlayTransform(scalingOverlay).k : 1;
     const baseSize = newSize / Math.max(0.0001, tk);
     if (Math.abs(baseSize - scalingOverlay.size) > 0.01) {
@@ -5248,10 +5811,17 @@ const btnTransform = $('#btnTransform');
 /* ★ 弹层移出工具栏的横向滚动容器：否则 fixed 会被 overflow 裁掉，手机上看起来“弹窗没出来” */
 if (flipPop && flipPop.parentElement !== document.body) document.body.appendChild(flipPop);
 
+let freeRotBaseScale = null;
+let freeRotHistPushed = false;
 function updateFlipInfo() {
   const deg = ((state.rot % 360) + 360) % 360;
+  const displayDeg = deg > 180 ? deg - 360 : deg;
   const mirror = (state.flipH < 0 ? '水平镜像' : '') + (state.flipV < 0 ? '垂直镜像' : '');
   $('#flipInfo').textContent = `${deg}° · ${mirror || '无镜像'}`;
+  if ($('#freeRot')) {
+    if (document.activeElement !== $('#freeRot')) $('#freeRot').value = displayDeg;
+    $('#freeRotVal').textContent = displayDeg + '°';
+  }
 }
 function openFlipPop() {
   const r = btnTransform.getBoundingClientRect();
@@ -5293,6 +5863,7 @@ flipPop.addEventListener('click', e => {
     state.rot += (act === 'rotL' ? -90 : 90);
     /* 画框跟着转 90°，导出就是旋转后的画面，不会留白边 */
     const t = state.cropW; state.cropW = state.cropH; state.cropH = t;
+    state.rotCropSwaps = ((state.rotCropSwaps || 0) + 1) % 2;
     const big = Math.max(state.cropW, state.cropH);
     if (big > 8000) { const k = 8000 / big; state.cropW = Math.round(state.cropW * k); state.cropH = Math.round(state.cropH * k); }
     state.imgX = 0; state.imgY = 0;
@@ -5300,14 +5871,55 @@ flipPop.addEventListener('click', e => {
     fitView();
   } else if (act === 'flipH') state.flipH *= -1;
   else if (act === 'flipV') state.flipV *= -1;
+  else if (act === 'reset') {
+    state.rot = 0;
+    state.flipH = 1;
+    state.flipV = 1;
+    if ((state.rotCropSwaps || 0) % 2) {
+      const t = state.cropW; state.cropW = state.cropH; state.cropH = t;
+    }
+    state.rotCropSwaps = 0;
+    state.imgX = 0;
+    state.imgY = 0;
+    state.imgScale = coverScale();
+    toast('已恢复原图角度，并回到铺满画框');
+  }
   requestRender();
   updateFlipInfo();
-  toast({
-    rotL: '已左转 90°', rotR: '已右转 90°',
-    flipH: '已水平翻转', flipV: '已垂直翻转',
-  }[act] || '已变换');
+  if (act !== 'reset') {
+    toast({
+      rotL: '已左转 90°', rotR: '已右转 90°',
+      flipH: '已水平翻转', flipV: '已垂直翻转',
+    }[act] || '已变换');
+  }
   closeFlipPop();
 });
+/* 自由旋转控制杆：拖动时实时预览，按当前角度自动放大避免露白边 */
+if ($('#freeRot')) {
+  $('#freeRot').addEventListener('pointerdown', () => {
+    if (!freeRotHistPushed) { pushHistory(); freeRotBaseScale = state.imgScale; freeRotHistPushed = true; }
+  });
+  $('#freeRot').addEventListener('keydown', () => {
+    if (!freeRotHistPushed) { pushHistory(); freeRotBaseScale = state.imgScale; freeRotHistPushed = true; }
+  });
+  $('#freeRot').addEventListener('input', e => {
+    const deg = +e.target.value;
+    if (freeRotBaseScale == null) freeRotBaseScale = state.imgScale;
+    state.rot = deg;
+    state.imgScale = Math.max(freeRotBaseScale, rotatedCoverScale() * 1.004);
+    $('#freeRotVal').textContent = deg + '°';
+    requestRender();
+    updateFlipInfo();
+  });
+  $('#freeRot').addEventListener('change', () => {
+    freeRotBaseScale = null;
+    freeRotHistPushed = false;
+  });
+  $('#freeRot').addEventListener('blur', () => {
+    freeRotBaseScale = null;
+    freeRotHistPushed = false;
+  });
+}
 document.addEventListener('pointerdown', e => {
   if (flipPop.hidden) return;
   if (e.target.closest('#flipPop') || e.target.closest('#btnTransform')) return;
@@ -5334,7 +5946,7 @@ function syncCropMergeUI() {
   const list = $('#cropShapeList');
   if (!list) return;
   if (!parts.length) {
-    list.innerHTML = '<div class="crop-shape-empty">先在上面选形状类型，再点「加入」；叠加多个就是不规则裁剪。</div>';
+    list.innerHTML = '<div class="crop-shape-empty">先选形状类型再点「加入」；叠加后点编号选中单个形状，下面的类型/位置/大小/角度/圆角只改它。</div>';
     $('#cropShapeCtrls').hidden = true;
     return;
   }
@@ -5356,13 +5968,17 @@ function syncCropMergeUI() {
   $('#cropPartScaleVal').textContent = Math.round((part.w || 0.6) * 100);
   $('#cropPartRot').value = Math.round(part.rot || 0);
   $('#cropPartRotVal').textContent = Math.round(part.rot || 0);
+  if ($('#cropPartType')) $('#cropPartType').value = part.type || 'rect';
+  const pr = Math.round((part.round == null ? state.roundness : part.round) * 100);
+  if ($('#cropPartRound')) $('#cropPartRound').value = pr;
+  if ($('#cropPartRoundVal')) $('#cropPartRoundVal').textContent = pr;
 }
 function syncShapeUI() {
   const gridShape = state.shape === 'custom' ? (state.cropPartBase || 'rect') : state.shape;
   document.querySelectorAll('#shapeGrid .shape-item').forEach(el => {
     el.classList.toggle('active', el.dataset.shape === gridShape);
   });
-  $('#roundRow').hidden = gridShape !== 'rect';
+  $('#roundRow').hidden = state.shape === 'custom' ? true : (gridShape !== 'rect');
   syncCropMergeUI();
   const rv = Math.round(state.roundness * 100);
   $('#roundSlider').value = rv;
@@ -5413,7 +6029,8 @@ $('#cropShapeAdd').addEventListener('click', () => {
     w: n === 0 ? dims[0] : Math.max(0.30, dims[0] * 0.72),
     h: 0,
     ratio: dims[1] / dims[0],
-    rot: n === 0 ? 0 : (ang * 180 / Math.PI) % 360
+    rot: n === 0 ? 0 : (ang * 180 / Math.PI) % 360,
+    round: state.roundness
   };
   part.h = part.w * part.ratio;
   parts.push(part);
@@ -5475,6 +6092,21 @@ cropPartSlider('#cropPartX', '#cropPartXVal', (p, v) => { p.dx = v / 100; });
 cropPartSlider('#cropPartY', '#cropPartYVal', (p, v) => { p.dy = v / 100; });
 cropPartSlider('#cropPartScale', '#cropPartScaleVal', (p, v) => { p.w = v / 100; p.h = p.w * (p.ratio || 1); });
 cropPartSlider('#cropPartRot', '#cropPartRotVal', (p, v) => { p.rot = v; });
+cropPartSlider('#cropPartRound', '#cropPartRoundVal', (p, v) => { p.round = v / 100; });
+$('#cropPartType').addEventListener('change', e => {
+  const parts = state.cropShapeParts || [];
+  const part = parts[state.cropPartSel];
+  if (!part) return;
+  pushHistory();
+  const type = e.target.value;
+  const dims = CROP_SHAPE_DIMS[type] || CROP_SHAPE_DIMS.rect;
+  part.type = type;
+  part.ratio = dims[1] / dims[0];
+  part.h = Math.max(4, part.w * part.ratio);
+  syncCropMergeUI();
+  requestRender();
+  toast('已单独改成「' + (CROP_SHAPE_NAMES[type] || type) + '」，只影响选中形状');
+});
 $('#cropPartDelete').addEventListener('click', () => {
   const parts = state.cropShapeParts || [];
   if (!parts.length || state.cropPartSel < 0) return;
@@ -5672,6 +6304,8 @@ $('#applyCutout').onclick = async () => {
   try {
     pushHistory();
     const cv = buildOutputCanvas('transparent', true);
+    /* 保留笔需要“抠图前”的底图；不能在抠图后再 clone，否则只会恢复透明像素 */
+    const originalBase = cloneCanvas(cv);
     removeBackground(cv, tol);
     if (feather > 0) blurAlphaChannel(cv, feather);
     /* ★ 圈选：圈外一律剔除，只留圈内 */
@@ -5680,9 +6314,9 @@ $('#applyCutout').onclick = async () => {
     state.imgW = cv.width;
     state.imgH = cv.height;
     state.imgX = 0; state.imgY = 0; state.imgScale = 1;
-    state.rot = 0; state.flipH = 1; state.flipV = 1;
+    state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
     state.bg = newBg;
-    state.cutout.baseCanvas = cloneCanvas(cv);
+    state.cutout.baseCanvas = originalBase;
     state.cutout.cutDone = true;
     state.cutout.history = [];
     requestRender();
@@ -5690,6 +6324,304 @@ $('#applyCutout').onclick = async () => {
     toast('已抠好：上方任意背景色可随时换，不用重新抠；细节用「保留笔 / 擦除笔」补');
   } catch (err) { console.error(err); hideLoading(); toast('抠图失败'); }
 };
+
+
+/* =========================================================
+   ★ 浏览器 AI 抠图：纯前端 WASM；移动流量先确认，不静默下载
+   ========================================================= */
+const CUT_WASM_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+const WASM_READY_KEY = 'imgedit_wasm_ready_v1';
+const WASM_CACHE_NAME = 'imgedit_ai_model_cache_v2';
+const WASM_CACHE_MARK = 'https://imgedit.local/ai-model-ready-v2';
+const WASM_SIZE_MB = 40;
+let cutWasmPromise = null;
+let aiCutBusy = false;
+let wasmConsentGranted = false;
+let wasmModelReady = false;
+let aiCutDone = false;
+let modelFetchPatched = false;
+let wasmCacheSupported = (() => {
+  try { return !!(window.caches && window.caches.open); } catch (e) { return false; }
+})();
+
+function wasmReadyFromStorage() {
+  try { return localStorage.getItem(WASM_READY_KEY) === '1'; } catch (e) { return false; }
+}
+function wasmReady() { return wasmModelReady; }
+function shouldCacheModelRequest(url) {
+  return /staticimgly\.com\/@imgly\/background-removal-data|cdn\.jsdelivr\.net\/npm\/@imgly\/background-removal|cdn\.jsdelivr\.net\/npm\/onnxruntime|ort-wasm|background-removal/i.test(String(url || ''));
+}
+function installModelFetchCache() {
+  if (modelFetchPatched || !wasmCacheSupported || !window.fetch) return;
+  modelFetchPatched = true;
+  const originalFetch = window.fetch.bind(window);
+  window.fetch = async function(input, init) {
+    let req = null;
+    try {
+      req = input instanceof Request ? input : new Request(input, init);
+    } catch (e) {
+      return originalFetch(input, init);
+    }
+    if (req.method !== 'GET' || !/^https?:/i.test(req.url) || !shouldCacheModelRequest(req.url)) {
+      return originalFetch(input, init);
+    }
+    let cache = null;
+    try {
+      cache = await caches.open(WASM_CACHE_NAME);
+      const hit = await cache.match(req);
+      if (hit) return hit;
+    } catch (e) {}
+    const resp = await originalFetch(input, init);
+    if (cache && resp && resp.ok) {
+      try { await cache.put(req, resp.clone()); } catch (e) {}
+    }
+    return resp;
+  };
+  console.log('AI 模型缓存层已启用');
+}
+async function hasWasmModelCache() {
+  if (!wasmCacheSupported) return false;
+  try {
+    const cache = await caches.open(WASM_CACHE_NAME);
+    if (await cache.match(WASM_CACHE_MARK)) return true;
+    const keys = await cache.keys();
+    return keys.length >= 12;
+  } catch (e) { return false; }
+}
+async function markWasmReady() {
+  wasmModelReady = true;
+  try { localStorage.setItem(WASM_READY_KEY, '1'); } catch (e) {}
+  if (wasmCacheSupported) {
+    try {
+      const cache = await caches.open(WASM_CACHE_NAME);
+      await cache.put(new Request(WASM_CACHE_MARK), new Response('1'));
+    } catch (e) {}
+  }
+  syncWasmUi();
+}
+async function refreshWasmState() {
+  if (wasmCacheSupported) wasmModelReady = await hasWasmModelCache();
+  else wasmModelReady = wasmReadyFromStorage();
+  if (wasmModelReady) {
+    try { localStorage.setItem(WASM_READY_KEY, '1'); } catch (e) {}
+  }
+  syncWasmUi();
+}
+function isMobileLike() {
+  return /Android|iPhone|iPad|iPod|Mobile|Tablet/i.test(navigator.userAgent || '');
+}
+function wasmNeedsConsent() {
+  if (wasmConsentGranted || wasmReady()) return false;
+  const c = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+  if (c) {
+    if (c.saveData) return true;
+    if (c.type === 'cellular') return true;
+    if (c.type === 'wifi' || c.type === 'ethernet' || c.type === 'none') return false;
+    if (['slow-2g', '2g', '3g'].includes(c.effectiveType)) return true;
+    if (c.effectiveType === '4g' && c.type !== 'wifi' && c.type !== 'ethernet') return isMobileLike();
+  }
+  // iOS Safari 没有 Network Information API：手机/平板上首次先问，避免移动流量静默下载
+  return isMobileLike();
+}
+function syncWasmUi() {
+  const details = $('#aiCutDetails');
+  const readyBox = $('#aiCutReadyBox');
+  const doneNote = $('#aiCutDoneNote');
+  if (!details || !readyBox || !doneNote) return;
+  const ready = wasmModelReady;
+  details.hidden = ready;
+  readyBox.hidden = !ready || aiCutDone;
+  doneNote.hidden = !(ready && aiCutDone);
+  const el = $('#aiCutEngine');
+  if (el) {
+    el.textContent = ready
+      ? 'AI 模型已缓存；之后直接生成，不需要重复下载。'
+      : '首次需下载约 ' + WASM_SIZE_MB + 'MB 模型；下载完成后这里会收起，并出现「AI 智能抠图生成」按钮。WiFi 下自动预下载，之后不再重复下载。';
+  }
+}
+function resetAiCutUi() {
+  aiCutDone = false;
+  syncWasmUi();
+}
+function showWasmConsent() {
+  const details = $('#aiCutDetails');
+  if (details) details.open = true;
+  const box = $('#wasmConsent');
+  if (!box) return;
+  box.hidden = false;
+  try { box.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } catch (e) {}
+}
+function hideWasmConsent() {
+  const box = $('#wasmConsent');
+  if (box) box.hidden = true;
+}
+async function cutCanvasBlob(cv) {
+  return await new Promise((resolve, reject) => {
+    cv.toBlob(b => b ? resolve(b) : reject(new Error('画布导出失败')), 'image/png');
+  });
+}
+async function cutWasm(cv) {
+  if (!cutWasmPromise) {
+    cutWasmPromise = import(CUT_WASM_URL).catch(err => { cutWasmPromise = null; throw err; });
+  }
+  const mod = await cutWasmPromise;
+  const fn = mod.removeBackground || mod.default;
+  if (typeof fn !== 'function') throw new Error('WASM 模块加载异常');
+  const blob = await cutCanvasBlob(cv);
+  return await fn(blob, {
+    model: 'isnet_quint8',
+    output: { format: 'image/png' },
+    progress: (key, current, total) => {
+      if (total && key && String(key).indexOf('fetch:') === 0) {
+        const pct = Math.round(current / total * 100);
+        const el = document.querySelector('#loadingText');
+        if (el) el.textContent = '正在下载浏览器 AI 模型… ' + pct + '%';
+      }
+    }
+  });
+}
+let wasmRunChain = Promise.resolve();
+function runWasmQueued(cv) {
+  const next = wasmRunChain.then(() => cutWasm(cv));
+  wasmRunChain = next.catch(() => {});
+  return next;
+}
+
+let wasmPrefetchPromise = null;
+async function prefetchWasm() {
+  if (wasmReady() || wasmPrefetchPromise || aiCutBusy) return wasmPrefetchPromise;
+  if (wasmNeedsConsent()) return null; // 移动流量/无法确认 WiFi 时不静默下载
+  wasmPrefetchPromise = (async () => {
+    try {
+      const cv = document.createElement('canvas');
+      cv.width = 64; cv.height = 64;
+      const c = cv.getContext('2d');
+      c.fillStyle = '#fff'; c.fillRect(0, 0, 64, 64);
+      await runWasmQueued(cv);
+      await markWasmReady();
+      console.log('WASM 模型已预加载并写入本地缓存');
+    } catch (err) {
+      console.warn('WASM 预加载失败（点下载按钮时会再试）', err);
+    } finally {
+      wasmPrefetchPromise = null;
+    }
+  })();
+  return wasmPrefetchPromise;
+}
+async function prepareWasmDownload() {
+  if (wasmModelReady) {
+    syncWasmUi();
+    toast('AI 模型已缓存，直接点「AI 智能抠图生成」即可');
+    return;
+  }
+  if (wasmNeedsConsent()) { showWasmConsent(); return; }
+  const btn = $('#aiCutBtn');
+  if (btn) btn.disabled = true;
+  showLoading('正在下载 AI 模型（约 ' + WASM_SIZE_MB + 'MB）…');
+  try {
+    const p = prefetchWasm();
+    if (p) await p;
+  } finally {
+    hideLoading();
+    if (btn) btn.disabled = false;
+  }
+  if (wasmModelReady) {
+    syncWasmUi();
+    toast('AI 模型已准备好；点「AI 智能抠图生成」开始抠图');
+  } else {
+    toast('模型下载没完成，请检查网络后重试');
+  }
+}
+function scheduleWasmPrefetch() {
+  if (wasmReady()) return;
+  const run = () => { if (!wasmNeedsConsent()) prefetchWasm(); };
+  if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 5000 });
+  else setTimeout(run, 3000);
+}
+
+async function cutBlobToCanvas(blob, w, h) {
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = await new Promise((resolve, reject) => {
+      const im = new Image();
+      im.onload = () => resolve(im);
+      im.onerror = () => reject(new Error('AI 结果图片解码失败'));
+      im.src = url;
+    });
+    const out = document.createElement('canvas');
+    out.width = w; out.height = h;
+    out.getContext('2d').drawImage(img, 0, 0, w, h);
+    return out;
+  } finally { URL.revokeObjectURL(url); }
+}
+async function applyWasmCutout() {
+  if (!state.img || aiCutBusy) return;
+  if (!wasmModelReady) {
+    const cached = await hasWasmModelCache();
+    if (!cached) {
+      toast('先下载 AI 模型，下载完成后这里会变成生成按钮');
+      prepareWasmDownload();
+      return;
+    }
+    await markWasmReady();
+  }
+  hideWasmConsent();
+  aiCutBusy = true;
+  const btn = $('#aiCutReadyBtn') || $('#aiCutBtn');
+  const downloadBtn = $('#aiCutBtn');
+  if (btn) btn.disabled = true;
+  if (downloadBtn) downloadBtn.disabled = true;
+  const newBg = $('#cutColor').value;
+  const feather = +($('#cutFeather') ? $('#cutFeather').value : 0);
+  let source = null, engine = '浏览器 AI';
+  try {
+    pushHistory();
+    source = buildOutputCanvas('transparent', true);
+    const originalBase = cloneCanvas(source);
+    showLoading('正在加载本地 AI 模型并抠图…');
+    await nextFrame();
+    try {
+      const blob = await runWasmQueued(source);
+      source = await cutBlobToCanvas(blob, source.width, source.height);
+      await markWasmReady();
+    } catch (err) {
+      console.warn('WASM 抠图失败，降级到本地算法', err);
+      removeBackground(source, +$('#cutTol').value);
+      engine = '本地算法';
+      toast('WASM 不可用，已改用本地快速抠图');
+    }
+    if (feather > 0) blurAlphaChannel(source, feather);
+    applyRegionMaskToCanvas(source);
+    state.img = source;
+    state.imgW = source.width;
+    state.imgH = source.height;
+    state.imgX = 0; state.imgY = 0; state.imgScale = 1;
+    state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
+    state.bg = newBg;
+    state.cutout.baseCanvas = originalBase;
+    state.cutout.cutDone = true;
+    state.cutout.history = [];
+    aiCutDone = true;
+    syncWasmUi();
+    requestRender();
+    hideLoading();
+    toast('已用 ' + engine + ' 抠好；AI 面板已收起，用上方的保留笔/擦除笔修细节');
+  } catch (err) {
+    console.error(err); hideLoading(); toast('AI 抠图失败：' + (err.message || err));
+  } finally {
+    aiCutBusy = false;
+    if (btn) btn.disabled = false;
+    if (downloadBtn) downloadBtn.disabled = false;
+  }
+}
+$('#aiCutBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } prepareWasmDownload(); };
+$('#aiCutReadyBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } applyWasmCutout(); };
+$('#aiCutAgainBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } aiCutDone = false; syncWasmUi(); applyWasmCutout(); };
+$('#wasmConsentOk').onclick = () => { wasmConsentGranted = true; hideWasmConsent(); prepareWasmDownload(); };
+$('#wasmConsentNo').onclick = () => { hideWasmConsent(); toast('已取消下载；需要时再点下载 AI 模型'); };
+installModelFetchCache();
+syncWasmUi();
+refreshWasmState().finally(scheduleWasmPrefetch);
 
 function removeBackground(cv, tolerance) {
   const w = cv.width, h = cv.height;
@@ -5892,6 +6824,17 @@ $('#annotTools').addEventListener('click', e => {
   syncAnnotUI();
   requestRender();
 });
+/* 画完图形是否自动切到「小手」；默认开，用户可关掉连续画 */
+const ANNOT_AUTO_HAND_KEY = 'imgedit_annot_auto_hand';
+let annotAutoHand = true;
+try { annotAutoHand = localStorage.getItem(ANNOT_AUTO_HAND_KEY) !== '0'; } catch (e) {}
+if ($('#annotAutoHand')) {
+  $('#annotAutoHand').checked = annotAutoHand;
+  $('#annotAutoHand').onchange = e => {
+    annotAutoHand = !!e.target.checked;
+    try { localStorage.setItem(ANNOT_AUTO_HAND_KEY, annotAutoHand ? '1' : '0'); } catch (err) {}
+  };
+}
 /* 选中对象后改颜色 / 线宽：先作用在选中对象，同时把面板默认样式同步给下一次绘制 */
 let annotStyleHistAt = 0;
 function annotStyleHistory() {
@@ -6001,6 +6944,7 @@ if ($('#eraserStrength')) $('#eraserStrength').addEventListener('input', e => {
 $('#brushSize').addEventListener('input', e => {
   state.doodle.width = +e.target.value;
   $('#brushVal').textContent = e.target.value;
+  requestRender();
 });
 $('#brushColors').addEventListener('click', e => {
   const btn = e.target.closest('.qc[data-c]');
@@ -6025,9 +6969,10 @@ $('#clearDoodle').onclick = () => {
 /* =========================================================
    文字
 ========================================================= */
-let textColor = '#ffffff';
+let textColor = '#ef4444';
 let textPreview = null;
 let textStyle = 'plain';
+let textEffects = { stroke:false, shadow:false, glow:false, outline:false };
 let textShape = 'normal';
 
 $('#btnText').onclick = () => {
@@ -6056,7 +7001,17 @@ $('#textColor').addEventListener('input', e => {
 
 function syncTextUI() {
   document.querySelectorAll('#textShapes .style-btn').forEach(b => b.classList.toggle('active', b.dataset.shape === textShape));
+  if ($('#textArcRow')) $('#textArcRow').hidden = textShape !== 'circle';
   if ($('#textGradBox')) $('#textGradBox').hidden = !$('#textGradOn').checked;
+  syncTextEffectButtons();
+  syncStyleParams();
+}
+function syncTextEffectButtons() {
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  document.querySelectorAll('#textStyles .style-btn').forEach(b => {
+    const k = b.dataset.style;
+    b.classList.toggle('active', k === 'plain' ? !any : !!textEffects[k]);
+  });
 }
 $('#textShapes').addEventListener('click', e => {
   const b = e.target.closest('.style-btn[data-shape]');
@@ -6064,6 +7019,10 @@ $('#textShapes').addEventListener('click', e => {
   document.querySelectorAll('#textShapes .style-btn').forEach(x => x.classList.remove('active'));
   b.classList.add('active');
   textShape = b.dataset.shape;
+  if ($('#textArcRow')) $('#textArcRow').hidden = textShape !== 'circle';
+});
+if ($('#textArc')) $('#textArc').addEventListener('input', e => {
+  $('#textArcVal').textContent = e.target.value;
 });
 if ($('#textGradOn')) $('#textGradOn').addEventListener('change', e => {
   $('#textGradBox').hidden = !e.target.checked;
@@ -6077,40 +7036,34 @@ if ($('#textGradAngle')) $('#textGradAngle').addEventListener('input', e => {
   $('#textGradAngleVal').textContent = e.target.value;
 });
 
-// ★ 花字样式切换时显示/隐藏参数面板
+// ★ 花字效果：描边 / 投影 / 发光 / 双色可同时开启
 function syncStyleParams() {
-  const style = textStyle;
-  const show = (id, show) => { const el = $(id); if (el) el.style.display = show ? 'flex' : 'none'; };
+  const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? 'flex' : 'none'; };
   const paramWrap = $('#styleParams');
-  if (style === 'plain') {
-    paramWrap.style.display = 'none';
-    return;
-  }
-  paramWrap.style.display = 'block';
-  ['#paramStrokeColor','#paramStrokeWidth','#paramShadowColor','#paramShadowBlur','#paramShadowOffset','#paramGlowColor','#paramGlowBlur','#paramOutlineColor2'].forEach(id => show(id, false));
-  if (style === 'stroke') {
-    show('#paramStrokeColor', true);
-    show('#paramStrokeWidth', true);
-  } else if (style === 'shadow') {
-    show('#paramShadowColor', true);
-    show('#paramShadowBlur', true);
-    show('#paramShadowOffset', true);
-  } else if (style === 'glow') {
-    show('#paramGlowColor', true);
-    show('#paramGlowBlur', true);
-  } else if (style === 'outline') {
-    show('#paramStrokeColor', true);
-    show('#paramStrokeWidth', true);
-    show('#paramOutlineColor2', true);
-  }
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  if (paramWrap) paramWrap.style.display = any ? 'block' : 'none';
+  show('#paramStrokeColor', !!(textEffects.stroke || textEffects.outline));
+  show('#paramStrokeWidth', !!(textEffects.stroke || textEffects.outline));
+  show('#paramShadowColor', !!textEffects.shadow);
+  show('#paramShadowBlur', !!textEffects.shadow);
+  show('#paramShadowOffset', !!textEffects.shadow);
+  show('#paramGlowColor', !!textEffects.glow);
+  show('#paramGlowBlur', !!textEffects.glow);
+  show('#paramOutlineColor2', !!textEffects.outline);
 }
 
 $('#textStyles').addEventListener('click', e => {
   const btn = e.target.closest('.style-btn');
   if (!btn) return;
-  document.querySelectorAll('#textStyles .style-btn').forEach(el => el.classList.remove('active'));
-  btn.classList.add('active');
-  textStyle = btn.dataset.style;
+  const k = btn.dataset.style;
+  if (k === 'plain') {
+    textEffects = { stroke:false, shadow:false, glow:false, outline:false };
+  } else {
+    textEffects[k] = !textEffects[k];
+  }
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  textStyle = any ? 'multi' : 'plain';
+  syncTextEffectButtons();
   syncStyleParams();
 });
 
@@ -6132,7 +7085,9 @@ function readTextOverlay() {
     bold: true,
     italic: false,
     style: textStyle,
+    effects: { ...textEffects },
     shape: textShape,
+    arc: +($('#textArc') ? $('#textArc').value : 360),
     grad: { on: $('#textGradOn').checked, a: $('#textGradA').value, b: $('#textGradB').value, angle: +$('#textGradAngle').value },
     rot: 0,
     strokeColor: $('#strokeColorInput').value,
@@ -7293,6 +8248,7 @@ $('#btnLayer').onclick = () => {
 $('#eraseSize').addEventListener('input', e => {
   state.erase.size = +e.target.value;
   $('#eraseSizeVal').textContent = e.target.value;
+  requestRender();
 });
 $('#eraseStrength').addEventListener('input', e => {
   state.erase.strength = +e.target.value;
@@ -10586,7 +11542,7 @@ $('#btnFull').onclick = toggleFullscreen;
 ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => {
   document.addEventListener(ev, () => {
     const on = !!(document.fullscreenElement || document.webkitFullscreenElement);
-    $('#btnFull').textContent = on ? '⤡' : '⛶';
+    $('#btnFull').dataset.full = on ? '1' : '0';
     $('#btnFull').title = on ? '退出全屏' : '全屏显示';
     setTimeout(() => { fitView(); requestRender(); }, 260);
   });
@@ -11142,6 +12098,7 @@ $('#btnClear').onclick = () => {
   if (typeof syncCollageCellBadge === 'function') { try { syncCollageCellBadge(); } catch (e) {} }
   syncCanvasSize();
   fitView();
+  resetAiCutUi();
   ctx.clearRect(0, 0, cw, ch);
   requestRender();
 };
@@ -11766,6 +12723,7 @@ function loadImageFromElement(img, w, h) {
   state.retouch.history = [];
   closeAllSheets();
   setImage(img, w, h);
+  resetAiCutUi();
   originalSnapshot = { img, imgW: w, imgH: h };
   hideLoading();
 }
@@ -12111,13 +13069,179 @@ document.querySelectorAll('#cutRegionMode button').forEach(b => {
 /* =========================================================
    ★ 新增：一键换天空 / 换背景（先圈区域，再替换）
 ========================================================= */
+const SKY_OBJ_DEFAULTS = {
+  sun: { on: false, size: 18, glow: 58, dist: 32 },
+  moon: { on: false, size: 14, glow: 52, phase: 50, dist: 32 },
+  stars: { on: false, count: 60, size: 2.2, glow: 30, dist: 55 },
+};
+function ensureSkyObjects(sk) {
+  if (!sk.sun) sk.sun = { ...SKY_OBJ_DEFAULTS.sun };
+  else sk.sun = Object.assign({}, SKY_OBJ_DEFAULTS.sun, sk.sun);
+  if (!sk.moon) sk.moon = { ...SKY_OBJ_DEFAULTS.moon };
+  else sk.moon = Object.assign({}, SKY_OBJ_DEFAULTS.moon, sk.moon);
+  if (!sk.stars) sk.stars = { ...SKY_OBJ_DEFAULTS.stars };
+  else sk.stars = Object.assign({}, SKY_OBJ_DEFAULTS.stars, sk.stars);
+  return sk;
+}
+function skyNum(v, d, lo, hi) {
+  v = Number(v);
+  if (!Number.isFinite(v)) v = d;
+  return Math.min(hi, Math.max(lo, v));
+}
+function skyRgba(hex, a) {
+  const q = hexToRgb(hex || '#ffffff');
+  return 'rgba(' + q.r + ',' + q.g + ',' + q.b + ',' + a + ')';
+}
+function skyGlow(c, cx, cy, r, hex, alpha) {
+  if (r <= 0 || alpha <= 0) return;
+  const g = c.createRadialGradient(cx, cy, Math.max(1, r * 0.08), cx, cy, r);
+  g.addColorStop(0, skyRgba(hex, Math.min(1, alpha)));
+  g.addColorStop(0.34, skyRgba(hex, Math.min(1, alpha * 0.45)));
+  g.addColorStop(0.68, skyRgba(hex, Math.min(1, alpha * 0.14)));
+  g.addColorStop(1, skyRgba(hex, 0));
+  c.fillStyle = g;
+  c.beginPath();
+  c.arc(cx, cy, r, 0, Math.PI * 2);
+  c.fill();
+}
+/* 月亮亮面：右半边 + 明暗界线椭圆；f=0 新月，f=1 满月 */
+function moonLitPath(c, cx, cy, r, f) {
+  f = Math.min(1, Math.max(0, f));
+  c.beginPath();
+  c.arc(cx, cy, r, -Math.PI / 2, Math.PI / 2);
+  const rx = r * Math.abs(2 * f - 1);
+  if (f >= 0.5) {
+    c.ellipse(cx, cy, Math.max(1, rx), r, 0, Math.PI / 2, Math.PI * 3 / 2, false);
+  } else {
+    c.ellipse(cx, cy, Math.max(1, rx), r, 0, Math.PI / 2, -Math.PI / 2, true);
+  }
+  c.closePath();
+}
+function skyMoonPhaseLabel(p) {
+  if (p <= 2 || p >= 98) return '新月';
+  if (p < 20) return '蛾眉月';
+  if (p < 30) return '上弦月';
+  if (p < 48) return '盈凸月';
+  if (p <= 52) return '满月';
+  if (p < 70) return '亏凸月';
+  if (p < 80) return '下弦月';
+  return '残月';
+}
+function drawSkySun(c, w, h, o) {
+  const minD = Math.min(w, h);
+  const dist = skyNum(o.dist, 32, 0, 100) / 100;
+  const size = skyNum(o.size, 18, 4, 60) / 100;
+  const r = Math.max(2, minD * size / 2 * (0.82 + dist * 0.36));
+  const cx = w * 0.74;
+  const cy = h * (0.32 - dist * 0.18);
+  const glowAmt = skyNum(o.glow, 58, 0, 100) / 100;
+  if (glowAmt > 0.01) {
+    skyGlow(c, cx, cy, r * (2.1 + glowAmt * 2.4), '#ffd77a', 0.12 + glowAmt * 0.34);
+    skyGlow(c, cx, cy, r * (1.1 + glowAmt * 0.45), '#fff2bd', 0.16 + glowAmt * 0.28);
+  }
+  const dg = c.createRadialGradient(cx - r * 0.24, cy - r * 0.28, 0, cx, cy, r * 1.04);
+  dg.addColorStop(0, '#fffef9');
+  dg.addColorStop(0.38, '#fff6c9');
+  dg.addColorStop(0.76, '#ffdd79');
+  dg.addColorStop(1, '#ffb83f');
+  c.fillStyle = dg;
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+  c.strokeStyle = 'rgba(255,214,112,.55)';
+  c.lineWidth = Math.max(1, r * 0.05);
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+}
+function drawSkyMoon(c, w, h, o) {
+  const minD = Math.min(w, h);
+  const dist = skyNum(o.dist, 32, 0, 100) / 100;
+  const size = skyNum(o.size, 14, 4, 55) / 100;
+  const r = Math.max(2, minD * size / 2 * (0.82 + dist * 0.36));
+  const cx = w * 0.27;
+  const cy = h * (0.28 - dist * 0.15);
+  const glowAmt = skyNum(o.glow, 52, 0, 100) / 100;
+  const phase = skyNum(o.phase, 50, 0, 100);
+  const waxing = phase <= 50;
+  const f = phase <= 50 ? phase / 50 : (100 - phase) / 50;
+  if (glowAmt > 0.01) {
+    skyGlow(c, cx, cy, r * (2.0 + glowAmt * 2.2), '#cdddff', 0.10 + glowAmt * 0.28);
+  }
+  /* 暗面：新月时也能看出一个圆盘 */
+  c.fillStyle = 'rgba(31,40,66,.92)';
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.fill();
+  /* 亮面：按相位画右半圆 / 亮凸月 / 亮蛾眉，再用 scale 镜像到左侧 */
+  if (f > 0.002) {
+    c.save();
+    c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.clip();
+    c.translate(cx, cy);
+    c.scale(waxing ? 1 : -1, 1);
+    c.translate(-cx, -cy);
+    moonLitPath(c, cx, cy, r, f);
+    const mg = c.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+    mg.addColorStop(0, '#fffdf2');
+    mg.addColorStop(0.55, '#f6efcb');
+    mg.addColorStop(1, '#ddd2a9');
+    c.fillStyle = mg;
+    c.fill();
+    /* 很淡的月海，只在亮面上出现 */
+    c.save();
+    moonLitPath(c, cx, cy, r, f);
+    c.clip();
+    c.fillStyle = 'rgba(96,94,80,.10)';
+    [[-0.22, -0.18, 0.20], [0.18, 0.04, 0.14], [0.04, 0.32, 0.10], [-0.40, 0.22, 0.08]].forEach(q => {
+      c.beginPath(); c.arc(cx + q[0] * r, cy + q[1] * r, q[2] * r, 0, Math.PI * 2); c.fill();
+    });
+    c.restore();
+    c.restore();
+  }
+  c.strokeStyle = 'rgba(226,236,255,.36)';
+  c.lineWidth = Math.max(1, r * 0.045);
+  c.beginPath(); c.arc(cx, cy, r, 0, Math.PI * 2); c.stroke();
+}
+function drawSkyStars(c, w, h, o) {
+  const count = Math.round(skyNum(o.count, 60, 0, 240));
+  if (count <= 0) return;
+  let seed = 20261209;
+  const rnd = () => {
+    seed = (seed + 0x6D2B79F5) >>> 0;
+    let t = seed;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+  const minD = Math.min(w, h);
+  const dist = skyNum(o.dist, 55, 0, 100) / 100;
+  const starSize = skyNum(o.size, 2.2, 0.2, 8);
+  const glowAmt = skyNum(o.glow, 30, 0, 100) / 100;
+  const yRange = 0.09 + dist * 0.29;
+  for (let i = 0; i < count; i++) {
+    const x = (0.02 + rnd() * 0.96) * w;
+    const y = h * (0.045 + rnd() * yRange);
+    const r = Math.max(0.55, (starSize + rnd() * 0.8) * minD / 1000);
+    const a = 0.45 + rnd() * 0.55;
+    if (glowAmt > 0.02) {
+      skyGlow(c, x, y, Math.max(1.5, r * (2.0 + glowAmt * 4.0)), '#dceaff', a * (0.08 + glowAmt * 0.18));
+    }
+    c.globalAlpha = a;
+    c.fillStyle = rnd() > 0.82 ? '#fff1c8' : '#f2f8ff';
+    c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
+    if (r > 2.2 && i % 7 === 0) {
+      c.globalAlpha = a * 0.55;
+      c.strokeStyle = '#eaf4ff';
+      c.lineWidth = Math.max(0.6, r * 0.22);
+      c.beginPath();
+      c.moveTo(x - r * 2.4, y); c.lineTo(x + r * 2.4, y);
+      c.moveTo(x, y - r * 2.4); c.lineTo(x, y + r * 2.4);
+      c.stroke();
+    }
+    c.globalAlpha = 1;
+  }
+}
 const SKY_STYLES = {
-  clear:  { top: '#3d8fd6', bottom: '#cfeaff', cloud: 28 },
-  sunset: { top: '#f4773b', bottom: '#ffe3b8', cloud: 45 },
-  dusk:   { top: '#7c5aa6', bottom: '#ffbd8f', cloud: 32 },
-  cloudy: { top: '#9aa7b4', bottom: '#e4eaf0', cloud: 78 },
-  night:  { top: '#0b1636', bottom: '#3f5f97', cloud: 16 },
-  pure:   { top: '#dbeafe', bottom: '#dbeafe', cloud: 0 },
+  clear:  { top: '#3d8fd6', bottom: '#cfeaff', cloud: 28, sunOn: true, moonOn: false, starsOn: false },
+  sunset: { top: '#f4773b', bottom: '#ffe3b8', cloud: 45, sunOn: true, moonOn: false, starsOn: false },
+  dusk:   { top: '#7c5aa6', bottom: '#ffbd8f', cloud: 32, sunOn: true, moonOn: true, starsOn: false },
+  cloudy: { top: '#9aa7b4', bottom: '#e4eaf0', cloud: 78, sunOn: false, moonOn: false, starsOn: false },
+  night:  { top: '#0b1636', bottom: '#3f5f97', cloud: 16, sunOn: false, moonOn: true, starsOn: true },
+  pure:   { top: '#dbeafe', bottom: '#dbeafe', cloud: 0, sunOn: false, moonOn: false, starsOn: false },
 };
 function skyStatusUpdate() {
   const el = $('#skyStatus');
@@ -12133,6 +13257,7 @@ function skyStatusUpdate() {
 }
 function syncSkyControls() {
   const sk = state.sky;
+  ensureSkyObjects(sk);
   if ($('#skyTop')) $('#skyTop').value = sk.top;
   if ($('#skyBottom')) $('#skyBottom').value = sk.bottom;
   if ($('#skyCloud')) $('#skyCloud').value = sk.cloud;
@@ -12142,6 +13267,29 @@ function syncSkyControls() {
   document.querySelectorAll('#skyStyles .rt-chip').forEach(b => {
     b.classList.toggle('active', b.dataset.sky === sk.style);
   });
+  document.querySelectorAll('#skyCloudTypes .style-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.cloud === (sk.cloudShape || 'puff'));
+  });
+  document.querySelectorAll('#skyObjects .style-btn').forEach(b => {
+    b.classList.toggle('active', !!sk[b.dataset.obj].on);
+  });
+  const sun = sk.sun, moon = sk.moon, stars = sk.stars;
+  const setVal = (id, v) => { const el = $(id); if (el) el.textContent = v; };
+  const setRange = (id, v) => { const el = $(id); if (el) el.value = v; };
+  if ($('#skySunCtl')) $('#skySunCtl').hidden = !sun.on;
+  if ($('#skyMoonCtl')) $('#skyMoonCtl').hidden = !moon.on;
+  if ($('#skyStarsCtl')) $('#skyStarsCtl').hidden = !stars.on;
+  setRange('#skySunSize', sun.size); setVal('#skySunSizeVal', Math.round(sun.size));
+  setRange('#skySunGlow', sun.glow); setVal('#skySunGlowVal', Math.round(sun.glow));
+  setRange('#skySunDist', sun.dist); setVal('#skySunDistVal', Math.round(sun.dist));
+  setRange('#skyMoonSize', moon.size); setVal('#skyMoonSizeVal', Math.round(moon.size));
+  setRange('#skyMoonGlow', moon.glow); setVal('#skyMoonGlowVal', Math.round(moon.glow));
+  setRange('#skyMoonPhase', moon.phase); setVal('#skyMoonPhaseVal', skyMoonPhaseLabel(moon.phase));
+  setRange('#skyMoonDist', moon.dist); setVal('#skyMoonDistVal', Math.round(moon.dist));
+  setRange('#skyStarCount', stars.count); setVal('#skyStarCountVal', Math.round(stars.count));
+  setRange('#skyStarGlow', stars.glow); setVal('#skyStarGlowVal', Math.round(stars.glow));
+  setRange('#skyStarSize', stars.size); setVal('#skyStarSizeVal', Number(stars.size).toFixed(1));
+  setRange('#skyStarDist', stars.dist); setVal('#skyStarDistVal', Math.round(stars.dist));
 }
 function makeSkyCanvas(w, h) {
   const cv = document.createElement('canvas');
@@ -12154,26 +13302,79 @@ function makeSkyCanvas(w, h) {
   g.addColorStop(1, sk.bottom);
   c.fillStyle = g;
   c.fillRect(0, 0, w, h);
-  /* ★ 云：用多团柔白叠出有轮廓的积云，云量越高云越厚、越明显 */
-  if (sk.cloud > 0) {
+  ensureSkyObjects(sk);
+  if (sk.stars && sk.stars.on) drawSkyStars(c, w, h, sk.stars);
+  if (sk.sun && sk.sun.on) drawSkySun(c, w, h, sk.sun);
+  if (sk.moon && sk.moon.on) drawSkyMoon(c, w, h, sk.moon);
+  if (sk.cloud <= 0) return cv;
+
+  let seed = 20261207;
+  const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+  const amount = sk.cloud / 100;
+  const cloudA = 0.24 + amount * 0.46;
+  const topRgb = hexToRgb(sk.top);
+  const puff = (px, py, prx, pry, alpha) => {
+    const cg = c.createRadialGradient(px, py, 0, px, py, Math.max(2, prx));
+    cg.addColorStop(0, 'rgba(255,255,255,' + alpha.toFixed(3) + ')');
+    cg.addColorStop(0.62, 'rgba(255,255,255,' + (alpha * 0.82).toFixed(3) + ')');
+    cg.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save();
+    c.translate(px, py);
+    c.scale(1, pry / Math.max(2, prx));
+    c.translate(-px, -py);
+    c.fillStyle = cg;
+    c.beginPath(); c.arc(px, py, Math.max(2, prx), 0, Math.PI * 2); c.fill();
+    c.restore();
+  };
+  const cloudShape = sk.cloudShape || 'puff';
+
+  if (cloudShape === 'scallop') {
+    /* 鱼鳞云：成排的小云块，边缘有细碎的层叠感 */
+    const rows = 5 + Math.round(amount * 3);
+    for (let r = 0; r < rows; r++) {
+      const y = h * (0.12 + r * 0.058 + rnd() * 0.018);
+      const offset = (r % 2 ? 0.026 : 0) * w;
+      const step = w * (0.045 + rnd() * 0.012);
+      for (let x = -w * 0.04 + offset; x < w * 1.04; x += step) {
+        if (rnd() > 0.28 + amount * 0.65) continue;
+        const rx = w * (0.026 + rnd() * 0.014);
+        const ry = rx * (0.42 + rnd() * 0.18);
+        const a = cloudA * (0.48 + rnd() * 0.34);
+        puff(x + (rnd() - 0.5) * w * 0.02, y, rx, ry, a);
+        if (rnd() > 0.55) puff(x + rx * 0.55, y - ry * 0.55, rx * 0.55, ry * 0.55, a * 0.8);
+      }
+    }
+  } else if (cloudShape === 'streak') {
+    /* 条状云：横向拉长的薄云，像被风扯开的丝带 */
+    const n = Math.max(4, Math.round(5 + amount * 12));
+    for (let i = 0; i < n; i++) {
+      const cx = (-0.08 + rnd() * 1.16) * w;
+      const cy = (0.13 + rnd() * 0.34) * h;
+      const len = w * (0.16 + rnd() * 0.34);
+      const thick = h * (0.007 + rnd() * 0.018);
+      const a = cloudA * (0.35 + rnd() * 0.42);
+      puff(cx, cy, Math.max(4, len / 2), Math.max(2, thick), a);
+      puff(cx + len * 0.16, cy - thick * 0.7, len * 0.34, thick * 0.8, a * 0.75);
+    }
+  } else if (cloudShape === 'block') {
+    /* 大块云：更大、更扁、更整块的云团，云底压平 */
+    const n = Math.max(2, Math.round(2 + amount * 4));
+    for (let i = 0; i < n; i++) {
+      const cx = (-0.04 + rnd() * 1.08) * w;
+      const baseY = (0.18 + rnd() * 0.28) * h;
+      const rx = w * (0.16 + rnd() * 0.15);
+      const ry = rx * (0.22 + rnd() * 0.10);
+      const a = cloudA * (0.55 + rnd() * 0.3);
+      puff(cx, baseY, rx, ry, a);
+      for (let j = 0; j < 4; j++) {
+        const t = (j / 3) * 2 - 1;
+        puff(cx + t * rx * 0.62, baseY - ry * (0.35 + rnd() * 0.32), rx * (0.38 + rnd() * 0.16), ry * (0.55 + rnd() * 0.15), a * 0.8);
+      }
+      puff(cx, baseY + ry * 0.22, rx * 0.9, ry * 0.35, a * 0.5);
+    }
+  } else {
+    /* 大团积云：多团柔白叠出有轮廓的云 */
     const n = Math.max(1, Math.round(1 + sk.cloud / 13));
-    let seed = 20261207;
-    const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
-    const cloudA = 0.24 + (sk.cloud / 100) * 0.46;
-    const topRgb = hexToRgb(sk.top);
-    const puff = (px, py, prx, pry, alpha) => {
-      const cg = c.createRadialGradient(px, py, 0, px, py, Math.max(2, prx));
-      cg.addColorStop(0, 'rgba(255,255,255,' + alpha.toFixed(3) + ')');
-      cg.addColorStop(0.62, 'rgba(255,255,255,' + (alpha * 0.82).toFixed(3) + ')');
-      cg.addColorStop(1, 'rgba(255,255,255,0)');
-      c.save();
-      c.translate(px, py);
-      c.scale(1, pry / Math.max(2, prx));
-      c.translate(-px, -py);
-      c.fillStyle = cg;
-      c.beginPath(); c.arc(px, py, Math.max(2, prx), 0, Math.PI * 2); c.fill();
-      c.restore();
-    };
     for (let i = 0; i < n; i++) {
       const cx = (-0.06 + rnd() * 1.12) * w;
       const baseY = (0.18 + rnd() * 0.34) * h;
@@ -12361,6 +13562,7 @@ $('#skyPick').onclick = () => setSkyPicking(!state.sky.picking);
 $('#skyRegionSize').addEventListener('input', e => {
   state.cutout.region.size = +e.target.value;
   $('#skyRegionSizeVal').textContent = e.target.value;
+  requestRender();
 });
 $('#skyRegionErase').onclick = () => {
   const rg = state.cutout.region;
@@ -12402,11 +13604,53 @@ document.querySelectorAll('#skyStyles .rt-chip').forEach(b => {
       state.sky.top = st.top;
       state.sky.bottom = st.bottom;
       state.sky.cloud = st.cloud;
+      ensureSkyObjects(state.sky);
+      state.sky.sun.on = !!st.sunOn;
+      state.sky.moon.on = !!st.moonOn;
+      state.sky.stars.on = !!st.starsOn;
     }
     syncSkyControls();
     scheduleLiveSky();
   });
 });
+document.querySelectorAll('#skyCloudTypes .style-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    state.sky.cloudShape = b.dataset.cloud || 'puff';
+    syncSkyControls();
+    scheduleLiveSky();
+  });
+});
+document.querySelectorAll('#skyObjects .style-btn').forEach(b => {
+  b.addEventListener('click', () => {
+    const key = b.dataset.obj;
+    ensureSkyObjects(state.sky);
+    state.sky[key].on = !state.sky[key].on;
+    syncSkyControls();
+    scheduleLiveSky();
+  });
+});
+const skyRange = (id, obj, field, valId, fmt) => {
+  const el = $(id);
+  if (!el) return;
+  el.addEventListener('input', e => {
+    ensureSkyObjects(state.sky);
+    const v = +e.target.value;
+    state.sky[obj][field] = v;
+    if (valId) $(valId).textContent = fmt ? fmt(v) : Math.round(v);
+    scheduleLiveSky();
+  });
+};
+skyRange('#skySunSize', 'sun', 'size', '#skySunSizeVal');
+skyRange('#skySunGlow', 'sun', 'glow', '#skySunGlowVal');
+skyRange('#skySunDist', 'sun', 'dist', '#skySunDistVal');
+skyRange('#skyMoonSize', 'moon', 'size', '#skyMoonSizeVal');
+skyRange('#skyMoonGlow', 'moon', 'glow', '#skyMoonGlowVal');
+skyRange('#skyMoonPhase', 'moon', 'phase', '#skyMoonPhaseVal', v => skyMoonPhaseLabel(v));
+skyRange('#skyMoonDist', 'moon', 'dist', '#skyMoonDistVal');
+skyRange('#skyStarCount', 'stars', 'count', '#skyStarCountVal');
+skyRange('#skyStarGlow', 'stars', 'glow', '#skyStarGlowVal');
+skyRange('#skyStarSize', 'stars', 'size', '#skyStarSizeVal', v => Number(v).toFixed(1));
+skyRange('#skyStarDist', 'stars', 'dist', '#skyStarDistVal');
 $('#skyTop').addEventListener('input', e => {
   state.sky.top = e.target.value;
   state.sky.style = 'custom';
@@ -12687,6 +13931,57 @@ $('#btnProjectDelete').onclick = () => {
   closeSheet('#projectSheet');
   toast('项目已删除');
 };
+/* =========================================================
+   ★ 设置面板：Windows 客户端下载入口
+   ========================================================= */
+const CLIENT_DOWNLOAD_URL = 'https://wwbpm.lanzoue.com/b00l3by3kj';
+const CLIENT_DOWNLOAD_PASS = '2026';
+function copyTextSync(text) {
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    ta.setSelectionRange(0, ta.value.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch (e) { return false; }
+}
+async function copyTextSmart(text) {
+  if (copyTextSync(text)) return true;
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch (e) {}
+  return false;
+}
+$('#btnClientDownload').onclick = () => {
+  const copied = copyTextSync(CLIENT_DOWNLOAD_PASS);
+  try {
+    const win = window.open(CLIENT_DOWNLOAD_URL, '_blank');
+    if (win) win.opener = null;
+  } catch (e) { toast('打开下载页失败，请点下面的下载页链接'); }
+  if (copied) {
+    toast('密码 2026 已复制，正在打开下载页');
+  } else {
+    copyTextSmart(CLIENT_DOWNLOAD_PASS).then(ok => {
+      toast(ok ? '密码 2026 已复制，正在打开下载页' : '未能自动复制，请手动输入密码 2026');
+    });
+  }
+};
+$('#btnCopyClientPass').onclick = () => {
+  copyTextSmart(CLIENT_DOWNLOAD_PASS).then(ok => {
+    toast(ok ? '密码 2026 已复制' : '复制失败，请长按上面的密码手动复制');
+  });
+};
+
 $('#btnProjectCache').onclick = () => {
   undoStack.length = 0; redoStack.length = 0;
   updateHistButtons();
@@ -12699,8 +13994,16 @@ $('#btnProjectCache').onclick = () => {
   try {
     Object.keys(localStorage).filter(k => k.indexOf('imgedit') === 0).forEach(k => localStorage.removeItem(k));
   } catch (err) {}
-  requestRender();
-  toast('缓存已清空：撤销历史、滤镜与立体预览缓存都释放了');
+  if (wasmCacheSupported) {
+    caches.delete(WASM_CACHE_NAME).finally(() => {
+      wasmModelReady = false; aiCutDone = false; syncWasmUi();
+      requestRender();
+    });
+  } else {
+    wasmModelReady = false; aiCutDone = false; syncWasmUi();
+    requestRender();
+  }
+  toast('缓存已清空：撤销历史、滤镜、立体预览和 AI 模型缓存都已释放');
 };
 window.__exportProject = projectSnapshotData;
 
