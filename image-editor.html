@@ -1111,8 +1111,8 @@ emoji-picker{
       <div class="client-desc">手机/平板继续用本网页；电脑想要更高质量的抠图，可以下载桌面客户端。</div>
       <a class="btn-ghost" id="btnWebOnline" href="https://satoko-ashe.github.io/label/image-editor.html" target="_blank" rel="noopener" style="width:100%;height:44px;margin-bottom:10px;background:#fff">🌐 网页版在线</a>
       <button class="btn-primary" id="btnClientDownload">客户端下载</button>
-      <div class="client-pass">密码：<b>2026</b><button class="btn-ghost" id="btnCopyClientPass">复制密码</button></div>
-      <div class="client-tip">点「客户端下载」会自动复制密码并打开下载页；如果设备没复制成功，直接看上面的密码手动输入。</div>
+      <div class="client-pass">提取码：<b>2026</b><button class="btn-ghost" id="btnCopyClientPass">复制提取码</button></div>
+      <div class="client-tip">点「客户端下载」会自动复制提取码并打开百度网盘；如果设备没复制成功，直接看上面的提取码手动输入。</div>
     </div>
     <div class="sheet-actions">
       <button class="btn-ghost" data-close>关闭</button>
@@ -1349,7 +1349,7 @@ emoji-picker{
       <details class="text-font-more" id="textFontMore">
         <summary><span>更多字体选择</span><span class="text-font-more-arrow">▾</span></summary>
         <div class="text-font-more-body">
-          <div class="text-font-more-note">内置小篆来自开源「敬峰中山王篆」，约 1400 字，缺字会自动回退；要完整小篆可用下方「全字库说文解字」下载后载入。其他字体调用系统字体，没安装时也会回退。</div>
+          <div class="text-font-more-note">内置小篆来自开源「敬峰中山王篆」，约 1400 字；完整「全字库说文解字」载入后会与内置篆体逐字互补，缺字自动回退，不会互相覆盖。其他字体调用系统字体，没安装时也会回退。</div>
           <div style="display:flex;gap:8px;align-items:center">
             <button class="btn-ghost" id="textFontLoad" style="height:34px;flex:0 0 auto">⬆ 载入字体</button>
             <span id="textFontStatus" style="font-size:11px;color:#7c3aed;line-height:1.4">内置小篆可用；也可载入其他字体</span>
@@ -1374,6 +1374,24 @@ emoji-picker{
         <button class="style-btn" data-shape="heart">心形</button>
         <button class="style-btn" data-shape="circle">圈圈</button>
         <button class="style-btn" data-shape="seal">印章</button>
+      </div>
+    </div>
+    <div class="cutout-row" id="sealOptions" hidden>
+      <label>印章模板</label>
+      <select class="text-select" id="sealTemplate">
+        <option value="zhu-single">朱文 · 单线框（红字）</option>
+        <option value="zhu-double">朱文 · 双线框（红字）</option>
+        <option value="bai-single">白文 · 单线框（红底白字）</option>
+        <option value="bai-double">白文 · 双线框（红底白字）</option>
+        <option value="zhu-round">朱文 · 圆角框（红字）</option>
+      </select>
+      <div class="cutout-row" style="margin:8px 0 0">
+        <label>边框粗细 <b id="sealBorderVal">7</b>%</label>
+        <input type="range" id="sealBorder" min="2" max="18" value="7">
+      </div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#475569;margin-top:2px">
+        <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="sealInk"> 做旧印泥</label>
+        <label style="display:flex;align-items:center;gap:5px"><input type="checkbox" id="sealEmboss"> 字面凹凸</label>
       </div>
     </div>
     <div class="cutout-row" id="textArcRow" hidden>
@@ -1423,6 +1441,7 @@ emoji-picker{
         <button class="style-btn" data-style="shadow">投影</button>
         <button class="style-btn" data-style="glow">发光</button>
         <button class="style-btn" data-style="outline">双色</button>
+        <button class="style-btn" data-style="threeD">3D立体</button>
       </div>
     </div>
 
@@ -1462,6 +1481,14 @@ emoji-picker{
       <div class="cutout-row" id="paramOutlineColor2" style="display:none;">
         <label>第二颜色</label>
         <input type="color" id="outlineColor2Input" value="#ff0000" style="width:44px;height:36px;padding:2px;border:1px solid var(--border);border-radius:8px;cursor:pointer;">
+      </div>
+      <div class="cutout-row" id="param3DAngle" style="display:none;">
+        <label>3D 角度 <b id="threeDAngleVal">135</b>°</label>
+        <input type="range" id="threeDAngle" min="0" max="360" step="5" value="135">
+      </div>
+      <div class="cutout-row" id="param3DDepth" style="display:none;">
+        <label>3D 厚度 <b id="threeDDepthVal">8</b></label>
+        <input type="range" id="threeDDepth" min="0" max="24" value="8">
       </div>
     </div>
 
@@ -2596,6 +2623,8 @@ const state = {
   grid: true,
   viewScale: 1,
   pdf: null, pdfTotal: 0, pdfPage: 0, pdfName: '',
+  /* ★ 空白画布模式：保存只缓存草稿，不把绘图层 flatten 成新原图 */
+  blankCanvas: false, blankSaved: null,
   mode: 'crop',
   doodles: [],
   overlays: [],
@@ -2703,6 +2732,7 @@ function snapshot() {
     annots: (state.annots || []).map(o => ({ ...o, parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined, fill: o.fill ? { ...o.fill } : undefined })),
     overlays: cloneOverlays(),
     selectedId: state.selectedId,
+    blankCanvas: !!state.blankCanvas,
     layers: {
       list: maskLayerList().map(u => ({ ...u })),
       underOnTop: !!state.layers.underOnTop,
@@ -2724,13 +2754,27 @@ function restoreSnapshot(s) {
     state.imgScale = Math.max(state.imgScale || 1, rotatedCoverScale() * 1.004);
     try { fitView(); } catch (e) {}
   }
-  if (!state.layers) state.layers = { list: [], underlay: null, underOnTop: false, lockTarget: false, lockTargetId: null, solo: null, mainOpacity: 1, activeId: 'main', selIds: [], opacityScope: 'one', swapPick: null, backup: null, history: [], umaskHistory: [], target: 'under', holeShape: { editing: false, sel: -1, shapes: [] } };
+  /* ★ 撤销/重做快照里的 layers 是精简版，不含 history / umask 等运行时字段；
+     这里必须补全，否则从新原图上用蒙版/形状挖空时会报 history.push 未定义 */
+  const _L = state.layers || {};
+  state.layers = Object.assign({
+    underlay: null, list: [], activeId: 'main', selIds: [], mainOpacity: 1,
+    opacityScope: 'one', swapPick: null, underOnTop: false,
+    lockTarget: false, lockTargetId: null, solo: null,
+    holeSize: 80, holeSoft: 70,
+    holeShape: { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 },
+    holeShapeStore: {}, restore: false, backup: null,
+    history: [], umask: null, umaskVer: 0, umaskHistory: [], target: 'under'
+  }, _L);
   if (!Array.isArray(state.layers.list)) state.layers.list = [];
+  if (!Array.isArray(state.layers.history)) state.layers.history = [];
+  if (!Array.isArray(state.layers.umaskHistory)) state.layers.umaskHistory = [];
   if (!state.layers.holeShapeStore) state.layers.holeShapeStore = {};
   if (!state.layers.holeShape) state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 };
   state.layers.underlay = state.layers.activeId === 'main' ? null : (state.layers.list.find(u => u.id === state.layers.activeId) || null);
   if (typeof syncUnderlayUI === 'function') syncUnderlayUI();
   syncShapeUI();
+  if (typeof blankCanvasSaveTitle === 'function') blankCanvasSaveTitle();
   isRestoring = false;
   if (typeof p25dInvalidate === 'function') p25dInvalidate();
   requestRender();
@@ -2768,6 +2812,64 @@ btnRedo.onclick = () => {
   updateHistButtons();
   toast('已重做');
 };
+function blankCanvasSaveTitle() {
+  if (!btnSave) return;
+  btnSave.title = '保存为图片并继续（合并当前操作，导出才下载）';
+}
+function cloneAnnotsForDraft(list) {
+  return (list || state.annots || []).map(o => ({
+    ...o,
+    parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined,
+    fill: o.fill ? { ...o.fill } : undefined,
+  }));
+}
+/* ★ 空白画布：保存只把当前画面缓存成草稿，不把标注 flatten 成新原图 */
+function saveBlankCanvasSnapshot(out) {
+  const W = out.width, H = out.height;
+  state.blankSaved = {
+    img: cloneCanvas(state.img), imgW: state.imgW, imgH: state.imgH,
+    cropW: state.cropW, cropH: state.cropH,
+    imgX: state.imgX, imgY: state.imgY, imgScale: state.imgScale,
+    rot: state.rot, flipH: state.flipH, flipV: state.flipV,
+    bg: state.bg, shape: state.shape, roundness: state.roundness,
+    cropShapeParts: (state.cropShapeParts || []).map(p => ({ ...p })), cropPartBase: state.cropPartBase, cropPartSel: state.cropPartSel,
+    shapeScale: state.shapeScale, shapeRot: state.shapeRot, feather: state.feather,
+    annots: cloneAnnotsForDraft(), doodles: cloneDoodles(), overlays: cloneOverlays(),
+    watermark: state.watermark ? JSON.parse(JSON.stringify(state.watermark)) : null,
+    savedAt: Date.now(),
+  };
+  originalSnapshot = { img: cloneCanvas(out), imgW: W, imgH: H };
+  btnRestore.disabled = false; btnCompare.disabled = false; btnSave.disabled = false;
+  blankCanvasSaveTitle();
+  requestRender();
+  toast('画布草稿已保存（仍可继续画）；点「导出」才会生成图片文件');
+}
+function restoreBlankCanvasDraft() {
+  const d = state.blankSaved;
+  if (!d) return false;
+  pushHistory();
+  state.img = cloneCanvas(d.img);
+  state.imgW = d.imgW; state.imgH = d.imgH;
+  state.cropW = d.cropW; state.cropH = d.cropH;
+  state.imgX = d.imgX; state.imgY = d.imgY; state.imgScale = d.imgScale;
+  state.rot = d.rot; state.flipH = d.flipH; state.flipV = d.flipV;
+  state.bg = d.bg; state.shape = d.shape; state.roundness = d.roundness;
+  state.cropShapeParts = (d.cropShapeParts || []).map(p => ({ ...p }));
+  state.cropPartBase = d.cropPartBase; state.cropPartSel = d.cropPartSel;
+  state.shapeScale = d.shapeScale; state.shapeRot = d.shapeRot; state.feather = d.feather;
+  state.annots = cloneAnnotsForDraft(d.annots);
+  state.doodles = (d.doodles || []).map(x => ({ ...x, points: (x.points || []).map(p => ({ ...p })) }));
+  state.overlays = (d.overlays || []).map(o => ({ ...o, grad: o.grad ? { ...o.grad } : undefined }));
+  state.selectedId = null;
+  if (d.watermark) state.watermark = Object.assign(state.watermark, d.watermark);
+  state.blankCanvas = true;
+  syncCanvasSize(); syncSizeRanges(); fitImage(); fitView(); syncShapeUI();
+  blankCanvasSaveTitle();
+  requestRender();
+  toast('已恢复到最近保存的画布草稿');
+  return true;
+}
+
 function saveAsNewOriginal() {
   if (state.collage && state.collage.cellEdit) {
     toast('单格编辑中不能保存整张图；先点左上角完成');
@@ -2814,7 +2916,7 @@ function saveAsNewOriginal() {
   syncCanvasSize(); syncSizeRanges(); fitImage(); fitView(); syncShapeUI(); resetAiCutUi();
   if (typeof p25dInvalidate === 'function') p25dInvalidate();
   requestRender();
-  toast('已保存为新的原图；之后复原只会回到这一张');
+  toast('已保存为图片，可继续叠加操作；点「导出」才会下载文件');
 }
 btnSave.onclick = saveAsNewOriginal;
 btnRestore.onclick = () => {
@@ -3007,6 +3109,17 @@ function canvas2out(cx, cy) {
 /* =========================================================
    形状路径
 ========================================================= */
+/* ★ 椭圆统一比例：单个和多形状合并都按 0.52/0.70 的高度比，避免一方圆一方扁 */
+const ELLIPSE_WH_RATIO = 0.52 / 0.70;
+function fitEllipseRect(x, y, w, h) {
+  let nw = Math.max(2, w);
+  let nh = nw * ELLIPSE_WH_RATIO;
+  if (nh > h) {
+    nh = Math.max(2, h);
+    nw = nh / ELLIPSE_WH_RATIO;
+  }
+  return { x: x + (w - nw) / 2, y: y + (h - nh) / 2, w: nw, h: nh };
+}
 function shapeSubPath(c, x, y, w, h, shape, roundness) {
   const cx = x + w / 2, cy = y + h / 2;
   switch (shape) {
@@ -3090,7 +3203,12 @@ function shapePath(c, x, y, w, h, shape, roundness) {
       c.restore();
     }
   } else {
-    shapeSubPath(c, x, y, w, h, shape, roundness);
+    if (shape === 'ellipse') {
+      const er = fitEllipseRect(x, y, w, h);
+      shapeSubPath(c, er.x, er.y, er.w, er.h, 'ellipse', roundness);
+    } else {
+      shapeSubPath(c, x, y, w, h, shape, roundness);
+    }
   }
   c.restore();
 }
@@ -3963,14 +4081,15 @@ function paintGradientText(c, o, k, layout, total, fs, curve) {
     for (const it of layout) { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore(); }
     c.restore();
   };
-  if (fx.shadow) shadowPass(shadowColor, shadowBlur, shadowOffset);
-  if (fx.glow) shadowPass(glowColor, glowBlur, 0);
   if ((o.shape || '') === 'seal') {
     const chars = Array.from(o.text || ' ');
     const widths = chars.map(ch => measureCtx.measureText(ch).width);
     const sl = textSealLayout(fs, chars, widths);
     drawSealFrame(c, o, k, sl, fs);
   }
+  if (fx.threeD) drawExtrudedText(c, o, layout, fs);
+  if (fx.shadow) shadowPass(shadowColor, shadowBlur, shadowOffset);
+  if (fx.glow) shadowPass(glowColor, glowBlur, 0);
   c.drawImage(cv, -W / 2 + cx0, -H / 2 + cy0);
   if ((fx.stroke || fx.outline) && strokeWidth > 0.01) {
     c.save();
@@ -4016,10 +4135,13 @@ function textAGeo(fs, total) {
 function textFontFamily(o) {
   /* “印章”只是排版形状，不再强行限定字体；字体下拉选什么就用什么 */
   if (o && o.family === 'xiaozhuan') {
-    return '"JFZSKSealScript","北师大说文小篆","华文小篆","方正小篆体","汉仪小篆","STXiaoZhuan","FZXiaoZhuan","Kaiti SC","KaiTi",serif';
+    return '"JFZSKFullSeal","JFZSKSealScript","北师大说文小篆","华文小篆","方正小篆体","汉仪小篆","STXiaoZhuan","FZXiaoZhuan","Kaiti SC","KaiTi",serif';
   }
   if (o && o.family === 'DoubaoUserFont') {
     return '"DoubaoUserFont","Kaiti SC","KaiTi",serif';
+  }
+  if (o && /^DoubaoUserFont_/.test(o.family || '')) {
+    return '"' + o.family + '","Kaiti SC","KaiTi",serif';
   }
   if (o && o.family) return o.family;
   /* 旧项目里没有 family 的印章对象，给一个篆书回退栈 */
@@ -4130,14 +4252,93 @@ function textSealLayout(fs, chars, widths) {
   }
   return { layout: out, w: cols * cell, h: rows * cell, cell };
 }
+function shadeHex(hex, amt) {
+  const { r, g, b } = hexToRgb(hex || '#ef4444');
+  const target = amt < 0 ? 0 : 255;
+  const k = Math.min(1, Math.abs(amt));
+  return 'rgb(' + Math.round(r + (target - r) * k) + ',' + Math.round(g + (target - g) * k) + ',' + Math.round(b + (target - b) * k) + ')';
+}
+function drawRoundRectPath(c, x, y, w, h, r) {
+  const rr = Math.max(0, Math.min(r, Math.min(w, h) / 2));
+  if (!rr) { c.rect(x, y, w, h); return; }
+  c.moveTo(x + rr, y);
+  c.lineTo(x + w - rr, y); c.quadraticCurveTo(x + w, y, x + w, y + rr);
+  c.lineTo(x + w, y + h - rr); c.quadraticCurveTo(x + w, y + h, x + w - rr, y + h);
+  c.lineTo(x + rr, y + h); c.quadraticCurveTo(x, y + h, x, y + h - rr);
+  c.lineTo(x, y + rr); c.quadraticCurveTo(x, y, x + rr, y);
+  c.closePath();
+}
+function drawExtrudedText(c, o, layout, fs) {
+  const fx = textFxFlags(o);
+  if (!fx.threeD) return;
+  const depth = Math.max(0, (+o.threeDDepth || 0));
+  if (depth <= 0.4) return;
+  const angle = (+o.threeDAngle || 135) * Math.PI / 180;
+  const step = Math.max(1, Math.min(26, Math.ceil(depth)));
+  const base = sealIsBai(o) ? '#9f1239' : (o.color || '#ef4444');
+  const dark = sealIsBai(o) ? 'rgba(100,0,20,.55)' : shadeHex(base, -0.48);
+  c.save();
+  c.globalAlpha = 0.92;
+  c.fillStyle = dark;
+  for (let i = step; i >= 1; i--) {
+    const d = depth * i / step;
+    const ox = Math.cos(angle) * d, oy = Math.sin(angle) * d;
+    for (const it of layout) {
+      c.save();
+      c.translate(it.x + ox, it.y + oy);
+      c.rotate(it.rot);
+      c.fillText(it.ch, 0, 0);
+      c.restore();
+    }
+  }
+  c.restore();
+}
+function sealIsBai(o) { return /^bai/.test((o && o.sealTemplate) || 'zhu-single'); }
 function drawSealFrame(c, o, k, box, fs) {
+  const style = (o && o.sealTemplate) || 'zhu-single';
+  const bai = sealIsBai(o);
   const pad = fs * 0.26;
   const w = box.w + pad * 2, h = box.h + pad * 2;
+  const color = o.color || '#c0392b';
+  const lineRatio = (o.sealBorder == null ? 7 : +o.sealBorder) / 100;
+  const lw = Math.max(1, fs * lineRatio);
+  const round = style === 'zhu-round';
   c.save();
-  c.strokeStyle = o.color || '#c0392b';
-  c.lineWidth = Math.max(2, fs * 0.07 * k);
+  if (bai) {
+    c.fillStyle = color;
+    c.beginPath();
+    if (round) drawRoundRectPath(c, -w / 2, -h / 2, w, h, fs * 0.14);
+    else c.rect(-w / 2, -h / 2, w, h);
+    c.fill();
+  }
+  c.strokeStyle = bai ? 'rgba(255,248,235,.92)' : color;
+  c.lineWidth = lw;
   c.lineJoin = 'miter';
-  c.strokeRect(-w / 2, -h / 2, w, h);
+  c.beginPath();
+  if (round) drawRoundRectPath(c, -w / 2, -h / 2, w, h, fs * 0.14);
+  else c.rect(-w / 2, -h / 2, w, h);
+  c.stroke();
+  if (style.indexOf('double') >= 0) {
+    const inset = Math.max(lw * 1.2, Math.min(w, h) * 0.075);
+    c.lineWidth = Math.max(1, lw * 0.52);
+    c.beginPath();
+    if (round) drawRoundRectPath(c, -w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2, fs * 0.10);
+    else c.rect(-w / 2 + inset, -h / 2 + inset, w - inset * 2, h - inset * 2);
+    c.stroke();
+  }
+  if (o.sealInk) {
+    let seed = 0;
+    const s = (o.text || '') + '|' + style;
+    for (let i = 0; i < s.length; i++) seed = (seed * 31 + s.charCodeAt(i)) | 0;
+    const rnd = () => { seed = (seed * 1103515245 + 12345) | 0; return ((seed >>> 16) & 0x7fff) / 0x7fff; };
+    c.globalAlpha = 0.45;
+    c.fillStyle = bai ? 'rgba(255,245,235,.75)' : 'rgba(110,20,20,.55)';
+    for (let i = 0; i < 34; i++) {
+      const x = (rnd() - 0.5) * w * 0.92, y = (rnd() - 0.5) * h * 0.92;
+      const z = Math.max(1, fs * (0.008 + rnd() * 0.026));
+      c.fillRect(x, y, z, z * (0.5 + rnd()));
+    }
+  }
   c.restore();
 }
 
@@ -4176,10 +4377,10 @@ function textALayout(fs, chars, widths, total) {
 function textFxFlags(o) {
   if (o && o.effects) return {
     stroke: !!o.effects.stroke, shadow: !!o.effects.shadow,
-    glow: !!o.effects.glow, outline: !!o.effects.outline
+    glow: !!o.effects.glow, outline: !!o.effects.outline, threeD: !!o.effects.threeD
   };
   const s = (o && o.style) || 'plain';
-  return { stroke: s === 'stroke' || s === 'outline', shadow: s === 'shadow', glow: s === 'glow', outline: s === 'outline' };
+  return { stroke: s === 'stroke' || s === 'outline', shadow: s === 'shadow', glow: s === 'glow', outline: s === 'outline', threeD: false };
 }
 /* A 形骨架：两条腿先画出来，避免两个字只挤成一条线、看不出 A */
 function paintASkeleton(c, o, k, fx, fs, span) {
@@ -4289,10 +4490,12 @@ function drawTextCore(c, o, k) {
     }
   }
   if (grad) { paintGradientText(c, o, k, layout, total, fs, curve); return; }
+  const sealBai = shape === 'seal' && sealIsBai(o);
   if (shape === 'seal') {
     const sl = textSealLayout(fs, chars, widths);
     drawSealFrame(c, o, k, sl, fs);
   }
+  if (fx.threeD) drawExtrudedText(c, o, layout, fs);
   /* 投影、发光各画一层，能同时存在；最后再画字身，避免互相覆盖 */
   if (fx.shadow) {
     c.save();
@@ -4308,6 +4511,15 @@ function drawTextCore(c, o, k) {
     for (const it of layout) { c.save(); c.translate(it.x, it.y); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore(); }
     c.restore();
   }
+  if (shape === 'seal' && o.sealEmboss) {
+    c.save();
+    c.globalAlpha = 0.48;
+    c.fillStyle = '#000000';
+    for (const it of layout) {
+      c.save(); c.translate(it.x + fs * 0.018, it.y + fs * 0.026); c.rotate(it.rot); c.fillText(it.ch, 0, 0); c.restore();
+    }
+    c.restore();
+  }
   for (const it of layout) {
     c.save();
     c.translate(it.x, it.y);
@@ -4318,7 +4530,7 @@ function drawTextCore(c, o, k) {
       c.strokeStyle = strokeColor;
       c.strokeText(it.ch, 0, 0);
     }
-    c.fillStyle = fx.outline ? outlineColor2 : o.color;
+    c.fillStyle = sealBai ? '#ffffff' : (fx.outline ? outlineColor2 : (o.color || '#ef4444'));
     c.fillText(it.ch, 0, 0);
     c.restore();
   }
@@ -5234,6 +5446,7 @@ function loadImage(file) {
   const img = new Image();
   img.onload = () => {
     state.pdf = null; state.pdfTotal = 0; state.pdfName = '';
+    state.blankCanvas = false; state.blankSaved = null;
     pdfNav.hidden = true;
     undoStack.length = 0; redoStack.length = 0;
     updateHistButtons();
@@ -5266,6 +5479,7 @@ function loadImage(file) {
     setImage(img, img.naturalWidth, img.naturalHeight);
     resetAiCutUi();
     originalSnapshot = { img, imgW: img.naturalWidth, imgH: img.naturalHeight };
+    blankCanvasSaveTitle();
     URL.revokeObjectURL(url);
     hideLoading();
     toast(`已加载 ${img.naturalWidth} × ${img.naturalHeight}`);
@@ -5299,6 +5513,7 @@ async function renderPdfPage(n) {
   const c = cv.getContext('2d');
   c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height);
   await page.render({ canvasContext: c, viewport: vp }).promise;
+  state.blankCanvas = false; state.blankSaved = null;
   setImage(cv, cv.width, cv.height);
   originalSnapshot = { img: cv, imgW: cv.width, imgH: cv.height };
   state.pdfPage = n;
@@ -5661,6 +5876,8 @@ function openBlankCanvas() {
   const c = cv.getContext('2d');
   c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
   state.pdf = null; state.pdfTotal = 0; state.pdfName = '';
+  /* 空白画布只是起点；点保存后仍按“合并成图片”处理，才能继续叠加操作 */
+  state.blankCanvas = false; state.blankSaved = null;
   state.doodles = []; state.overlays = []; state.annots = []; state.selectedId = null;
   state.bg = '#ffffff'; state.shape = 'rect'; state.roundness = 0;
   state.cropShapeParts = []; state.cropPartBase = 'rect'; state.cropPartSel = -1;
@@ -5672,6 +5889,8 @@ function openBlankCanvas() {
   setImage(cv, cv.width, cv.height);
   originalSnapshot = null; btnRestore.disabled = true; btnSave.disabled = true;
   openAnnotSheet(state.annot.tool || 'line');
+  btnSave.disabled = false;
+  blankCanvasSaveTitle();
   toast('已新建 1200×900 空白画布，可画直线、箭头、图形、尺子');
 }
 
@@ -6600,6 +6819,13 @@ const CROP_SHAPE_DIMS = {
   rect:[0.78,0.56], ellipse:[0.70,0.52], circle:[0.62,0.62], diamond:[0.60,0.60],
   star:[0.64,0.64], hexagon:[0.66,0.58], triangle:[0.66,0.58], heart:[0.64,0.58]
 };
+/* ★ 单个形状的高度要按画布宽高比换算，否则同一组椭圆在竖图里会被拉成圆形 */
+function cropPartHeightFor(type, widthFrac) {
+  const dims = CROP_SHAPE_DIMS[type] || CROP_SHAPE_DIMS.rect;
+  const ratio = dims[1] / Math.max(0.001, dims[0]);
+  const cropAspect = Math.max(1, state.cropW || 1) / Math.max(1, state.cropH || 1);
+  return Math.max(0.02, widthFrac * cropAspect * ratio);
+}
 function syncCropMergeUI() {
   const parts = state.cropShapeParts || [];
   const list = $('#cropShapeList');
@@ -6691,7 +6917,7 @@ $('#cropShapeAdd').addEventListener('click', () => {
     rot: n === 0 ? 0 : (ang * 180 / Math.PI) % 360,
     round: state.roundness
   };
-  part.h = part.w * part.ratio;
+  part.h = cropPartHeightFor(type, part.w);
   parts.push(part);
   state.cropShapeParts = parts;
   state.shape = 'custom';
@@ -6749,7 +6975,7 @@ const cropPartSlider = (id, valId, fn) => {
 };
 cropPartSlider('#cropPartX', '#cropPartXVal', (p, v) => { p.dx = v / 100; });
 cropPartSlider('#cropPartY', '#cropPartYVal', (p, v) => { p.dy = v / 100; });
-cropPartSlider('#cropPartScale', '#cropPartScaleVal', (p, v) => { p.w = v / 100; p.h = p.w * (p.ratio || 1); });
+cropPartSlider('#cropPartScale', '#cropPartScaleVal', (p, v) => { p.w = v / 100; p.h = cropPartHeightFor(p.type, p.w); });
 cropPartSlider('#cropPartRot', '#cropPartRotVal', (p, v) => { p.rot = v; });
 cropPartSlider('#cropPartRound', '#cropPartRoundVal', (p, v) => { p.round = v / 100; });
 $('#cropPartType').addEventListener('change', e => {
@@ -6761,7 +6987,7 @@ $('#cropPartType').addEventListener('change', e => {
   const dims = CROP_SHAPE_DIMS[type] || CROP_SHAPE_DIMS.rect;
   part.type = type;
   part.ratio = dims[1] / dims[0];
-  part.h = Math.max(4, part.w * part.ratio);
+  part.h = cropPartHeightFor(type, part.w);
   syncCropMergeUI();
   requestRender();
   toast('已单独改成「' + (CROP_SHAPE_NAMES[type] || type) + '」，只影响选中形状');
@@ -6788,7 +7014,7 @@ $('#cropPartReset').addEventListener('click', () => {
   pushHistory();
   const dims = CROP_SHAPE_DIMS[part.type] || CROP_SHAPE_DIMS.rect;
   part.dx = 0; part.dy = 0; part.rot = 0;
-  part.w = dims[0]; part.h = dims[1]; part.ratio = dims[1] / dims[0];
+  part.w = dims[0]; part.h = cropPartHeightFor(part.type, part.w); part.ratio = dims[1] / dims[0];
   syncCropMergeUI();
   requestRender();
 });
@@ -7850,8 +8076,10 @@ $('#clearDoodle').onclick = () => {
 let textColor = '#ef4444';
 let textPreview = null;
 let textStyle = 'plain';
-let textEffects = { stroke:false, shadow:false, glow:false, outline:false };
+let textEffects = { stroke:false, shadow:false, glow:false, outline:false, threeD:false };
 let textShape = 'normal';
+let textSeal = { template:'zhu-single', border:7, ink:false, emboss:false };
+let text3D = { angle:135, depth:8 };
 
 $('#btnText').onclick = () => {
   if (!state.img) return;
@@ -7860,6 +8088,7 @@ $('#btnText').onclick = () => {
   removeTextPreview();
   openSheet('#textSheet');
   syncTextUI();
+  if ($('#textFontFamily') && $('#textFontFamily').value === 'xiaozhuan') ensureFullSealFont();
   refreshTextPreview();
   setTimeout(() => { $('#textInput').focus(); refreshTextPreview(); }, 150);
 };
@@ -7918,25 +8147,77 @@ async function putCachedFont(key, blob) {
   } catch (e) {}
 }
 
-/* ★ 本地字体载入：系统没有小篆时，用户可以直接选一个 .ttf/.otf 文件，也可以粘贴直链拉取 */
+/* ★ 完整小篆默认路径：存在就自动读，读不到就退回内置轻量篆体；不会把 9.9MB 写进 HTML */
+const FULL_SEAL_FONT_PATHS = [
+  'fonts/QuanZiKuShuoWenJieZi.woff2',
+  'fonts/QuanZiKuShuoWenJieZi.ttf'
+];
+let _fullSealPromise = null;
+function ensureFullSealFont() {
+  if (_fullSealPromise) return _fullSealPromise;
+  _fullSealPromise = (async () => {
+    /* 浏览器直接双击 HTML 时不允许 fetch 本地相对路径，交给“载入字体”处理 */
+    if (location.protocol === 'file:') return false;
+    if ($('#textFontStatus')) $('#textFontStatus').textContent = '正在载入完整篆体…';
+    for (const path of FULL_SEAL_FONT_PATHS) {
+      try {
+        let blob = await getCachedFont(path);
+        if (!blob) {
+          const resp = await fetch(path, { cache: 'no-store' });
+          if (!resp.ok) continue;
+          blob = await resp.blob();
+          if (blob.size > 30 * 1024 * 1024) continue;
+          await putCachedFont(path, blob);
+        }
+        const face = new FontFace('JFZSKFullSeal', `url(${URL.createObjectURL(blob)})`);
+        await face.load();
+        document.fonts.add(face);
+        if ($('#textFontStatus')) $('#textFontStatus').textContent = '完整篆体已自动载入';
+        refreshTextPreview();
+        requestRender();
+        return true;
+      } catch (e) {}
+    }
+    if ($('#textFontStatus')) $('#textFontStatus').textContent = '未找到完整篆体，使用内置篆体';
+    return false;
+  })();
+  return _fullSealPromise;
+}
+
+/* ★ 自定义字体按文件名命名；每个文件独立字体族，避免多个字体都叫“自定义字体” */
+function cleanFontLabel(label) {
+  let s = String(label || '').split('/').pop().split('\\').pop().split('?')[0]
+    .replace(/\.(ttf|otf|woff2?|eot)$/i, '').trim();
+  return s || '自定义字体';
+}
+function fontKeyFor(label, f) {
+  let h = 0;
+  const seed = label + '|' + (f.size || 0) + '|' + (f.lastModified || 0);
+  for (let i = 0; i < seed.length; i++) h = ((h << 5) - h + seed.charCodeAt(i)) | 0;
+  return 'DoubaoUserFont_' + Math.abs(h).toString(36);
+}
 async function installUserFont(f, label) {
   if (!f) return;
   try {
+    const fontLabel = cleanFontLabel(label || f.name);
+    const fontKey = fontKeyFor(fontLabel, f);
     const url = URL.createObjectURL(f);
-    const face = new FontFace('DoubaoUserFont', `url(${url})`);
+    const face = new FontFace(fontKey, `url(${url})`);
     await face.load();
     document.fonts.add(face);
-    let opt = [...$('#textFontFamily').options].find(o => o.value === 'DoubaoUserFont');
+    let opt = [...$('#textFontFamily').options].find(o => o.value === fontKey);
     if (!opt) {
       opt = document.createElement('option');
-      opt.value = 'DoubaoUserFont';
-      opt.textContent = '自定义字体（已载入）';
+      opt.value = fontKey;
+      opt.dataset.family = fontKey;
       $('#textFontFamily').appendChild(opt);
     }
-    $('#textFontFamily').value = 'DoubaoUserFont';
-    if ($('#textFontStatus')) $('#textFontStatus').textContent = '已载入：' + (label || f.name) + '（可直接用于文字）';
+    opt.textContent = fontLabel.length > 24 ? fontLabel.slice(0, 22) + '…' : fontLabel;
+    opt.title = fontLabel;
+    $('#textFontFamily').value = fontKey;
+    if ($('#textFontStatus')) $('#textFontStatus').textContent = '已载入：' + fontLabel + '（按文件名显示）';
     refreshTextPreview();
-    toast('字体已载入：' + (label || f.name));
+    toast('字体已载入：' + fontLabel);
   } catch (err) {
     if ($('#textFontStatus')) $('#textFontStatus').textContent = '载入失败，请换 .ttf / .otf 文件';
     toast('字体载入失败：' + (err && err.message ? err.message : '格式不支持'));
@@ -7980,6 +8261,7 @@ if ($('#textFontUrlLoad')) $('#textFontUrlLoad').onclick = async () => {
 };
 /* 字体下拉必须立刻刷新画布预览，避免选了没反应 */
 if ($('#textFontFamily')) $('#textFontFamily').addEventListener('change', () => {
+  if ($('#textFontFamily').value === 'xiaozhuan') ensureFullSealFont();
   refreshTextPreview();
   requestRender();
 });
@@ -7990,9 +8272,23 @@ function syncTextUI() {
   if ($('#textGradBox')) $('#textGradBox').hidden = !$('#textGradOn').checked;
   syncTextEffectButtons();
   syncStyleParams();
+  syncSealOptions();
+  if ($('#threeDAngle')) { $('#threeDAngle').value = text3D.angle; $('#threeDAngleVal').textContent = text3D.angle; }
+  if ($('#threeDDepth')) { $('#threeDDepth').value = text3D.depth; $('#threeDDepthVal').textContent = text3D.depth; }
+}
+function syncSealOptions() {
+  const box = $('#sealOptions');
+  if (!box) return;
+  box.hidden = textShape !== 'seal';
+  if (textShape !== 'seal') return;
+  if ($('#sealTemplate')) $('#sealTemplate').value = textSeal.template || 'zhu-single';
+  if ($('#sealBorder')) $('#sealBorder').value = textSeal.border == null ? 7 : textSeal.border;
+  if ($('#sealBorderVal')) $('#sealBorderVal').textContent = $('#sealBorder') ? $('#sealBorder').value : 7;
+  if ($('#sealInk')) $('#sealInk').checked = !!textSeal.ink;
+  if ($('#sealEmboss')) $('#sealEmboss').checked = !!textSeal.emboss;
 }
 function syncTextEffectButtons() {
-  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline || textEffects.threeD);
   document.querySelectorAll('#textStyles .style-btn').forEach(b => {
     const k = b.dataset.style;
     b.classList.toggle('active', k === 'plain' ? !any : !!textEffects[k]);
@@ -8005,6 +8301,7 @@ $('#textShapes').addEventListener('click', e => {
   b.classList.add('active');
   textShape = b.dataset.shape;
   if ($('#textArcRow')) $('#textArcRow').hidden = textShape !== 'circle';
+  syncSealOptions();
   refreshTextPreview();
   requestRender();
 });
@@ -8027,7 +8324,7 @@ if ($('#textGradAngle')) $('#textGradAngle').addEventListener('input', e => {
 function syncStyleParams() {
   const show = (id, on) => { const el = $(id); if (el) el.style.display = on ? 'flex' : 'none'; };
   const paramWrap = $('#styleParams');
-  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline || textEffects.threeD);
   if (paramWrap) paramWrap.style.display = any ? 'block' : 'none';
   show('#paramStrokeColor', !!(textEffects.stroke || textEffects.outline));
   show('#paramStrokeWidth', !!(textEffects.stroke || textEffects.outline));
@@ -8037,6 +8334,8 @@ function syncStyleParams() {
   show('#paramGlowColor', !!textEffects.glow);
   show('#paramGlowBlur', !!textEffects.glow);
   show('#paramOutlineColor2', !!textEffects.outline);
+  show('#param3DAngle', !!textEffects.threeD);
+  show('#param3DDepth', !!textEffects.threeD);
 }
 
 $('#textStyles').addEventListener('click', e => {
@@ -8044,11 +8343,11 @@ $('#textStyles').addEventListener('click', e => {
   if (!btn) return;
   const k = btn.dataset.style;
   if (k === 'plain') {
-    textEffects = { stroke:false, shadow:false, glow:false, outline:false };
+    textEffects = { stroke:false, shadow:false, glow:false, outline:false, threeD:false };
   } else {
     textEffects[k] = !textEffects[k];
   }
-  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline);
+  const any = !!(textEffects.stroke || textEffects.shadow || textEffects.glow || textEffects.outline || textEffects.threeD);
   textStyle = any ? 'multi' : 'plain';
   syncTextEffectButtons();
   syncStyleParams();
@@ -8059,6 +8358,15 @@ $('#strokeWidthInput').addEventListener('input', e => { $('#strokeWidthVal').tex
 $('#shadowBlurInput').addEventListener('input', e => { $('#shadowBlurVal').textContent = e.target.value; });
 $('#shadowOffsetInput').addEventListener('input', e => { $('#shadowOffsetVal').textContent = e.target.value; });
 $('#glowBlurInput').addEventListener('input', e => { $('#glowBlurVal').textContent = e.target.value; });
+$('#threeDAngle').addEventListener('input', e => { $('#threeDAngleVal').textContent = e.target.value; });
+$('#threeDDepth').addEventListener('input', e => { $('#threeDDepthVal').textContent = e.target.value; });
+$('#sealBorder').addEventListener('input', e => { $('#sealBorderVal').textContent = e.target.value; });
+if ($('#sealTemplate')) $('#sealTemplate').addEventListener('change', e => { textSeal.template = e.target.value; });
+if ($('#sealBorder')) $('#sealBorder').addEventListener('input', e => { textSeal.border = +e.target.value; });
+if ($('#sealInk')) $('#sealInk').addEventListener('change', e => { textSeal.ink = e.target.checked; });
+if ($('#sealEmboss')) $('#sealEmboss').addEventListener('change', e => { textSeal.emboss = e.target.checked; });
+if ($('#threeDAngle')) $('#threeDAngle').addEventListener('input', e => { text3D.angle = +e.target.value; });
+if ($('#threeDDepth')) $('#threeDDepth').addEventListener('input', e => { text3D.depth = +e.target.value; });
 
 function readTextOverlay(base) {
   const b = base || {};
@@ -8092,6 +8400,12 @@ function readTextOverlay(base) {
     glowColor: $('#glowColorInput').value,
     glowBlur: +$('#glowBlurInput').value,
     outlineColor2: $('#outlineColor2Input').value,
+    threeDAngle: +($('#threeDAngle') ? $('#threeDAngle').value : 135),
+    threeDDepth: +($('#threeDDepth') ? $('#threeDDepth').value : 8),
+    sealTemplate: $('#sealTemplate') ? $('#sealTemplate').value : 'zhu-single',
+    sealBorder: +($('#sealBorder') ? $('#sealBorder').value : 7),
+    sealInk: !!( $('#sealInk') && $('#sealInk').checked),
+    sealEmboss: !!( $('#sealEmboss') && $('#sealEmboss').checked),
   };
 }
 function removeTextPreview() {
@@ -8731,6 +9045,8 @@ function startCollageCellEdit(idx, sheet) {
   c.cellEdit = s;
   c.sel = idx;
   collageCellResetCtx();
+  /* ★ 单格编辑必须真正进入修图模式；只打开修图面板但 mode 还是 crop 时，画布会显示禁止操作 */
+  exitMode('retouch', true);
   state.img = cell; state.imgW = cell.width; state.imgH = cell.height;
   state.cropW = cell.width; state.cropH = cell.height;
   state.imgX = 0; state.imgY = 0; state.imgScale = 1;
@@ -9176,6 +9492,8 @@ if ($('#colEditCell')) $('#colEditCell').onclick = () => {
   if (c.layout === 'long') { toast('长图拼接没有格子，不能单格修'); return; }
   if (!startCollageCellEdit(c.sel, '#retouchSheet')) { toast('这一格没有可编辑的图片'); return; }
   openSheet('#retouchSheet', true);
+  if (typeof syncRetouchUI === 'function') syncRetouchUI();
+  if (typeof syncRetouchTab === 'function') syncRetouchTab('tools');
   setTimeout(() => { if (state.collage.cellEdit) { fitView(); requestRender(); } }, 60);
   toast('正在单独编辑第 ' + (c.sel + 1) + ' 格；可切换任意工具，改完点左上角「单格编辑 · 完成」写回');
 };
@@ -10004,6 +10322,9 @@ function paintHoleAt(x, y) {
 function holeUsesUnder() { return !!activeMaskLayer(); }
 function holeBegin(e) {
   ensureCanvasImage();
+  if (!state.layers) state.layers = {};
+  state.layers.history = state.layers.history || [];
+  state.layers.umaskHistory = state.layers.umaskHistory || [];
   const under = holeUsesUnder();
   if (under) {
     ensureUnderMask();
@@ -10245,7 +10566,11 @@ function holeShapeEnd() {
   holeShapeGesture = null;
 }
 async function applyHoleShapes() {
-  const hs = state.layers.holeShape;
+  if (!state.layers) state.layers = {};
+  state.layers.history = state.layers.history || [];
+  state.layers.umaskHistory = state.layers.umaskHistory || [];
+  const hs = state.layers.holeShape || (state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 });
+  if (!Array.isArray(hs.shapes)) hs.shapes = [];
   if (!state.img) { toast('先打开一张图片'); return; }
   if (!hs.shapes.length) { toast('先加一个形状'); return; }
   ensureCanvasImage();
@@ -13201,6 +13526,8 @@ $('#btnClear').onclick = () => {
   btnRestore.disabled = true;
   btnCompare.disabled = true;
   btnSave.disabled = true;
+  state.blankCanvas = false; state.blankSaved = null;
+  blankCanvasSaveTitle();
   emptyState.hidden = false;
   controls.hidden = false;          /* ★ 工具栏不再跟着清空消失 */
   stageTip.hidden = true;
@@ -15130,6 +15457,7 @@ function projectSnapshotData() {
   return {
     app: 'doubao-image-editor', version: 1,
     savedAt: new Date().toISOString(), name: projectName,
+    blankCanvas: !!state.blankCanvas,
     img: srcDataURL(state.img, 'image/png'),
     imgW: state.imgW, imgH: state.imgH,
     state: st,
@@ -15193,6 +15521,7 @@ async function applyProjectData(data) {
   projectName = data.name || '我的图片项目';
   const st = data.state || {};
   state.img = main;
+  state.blankCanvas = false; state.blankSaved = null;
   state.imgW = data.imgW || main.naturalWidth;
   state.imgH = data.imgH || main.naturalHeight;
   state.cropW = st.cropW || state.imgW;
@@ -15205,7 +15534,11 @@ async function applyProjectData(data) {
   state.bg = st.bg || '#ffffff';
   state.shape = st.shape || 'rect';
   state.roundness = st.roundness || 0;
-  state.cropShapeParts = (st.cropShapeParts || []).map(p => ({ ...p }));
+  state.cropShapeParts = (st.cropShapeParts || []).map(p => {
+    const type = p.type || state.cropPartBase || 'rect';
+    const w = p.w == null ? 0.6 : +p.w;
+    return { ...p, type, w, h: cropPartHeightFor(type, w) };
+  });
   state.cropPartBase = st.cropPartBase || 'rect';
   state.cropPartSel = st.cropPartSel == null ? -1 : st.cropPartSel;
   if (state.shape === 'custom' && !state.cropShapeParts.length) state.shape = state.cropPartBase || 'rect';
@@ -15308,6 +15641,7 @@ async function applyProjectData(data) {
   syncLayerTarget();
   if (typeof syncHoleShapeUI === 'function') syncHoleShapeUI();
   requestRender();
+  blankCanvasSaveTitle();
   updateProjectMeta(`已导入项目 · ${layers.length} 个蒙版图层`);
 }
 $('#btnProjectImport').onclick = () => $('#projectFileInput').click();
@@ -15340,8 +15674,28 @@ $('#btnProjectDelete').onclick = () => {
 /* =========================================================
    ★ 设置面板：Windows 客户端下载入口
    ========================================================= */
-const CLIENT_DOWNLOAD_URL = 'https://wwbpm.lanzoue.com/b00l3by3kj';
+const CLIENT_DOWNLOAD_URL = 'https://pan.baidu.com/s/1A2lnt-AV9mfvqY5ALT5Ovg?pwd=2026';
 const CLIENT_DOWNLOAD_PASS = '2026';
+const WEB_ONLINE_URL = 'https://satoko-ashe.github.io/label/image-editor.html';
+/* ★ 统一外部跳转：桌面版走 Rust 系统浏览器，网页版走 window.open */
+async function openExternalUrl(url) {
+  const tauri = window.__TAURI__;
+  try {
+    if (tauri && tauri.core && tauri.core.invoke) {
+      await tauri.core.invoke('open_external', { url });
+      return true;
+    }
+    if (tauri && tauri.shell && tauri.shell.open) {
+      await tauri.shell.open(url);
+      return true;
+    }
+  } catch (e) { console.warn('系统浏览器打开失败', e); }
+  try {
+    const w = window.open(url, '_blank', 'noopener,noreferrer');
+    if (w) { try { w.opener = null; } catch (e) {} return true; }
+  } catch (e) {}
+  return false;
+}
 function copyTextSync(text) {
   try {
     const ta = document.createElement('textarea');
@@ -15370,21 +15724,28 @@ async function copyTextSmart(text) {
 }
 $('#btnClientDownload').onclick = () => {
   const copied = copyTextSync(CLIENT_DOWNLOAD_PASS);
-  try {
-    const win = window.open(CLIENT_DOWNLOAD_URL, '_blank');
-    if (win) win.opener = null;
-  } catch (e) { toast('打开下载页失败，请点下面的下载页链接'); }
+  /* 先同步触发打开，再提示复制结果，避免异步剪贴板导致浏览器拦截弹窗 */
+  openExternalUrl(CLIENT_DOWNLOAD_URL).then(ok => {
+    if (!ok) toast('没能自动打开系统浏览器，请手动复制链接或长按提取码');
+  });
   if (copied) {
-    toast('密码 2026 已复制，正在打开下载页');
+    toast('提取码 2026 已复制，正在打开百度网盘');
   } else {
     copyTextSmart(CLIENT_DOWNLOAD_PASS).then(ok => {
-      toast(ok ? '密码 2026 已复制，正在打开下载页' : '未能自动复制，请手动输入密码 2026');
+      toast(ok ? '提取码 2026 已复制，正在打开百度网盘' : '未能自动复制，请手动输入提取码 2026');
     });
   }
 };
+if ($('#btnWebOnline')) $('#btnWebOnline').addEventListener('click', e => {
+  e.preventDefault();
+  openExternalUrl(WEB_ONLINE_URL).then(ok => {
+    if (!ok) toast('没能打开系统浏览器，请复制链接后手动打开');
+    else toast('已在系统浏览器打开网页版');
+  });
+});
 $('#btnCopyClientPass').onclick = () => {
   copyTextSmart(CLIENT_DOWNLOAD_PASS).then(ok => {
-    toast(ok ? '密码 2026 已复制' : '复制失败，请长按上面的密码手动复制');
+    toast(ok ? '提取码 2026 已复制' : '复制失败，请长按上面的提取码手动复制');
   });
 };
 
