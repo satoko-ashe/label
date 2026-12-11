@@ -227,6 +227,18 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 
 .hint-box{background:#eef2ff;padding:12px;border-radius:10px;font-size:12px;color:#4338ca;line-height:1.6;margin-bottom:14px}
 
+/* 贴纸/文字叠放顺序工具条 */
+.overlay-zorder{display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:7px 9px;margin:8px 0;font-size:12px;color:#475569}
+.overlay-zorder>span{font-weight:600;color:#334155;margin-right:2px}
+.overlay-zorder button{border:1px solid #dbe3ef;background:#fff;color:#334155;border-radius:7px;padding:4px 8px;font-size:12px;cursor:pointer}
+.overlay-zorder button:hover{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
+.overlay-zorder button:disabled{opacity:.38;cursor:default}
+
+/* 表情长按/悬停大图 */
+#emojiHoverPreview{position:fixed;z-index:9999;pointer-events:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:8px 12px 6px;text-align:center;min-width:88px}
+#emojiHoverPreview .ehp-emoji{font-size:64px;line-height:1.05}
+#emojiHoverPreview .ehp-label{font-size:11px;color:#64748b;margin-top:4px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
 .feather-preview{
   display:inline-block;width:22px;height:22px;border-radius:50%;
   background:radial-gradient(circle, #4f46e5 40%, transparent 70%);
@@ -769,6 +781,13 @@ emoji-picker{
 /* ★ 开启态按钮（取样 / 圈框）变红底 */
 .btn-ghost.is-on{background:#ef4444 !important;border-color:#ef4444 !important;color:#fff !important;box-shadow:0 4px 12px rgba(239,68,68,.28)}
 .btn-ghost.is-on:hover{background:#dc2626 !important}
+#stampPick{background:#fef3c7;border-color:#fcd34d;color:#92400e;font-weight:700}
+.stamp-pick-row{margin:9px 0 2px}
+/* ★ 问号说明：默认收起，不占版面 */
+.help-q{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;padding:0;margin-left:4px;border:1px solid #c7d2fe;border-radius:50%;background:#eef2ff;color:#4338ca;font-size:12px;font-weight:800;line-height:1;cursor:pointer;vertical-align:1px}
+.help-q:hover{background:#e0e7ff;border-color:#a5b4fc}
+.ui-help-body{margin:7px 2px 10px;padding:9px 11px;border:1px solid #bfdbfe;border-radius:10px;background:#eff6ff;color:#1e3a8a;font-size:11.5px;line-height:1.62}
+.ui-help-body[hidden]{display:none}
 /* ★ 印章取样预览 */
 .stamp-prev{margin:6px 0 4px}
 .sp-title{display:flex;align-items:center;justify-content:space-between;font-size:12.5px;color:#475569;margin-bottom:6px}
@@ -776,7 +795,15 @@ emoji-picker{
 #stampPrev{display:block;width:100%;height:112px;border-radius:12px;border:1px solid #e6eaf2;
   background:#f8fafc;cursor:default}
 
-/* ★ 多图层蒙版 */
+/* ★ 多图层 */
+.layer-add{margin:0 0 9px;border:1px solid #ddd6fe;border-radius:11px;background:linear-gradient(135deg,#faf5ff,#fff);overflow:hidden}
+.layer-add summary{list-style:none;display:flex;align-items:center;justify-content:space-between;height:38px;padding:0 12px;font-size:13px;font-weight:600;color:#6d28d9;cursor:pointer}
+.layer-add summary::-webkit-details-marker{display:none}
+.layer-add summary b{font-size:11px;color:#a78bfa;font-weight:500}
+.layer-add[open] summary{border-bottom:1px dashed #e9d5ff}
+.layer-add-menu{padding:9px 10px 10px;display:flex;flex-direction:column;gap:7px}
+.layer-add-menu .btn-upload,.layer-add-menu .btn-ghost{width:100%;height:34px;font-size:12.5px;margin:0}
+.layer-add-menu .url-row{margin:1px 0 0}
 .mask-stack-head{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 7px;font-size:12.5px;color:#475569}
 .mask-stack-head em{font-style:normal;font-size:11px;color:#94a3b8}
 #maskLayerList{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding:2px 1px 4px}
@@ -817,6 +844,7 @@ emoji-picker{
 .proj-meta{margin-top:5px;font-size:11.5px;color:#94a3b8;line-height:1.5}
 .proj-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
 .proj-actions .btn-primary,.proj-actions .btn-ghost{height:34px;font-size:12.5px}
+.proj-actions #btnProjectNew{grid-column:1/-1}
 .proj-note{font-size:11.5px;color:#94a3b8;line-height:1.55;margin:2px 2px 12px}
 .proj-danger{padding-top:10px;border-top:1px dashed #e5e7eb}
 .proj-danger .rt-section-title{color:#b91c1c}
@@ -883,10 +911,11 @@ emoji-picker{
 .target-lock-badge{position:fixed;top:68px;left:18px;z-index:135;display:flex;align-items:center;gap:6px;padding:7px 10px;border:1px solid rgba(255,255,255,.18);border-radius:10px;background:linear-gradient(135deg,rgba(79,70,229,.96),rgba(124,58,237,.96));color:#fff;font-size:12px;font-weight:600;box-shadow:0 6px 18px rgba(79,70,229,.28);cursor:pointer;max-width:calc(100vw - 36px)}
 .target-lock-badge[hidden]{display:none}
 .target-lock-badge span{font-size:13px}
-.target-lock-badge i{font-style:normal;font-size:10.5px;font-weight:500;opacity:.82;margin-left:2px;padding-left:7px;border-left:1px solid rgba(255,255,255,.28)}
+.target-lock-badge i{font-style:normal;font-size:10.5px;font-weight:500;opacity:.82;margin-left:2px;padding-left:7px;border-left:1px solid rgba(255,255,255,.28);transition:opacity .25s}
 .target-lock-badge.solo{background:linear-gradient(135deg,#0f766e,#0d9488);box-shadow:0 6px 18px rgba(13,148,136,.3)}
 #maskLockTarget.mask-swap-main{margin-top:7px;background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
 #maskLockTarget.mask-swap-main.is-locked{background:linear-gradient(135deg,#f59e0b,#d97706);border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(217,119,6,.24)}
+.mask-top-toggle{display:flex;align-items:center;gap:8px;margin:8px 0 10px;padding:9px 10px;border:1px solid #ddd6fe;border-radius:10px;background:#f5f3ff;color:#4c1d95;font-size:12.5px;font-weight:600;cursor:pointer}
 #maskLockTarget.mask-swap-main:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
 .rt-lock-bar{margin:0 0 12px;padding:9px 11px;border-radius:11px;background:#ecfdf5;border:1px solid #a7f3d0;color:#047857;font-size:12px;line-height:1.5;font-weight:600}
 .overlay-bind-hint{margin:0 0 12px;padding:8px 10px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:11.5px;line-height:1.5;font-weight:600}
@@ -952,7 +981,7 @@ emoji-picker{
     </div>
   </header>
 
-<button class="target-lock-badge" id="targetLockBadge" hidden><span>🔒</span><b id="targetLockName">编辑目标</b><i>点此解锁</i></button>
+<button class="target-lock-badge" id="targetLockBadge" hidden><span>🎯</span><b id="targetLockName">当前图层</b><i>选中即操作</i></button>
 <button class="target-lock-badge cell-edit-badge" id="cellEditBadge" hidden><span>✎</span><b id="cellEditName">单格编辑</b><i>点此完成</i></button>
 
   <main class="stage-wrap" id="stageWrap">
@@ -995,18 +1024,19 @@ emoji-picker{
 
     <div class="ctrl-row tools" id="toolRow">
       <div class="flip-wrap">
-        <button class="tool" id="btnTransform" title="旋转 / 翻转（点开选四个方向）"><span class="ti"><svg class="ico"><use href="#i-swap"></use></svg></span><span class="tl">变换</span></button>
+        <button class="tool" id="btnTransform" title="旋转 / 翻转（只作用于当前选中图层）"><span class="ti"><svg class="ico"><use href="#i-swap"></use></svg></span><span class="tl">变换</span></button>
         <div class="flip-pop" id="flipPop" hidden>
           <button data-act="rotL"><i>↺</i>左转 90°</button>
           <button data-act="rotR"><i>↻</i>右转 90°</button>
           <button data-act="flipH"><i>⇋</i>水平翻转</button>
           <button data-act="flipV"><i>⇵</i>垂直翻转</button>
-          <button data-act="reset"><i>⟲</i>重置原图</button>
+          <button data-act="reset"><i>⟲</i>复位当前图层</button>
           <div class="fp-free">
             <div class="fp-free-head"><span>自由旋转 360°</span><b id="freeRotVal">0°</b></div>
             <input type="range" id="freeRot" min="-180" max="180" step="1" value="0" aria-label="自由旋转角度">
           </div>
           <div class="fp-info" id="flipInfo">0° · 无镜像</div>
+          <div class="fp-info" style="border-top:none;margin-top:0">选中哪层，翻转 / 旋转 / 复位就只改哪层</div>
         </div>
       </div>
       <button class="tool active" id="btnGrid" title="网格线"><span class="ti"><svg class="ico"><use href="#i-grid"></use></svg></span><span class="tl">网格</span></button>
@@ -1087,17 +1117,18 @@ emoji-picker{
   <div class="sheet-body">
     <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">项目设置</div>
-    <div class="sheet-desc">把当前画布、蒙版图层、文字、贴纸、标注全部存成一个项目文件，下次导入继续改。</div>
+    <div class="sheet-desc">把当前画布、所有图层、文字、贴纸、标注和每层的编辑状态存成一个项目文件，下次导入继续改。</div>
     <div class="proj-card">
       <div class="proj-name"><span class="dot"></span><span id="projName">我的图片项目</span></div>
       <div class="proj-meta" id="projMeta">未保存 · 项目文件包含原图与全部编辑层</div>
       <div class="proj-actions">
         <button class="btn-primary" id="btnProjectExport">导出项目文件</button>
         <button class="btn-ghost" id="btnProjectImport">导入项目文件</button>
+        <button class="btn-ghost" id="btnProjectNew">新建空白项目</button>
       </div>
       <input type="file" id="projectFileInput" accept=".json,application/json" hidden>
     </div>
-    <div class="proj-note">项目文件是 .json，不是成品图片；成品继续用底部「导出」。导入会整体替换当前项目。</div>
+    <div class="proj-note">新建项目会自动铺一层白色「垫底层」，之后添加的图片依次是图层 1、2、3…。项目文件是 .json，不是成品图片；成品继续用底部「导出」。导入会整体替换当前项目。</div>
 
     <div class="proj-danger">
       <div class="rt-section-title">清理</div>
@@ -1142,7 +1173,7 @@ emoji-picker{
       <button class="tool" id="btnWatermark" title="水印"><span class="ti"><svg class="ico"><use href="#i-droplet"></use></svg></span><span class="tl">水印</span></button>
       <button class="tool" id="btnErase" title="去水印"><span class="ti"><svg class="ico"><use href="#i-eraser"></use></svg></span><span class="tl">去水印</span></button>
       <button class="tool" id="btnStamp" title="印章：仿制周边景物覆盖涂抹区"><span class="ti"><svg class="ico"><use href="#i-stamp"></use></svg></span><span class="tl">印章</span></button>
-      <button class="tool" id="btnLayer" title="蒙版换脸 / 挖空垫层"><span class="ti"><svg class="ico"><use href="#i-layers"></use></svg></span><span class="tl">蒙版</span></button>
+      <button class="tool" id="btnLayer" title="图层管理与挖空"><span class="ti"><svg class="ico"><use href="#i-layers"></use></svg></span><span class="tl">图层</span></button>
       <button class="tool" id="btnCutout" title="抠图 / 证件照换背景"><span class="ti"><svg class="ico"><use href="#i-scissors"></use></svg></span><span class="tl">抠图</span></button>
       <button class="tool" id="btnRetouch" title="修图工具箱：瘦脸 / 大眼 / 腮红 / 口红 / 美白 / 祛痘 / 场景滤镜"><span class="ti"><svg class="ico"><use href="#i-sparkles"></use></svg></span><span class="tl">修图</span></button>
       <button class="tool" id="btnAI" title="AI 智能修图（需自备 API）"><span class="ti"><svg class="ico"><use href="#i-robot"></use></svg></span><span class="tl">AI</span></button>
@@ -1513,6 +1544,15 @@ emoji-picker{
       <button class="tab" data-tab="image">🖼️ 图片</button>
     </div>
 
+    <div class="overlay-zorder" id="stickerZOrder" hidden>
+      <span>同层叠放</span>
+      <button type="button" data-z="back" title="移到同组最底层">置底</button>
+      <button type="button" data-z="down" title="向下一层">↓ 下移</button>
+      <button type="button" data-z="up" title="向上一层">↑ 上移</button>
+      <button type="button" data-z="front" title="移到同组最顶层">置顶</button>
+    </div>
+    <div class="sheet-desc" style="margin:-2px 0 8px;font-size:11px;color:#94a3b8">同一图层内的贴纸/文字用“同层叠放”；跨图层请到图层面板用 ⇄ 交换整层位置。</div>
+
     <div class="tab-content" data-content="emoji">
       <emoji-picker id="emojiPicker"></emoji-picker>
       <div class="cutout-row" style="margin-bottom:6px">
@@ -1632,29 +1672,31 @@ emoji-picker{
       <label>边缘柔化 <b id="stampSoftVal">60</b>%</label>
       <input type="range" id="stampSoft" min="0" max="100" value="60">
     </div>
+    <div class="stamp-pick-row">
+      <button class="btn-ghost rt-wide" id="stampPick">🎯 取样</button>
+    </div>
     <div class="stamp-prev">
       <div class="sp-title">取样预览 <b id="stampPrevInfo">还没取样</b></div>
       <canvas id="stampPrev"></canvas>
     </div>
     <div class="gest-tip">预览里圆圈=笔刷实际覆盖范围。范围太小取不全，就往右拖「笔刷大小」；边缘太硬就往右拖「边缘柔化」。</div>
     <div class="sheet-actions">
-      <button class="btn-ghost" id="stampPick">🎯 取样</button>
       <button class="btn-ghost" id="stampUndo">撤销上一笔</button>
       <button class="btn-primary" data-close>完成</button>
     </div>
   </div>
 </div>
 
-<!-- 图层蒙版（多图层）面板 -->
+<!-- 图层（多图层）面板 -->
 <div class="sheet" id="layerSheet" hidden>
   <div class="sheet-mask" data-close></div>
   <div class="sheet-body">
     <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
-    <div class="sheet-title">图层蒙版</div>
-    <div class="sheet-desc">像 PS 一样管理多张垫层图：选中图层后，画布上可直接拖动 / 拖角缩放 / 拖圆点旋转当前层，再调透明度、参数或挖空。每层的挖空互不影响。锁定层后，抠图、修图、涂鸦、文字/贴图都按这一层处理。</div>
+    <div class="sheet-title">图层</div>
+    <div class="sheet-desc">所有图层同一栈：列表从上到下就是画面前后顺序，上层盖住下层；带透明通道的地方才会露出下一层。选中哪层，哪层就是当前操作对象：修图、抠图、涂鸦、文字、贴纸、图形都只作用于这一层。<br><b>透明通道</b>是图层里真正空掉的像素；<b>透明度滑杆</b>只是整层变淡，不会变成空层。</div>
 
     <div class="tabs" id="layerTabs">
-      <button class="tab active" data-lmode="stack">🖼 垫层图</button>
+      <button class="tab active" data-lmode="stack">🖼 图层</button>
       <button class="tab" data-lmode="params">⚙ 参数设置</button>
       <button class="tab" data-lmode="hole">⭕ 挖空</button>
     </div>
@@ -1662,13 +1704,20 @@ emoji-picker{
     <!-- ① 垫层图层列表 -->
     <div class="tab-content" data-lcontent="stack">
       <input type="file" id="underFileInput" accept="image/*" hidden>
-      <button class="btn-upload" id="underUpload">＋ 添加蒙版图层（图片）</button>
-      <button class="btn-ghost rt-wide" id="underBlank" style="width:100%;margin-top:8px;height:38px">＋ 新建透明蒙版图层</button>
-      <div class="url-row">
-        <input type="text" class="text-input" id="underUrl" placeholder="或粘贴图片 URL…">
-        <button class="btn-primary" id="loadUnderUrl">加载</button>
-      </div>
-      <div class="mask-stack-head"><span>图层列表</span><em>点名称选中；勾选可多选；⇄ 再点另一层交换位置</em></div>
+      <details class="layer-add" id="addLayerBox">
+        <summary>＋ 添加图层 <b>图片 / 透明 / 白底 / URL</b></summary>
+        <div class="layer-add-menu">
+          <button class="btn-upload" id="addLayerImageBtn">🖼 图片图层</button>
+          <button class="btn-ghost" id="addLayerBlankBtn">⬜ 透明图层</button>
+          <button class="btn-ghost" id="addLayerWhiteBtn">▢ 白底图层</button>
+          <div class="url-row">
+            <input type="text" class="text-input" id="underUrl" placeholder="粘贴图片 URL…">
+            <button class="btn-primary" id="loadUnderUrl">拉取</button>
+          </div>
+        </div>
+      </details>
+      <div class="mask-stack-head"><span>图层列表 <button type="button" class="help-q" data-help="layerHelpPop" title="查看图层说明" aria-label="查看图层说明">?</button></span><em>从上到下 = 画面前后；⇄ 再点另一层交换位置</em></div>
+      <div class="ui-help-body" id="layerHelpPop" hidden>点选哪层，哪层就是当前操作对象：修图/去水印/印章/抠图只改这一层，文字/贴纸/图形/涂鸦也默认写入这一层。勾选多个图层可批量调透明度或删除。删除图层时，绑定对象一起清空。多图片请先在「设置」里新建空白项目；一个项目只有这一套图层，不会再套一层项目。</div>
       <div id="maskLayerList"></div>
       <div class="mask-op-box">
         <div class="mask-op-top"><span>选中图层透明度</span><b id="maskOpacityVal">100%</b></div>
@@ -1678,29 +1727,33 @@ emoji-picker{
           <button type="button" data-scope="all">全部选中</button>
         </div>
       </div>
-      <div id="mainOpacityRow">
-        <div class="mask-op-top"><span>上层原图透明度</span><b id="mainOpacityVal">100%</b></div>
-        <input type="range" id="mainOpacity" min="0" max="100" value="100">
-      </div>
-      <button class="btn-primary mask-swap-main" id="maskSwapTop" disabled>⇪ 选中图层与上层原图互换</button>
-      <button class="btn-ghost mask-swap-main" id="maskLockTarget" disabled>🔓 锁定当前层为编辑目标</button>
+      <label class="mask-top-toggle" style="background:#f8fafc;border-color:#e2e8f0;color:#334155" title="只查看当前图层的透明通道">
+        <input type="checkbox" id="alphaOnlyLayer">
+        <span>只看当前层透明通道（棋盘格）</span>
+      </label>
       <button class="btn-ghost mask-swap-main" id="bindSelectedOverlay" hidden>🪢 把选中的文字/贴纸绑到目标层</button>
-      <div class="hint-box" id="maskStackHint" style="margin-top:8px">点选一个图层后可调透明度；勾选多个再点「全部选中」一起调。锁定当前层后，切到修图/去水印/印章只改这一层；新增文字/贴纸会自动绑定跟随，已有对象可在本页按钮绑定。</div>
+      <div class="overlay-zorder" id="layerOverlayZOrder" hidden>
+        <span>选中贴纸/文字叠放</span>
+        <button type="button" data-z="back">置底</button>
+        <button type="button" data-z="down">↓ 下移</button>
+        <button type="button" data-z="up">↑ 上移</button>
+        <button type="button" data-z="front">置顶</button>
+      </div>
     </div>
 
     <!-- ② 参数设置 -->
     <div class="tab-content" data-lcontent="params" hidden>
-      <div id="maskParamTarget">当前对象：上层原图</div>
+      <div id="maskParamTarget">当前对象：基础图层</div>
       <div id="topLayerCtrls">
         <div class="cutout-row">
-          <label>上层大小 <b id="topScaleVal">100</b>%</label>
+          <label>基础图层大小 <b id="topScaleVal">100</b>%</label>
           <input type="range" id="topScale" min="10" max="300" value="100">
         </div>
         <div class="cutout-row">
-          <label>上层角度 <b id="topRotVal">0</b>°</label>
+          <label>基础图层角度 <b id="topRotVal">0</b>°</label>
           <input type="range" id="topRot" min="-180" max="180" value="0">
         </div>
-        <div class="gest-tip">上层原图的透明度在「垫层图」页调；大小和角度也可以直接在画布上拖框、拖角、拖圆点。</div>
+        <div class="gest-tip">基础图层的透明度在「图层」页调；大小和角度也可以直接在画布上拖框、拖角、拖圆点。</div>
       </div>
       <div id="underParams">
         <div class="cutout-row">
@@ -1723,20 +1776,21 @@ emoji-picker{
           <label>边缘羽化 <b id="underFeatherVal">10</b> px</label>
           <input type="range" id="underFeather" min="0" max="60" value="10">
         </div>
-        <div class="gest-tip">参数只作用于当前选中的蒙版图层；大小/旋转也能直接拖画布上的蓝框。</div>
+        <div class="gest-tip">参数只作用于当前选中的普通图层；大小/旋转也能直接拖画布上的蓝框。</div>
       </div>
     </div>
 
     <!-- ③ 挖空：只作用于当前选中的那一层 -->
     <div class="tab-content" data-lcontent="hole" hidden>
-      <div class="hint-box" id="holeTargetHint">当前挖空对象：上层原图</div>
+      <div class="hint-box" id="holeTargetHint">当前挖空对象：基础图层</div>
       <label class="cutout-row" style="display:flex;align-items:center;gap:8px;cursor:pointer;margin:6px 0 2px">
         <input type="checkbox" id="alphaOnlyHole" style="width:16px;height:16px;accent-color:#8b5cf6">
         <span style="font-weight:600">只看透明通道（棋盘格）</span>
       </label>
-      <div class="hint-box" id="holeHint">在上层原图上涂抹要“露出来”的地方（比如整张脸）。打开“复原笔”可以把涂掉的部分补回来。</div>
+      <div class="hint-box" id="holeHint">在选中的图层上涂抹要“露出来”的地方。打开“复原笔”可以把涂掉的部分补回来。</div>
 
-      <div class="rt-section-title">形状挖空 <span>多个形状自动合并成不规则区域</span></div>
+      <div class="rt-section-title">形状挖空 <button type="button" class="help-q" data-help="holeHelpPop" title="查看形状挖空说明" aria-label="查看形状挖空说明">?</button> <span>多个形状自动合并成不规则区域</span></div>
+      <div class="ui-help-body" id="holeHelpPop" hidden>点上面的形状按钮加一个：拖框内移动、拖角缩放、拖上方圆点旋转；多个形状会自动并成一个不规则区域，再点下面「挖空形状区域」。添加形状后不用再点开关，形状本身可以直接拖拽调整。</div>
       <div class="retouch-grid" id="holeShapeChips" style="grid-template-columns:repeat(3,1fr);margin-bottom:10px">
         <button class="rt-chip" data-hshape="square"><i>□</i>方形</button>
         <button class="rt-chip" data-hshape="rect"><i>▭</i>长方形</button>
@@ -1745,9 +1799,7 @@ emoji-picker{
         <button class="rt-chip" data-hshape="star"><i>★</i>五角星</button>
         <button class="rt-chip" data-hshape="ellipse"><i>◯</i>圆形</button>
       </div>
-      <button class="btn-ghost rt-wide" id="holeShapeToggle">✏️ 形状挖空（点一下开始摆形状）</button>
       <div id="holeShapeBox" hidden>
-        <div class="hint-box" id="holeShapeHint">点上面的形状按钮加一个：拖框内移动、拖角缩放、拖上方圆点旋转；多个形状会自动并成一个不规则区域，再点下面「挖空形状区域」。</div>
         <div class="cutout-row">
           <label>大小 <b id="holeShapeScaleVal">100</b>%</label>
           <input type="range" id="holeShapeScale" min="10" max="300" value="100">
@@ -1785,6 +1837,7 @@ emoji-picker{
     </div>
 
     <div class="sheet-actions">
+      <button class="btn-ghost" id="maskSelectAll">全选图层</button>
       <button class="btn-ghost" id="underRemove">删除选中图层</button>
       <button class="btn-primary" data-close>完成</button>
     </div>
@@ -1850,7 +1903,8 @@ emoji-picker{
     </div>
     <button class="btn-beauty" id="rtBeautyBtn" hidden>✨ 一键美化（点一下 → 涂范围 → 自动生效）</button>
 
-    <button class="btn-primary rt-wide" id="rtWhitenBtn" hidden>一键美白</button>
+    <button class="btn-primary rt-wide" id="rtWhitenBtn" hidden>全局美白（整张图）</button>
+    <button class="btn-primary rt-wide" id="rtWhitenLocalBtn" hidden>局部美白（先圈范围，只美白该区域）</button>
     <div class="hint-box" id="rtHint">👧 瘦脸：在脸侧按住，往脸中间推，推得越多越瘦。</div>
     </div>
 
@@ -2344,7 +2398,7 @@ emoji-picker{
   <div class="sheet-body">
     <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">抠图</div>
-    <div class="sheet-desc">先选一种抠图方式，再用笔刷精修。锁定蒙版层后，所有抠图操作都会写进该层。</div>
+    <div class="sheet-desc">先选一种抠图方式，再用笔刷精修。当前选中的图层就是抠图目标，所有抠图操作都会写进该层。</div>
 
     <div class="tabs cutout-main-tabs" id="cutoutTabs">
       <button class="tab active" data-mode="auto">🪪 证件照抠图</button>
@@ -2429,7 +2483,7 @@ emoji-picker{
           <button class="btn-ghost" id="pickRemoveBtn">去掉该颜色</button>
           <button class="btn-ghost" id="pickKeepBtn">只保留该颜色</button>
         </div>
-        <div id="pickTargetHint" style="font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:6px 8px;margin-top:7px;line-height:1.5">写入目标：主图</div>
+        <div id="pickTargetHint" style="font-size:11px;color:#7c3aed;background:#f5f3ff;border:1px solid #ddd6fe;border-radius:8px;padding:6px 8px;margin-top:7px;line-height:1.5">写入目标：基础图层</div>
         <div style="font-size:11px;color:#94a3b8;margin-top:5px;line-height:1.5">适合印章、纯色 Logo、单色图标。点「吸管取色」后在画布上点目标颜色；颜色容差越大，相近色一起去掉/保留。</div>
       </div>
       <div class="row-2" style="margin-top:10px">
@@ -2651,12 +2705,19 @@ const state = {
   },
   /* ★ 新增：仿制图章 */
   stamp: { size: 48, soft: 60, source: null, picking: false, history: [] },
-  /* ★ 新增：图层蒙版（换脸） */
+  /* ★ 新增：图层（换脸） */
   layers: {
     underlay: null,      // 当前选中的垫层（兼容旧代码）
-    list: [],            // 全部垫层，数组顺序 = 从下到上
+    list: [],            // 全部垫层，数组顺序 = 从上到下
     activeId: 'main',    // 'main' 或垫层 id
     selIds: [],          // 多选
+    mainUid: 'main-1',   // 基础图层内容的稳定 id（不随列表位置改变）
+    mainNo: 0,           // 垫底层不参与“图层 1/2/3”编号
+    mainBlank: false,    // 垫底层是否是透明空白层（影响涂鸦裁剪）
+    mainPad: false,      // 是否是自动创建的白色“垫底层”
+    mainVisible: true,   // 垫底层是否显示
+    order: ['main'],     // ★ 图层栈顺序（从上到下）；'main' 代表垫底层
+    layerSeq: 0,         // 图层建立序号计数器；编号不会因换层改变
     mainOpacity: 1,
     opacityScope: 'one',
     swapPick: null,
@@ -2696,7 +2757,7 @@ const state = {
     tritone: { shadow: '#2563eb', mid: '#22c55e', high: '#ef4444', shadowAmt: 50, midAmt: 50, highAmt: 50 },
     opacity: 75,
     scope: { on: false, mode: null, mask: null, tint: null, tintDirty: true, size: 90, erase: false,
-             clear: { active: false, base: null, alpha: 0 } },
+             base: null, clear: { active: false, base: null, alpha: 0 } },
     beauty: { tool: null, base: null, mask: null, blobs: [] },
   },
 };
@@ -2729,7 +2790,7 @@ function snapshot() {
     shapeScale: state.shapeScale, shapeRot: state.shapeRot,
     feather: state.feather,
     doodles: cloneDoodles(),
-    annots: (state.annots || []).map(o => ({ ...o, parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined, fill: o.fill ? { ...o.fill } : undefined })),
+    annots: (state.annots || []).map(o => ({ ...o, parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined, bParts: o.bParts ? o.bParts.map(p => ({ ...p })) : undefined, fill: o.fill ? { ...o.fill } : undefined })),
     overlays: cloneOverlays(),
     selectedId: state.selectedId,
     blankCanvas: !!state.blankCanvas,
@@ -2737,6 +2798,13 @@ function snapshot() {
       list: maskLayerList().map(u => ({ ...u })),
       underOnTop: !!state.layers.underOnTop,
       mainOpacity: state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity,
+      mainUid: state.layers.mainUid || 'main-1',
+      mainNo: state.layers.mainNo || 0,
+      mainVisible: state.layers.mainVisible !== false,
+      mainPad: !!state.layers.mainPad,
+      order: layerOrder().slice(),
+      layerSeq: state.layers.layerSeq || 0,
+      mainBlank: !!state.layers.mainBlank,
       activeId: state.layers.activeId,
       selIds: (state.layers.selIds || []).slice(),
       lockTarget: !!state.layers.lockTarget,
@@ -2759,6 +2827,8 @@ function restoreSnapshot(s) {
   const _L = state.layers || {};
   state.layers = Object.assign({
     underlay: null, list: [], activeId: 'main', selIds: [], mainOpacity: 1,
+    mainUid: 'main-1', mainNo: 0, mainVisible: true, order: ['main'], layerSeq: 0,
+    mainBlank: false, mainPad: false,
     opacityScope: 'one', swapPick: null, underOnTop: false,
     lockTarget: false, lockTargetId: null, solo: null,
     holeSize: 80, holeSoft: 70,
@@ -2814,12 +2884,15 @@ btnRedo.onclick = () => {
 };
 function blankCanvasSaveTitle() {
   if (!btnSave) return;
-  btnSave.title = '保存为图片并继续（合并当前操作，导出才下载）';
+  btnSave.title = maskLayerList().length
+    ? '保存当前图层的最后状态（不合并项目，导出才合并）'
+    : '保存为图片并继续（合并当前操作，导出才下载）';
 }
 function cloneAnnotsForDraft(list) {
   return (list || state.annots || []).map(o => ({
     ...o,
     parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined,
+    bParts: o.bParts ? o.bParts.map(p => ({ ...p })) : undefined,
     fill: o.fill ? { ...o.fill } : undefined,
   }));
 }
@@ -2870,18 +2943,67 @@ function restoreBlankCanvasDraft() {
   return true;
 }
 
-function saveAsNewOriginal() {
-  if (state.collage && state.collage.cellEdit) {
-    toast('单格编辑中不能保存整张图；先点左上角完成');
+function activeLayerCanSave() {
+  return !!(state.img && (state.layers.activeId === 'main' || activeMaskLayer()));
+}
+function saveActiveLayerState() {
+  if (state.layers.solo) endLockSolo(true);
+  const id = state.layers.activeId;
+  if (id === 'main') {
+    state.layers.baseSaved = {
+      img: cloneCanvas(state.img), imgW: state.imgW, imgH: state.imgH,
+      imgX: state.imgX, imgY: state.imgY, imgScale: state.imgScale,
+      rot: state.rot, flipH: state.flipH, flipV: state.flipV,
+      opacity: state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity,
+      blank: !!state.layers.mainBlank, white: !!state.layers.mainPad,
+    };
+    toast('已保存' + baseLayerLabel() + ' 的当前状态；导出才会合并整张图');
     return;
   }
-  if (!state.img) { toast('先上传一张图'); return; }
-  /* 把当前面板里的水印预览也当作“当前画面”一起合并 */
-  const wmDraft = wmPreview ? { ...wmPreview } : null;
-  closeAllSheets();
-  if (wmDraft) state.watermark = wmDraft;
-  const out = buildOutputCanvas(state.bg, false);
-  if (!out || !out.width || !out.height) { toast('保存失败：画布为空'); return; }
+  const u = activeMaskLayer();
+  if (!u) { toast('先选中一个图层'); return; }
+  u.saved = {
+    img: cloneCanvas(u.img), imgW: u.imgW, imgH: u.imgH,
+    mask: u.mask ? cloneCanvas(u.mask) : null,
+    x: u.x, y: u.y, w: u.w, h: u.h, rot: u.rot, flipH: u.flipH || 1, flipV: u.flipV || 1,
+    soft: u.soft, sharpen: u.sharpen, feather: u.feather,
+    opacity: u.opacity, visible: u.visible, blank: !!u.blank,
+  };
+  btnRestore.disabled = false;
+  toast('已保存 ' + layerTag(u) + ' 的当前状态；导出才会合并整张图');
+}
+function restoreActiveLayerSaved() {
+  const id = state.layers.activeId;
+  if (id === 'main' && state.layers.baseSaved) {
+    const d = state.layers.baseSaved;
+    pushHistory();
+    state.img = cloneCanvas(d.img); state.imgW = d.imgW; state.imgH = d.imgH;
+    state.imgX = d.imgX; state.imgY = d.imgY; state.imgScale = d.imgScale;
+    state.rot = d.rot; state.flipH = d.flipH; state.flipV = d.flipV;
+    state.layers.mainOpacity = d.opacity; state.layers.mainBlank = !!d.blank;
+    state.layers.mainPad = !!d.white;
+    requestRender(); toast('已恢复' + baseLayerLabel() + ' 最近一次保存');
+    return true;
+  }
+  const u = id !== 'main' ? activeMaskLayer() : null;
+  if (u && u.saved) {
+    const d = u.saved;
+    pushHistory();
+    u.img = cloneCanvas(d.img); u.imgW = d.imgW; u.imgH = d.imgH;
+    u.mask = d.mask ? cloneCanvas(d.mask) : null; u.maskVer = (u.maskVer || 0) + 1;
+    u.x = d.x; u.y = d.y; u.w = d.w; u.h = d.h; u.rot = d.rot;
+    u.flipH = d.flipH || 1; u.flipV = d.flipV || 1;
+    u.soft = d.soft; u.sharpen = d.sharpen; u.feather = d.feather;
+    u.opacity = d.opacity; u.visible = d.visible; u.blank = !!d.blank;
+    u.proc = null; u.procKey = ''; u.thumb = layerThumbSrc(u.img);
+    syncUnderlayUI(); requestRender(); toast('已恢复 ' + layerTag(u) + ' 最近一次保存');
+    return true;
+  }
+  return false;
+}
+
+function commitFlattenedOutput(out, message) {
+  if (!out || !out.width || !out.height) { toast('保存失败：画布为空'); return false; }
 
   const W = out.width, H = out.height;
   state.img = out;
@@ -2916,11 +3038,119 @@ function saveAsNewOriginal() {
   syncCanvasSize(); syncSizeRanges(); fitImage(); fitView(); syncShapeUI(); resetAiCutUi();
   if (typeof p25dInvalidate === 'function') p25dInvalidate();
   requestRender();
-  toast('已保存为图片，可继续叠加操作；点「导出」才会下载文件');
+  toast(message || '已保存为图片，可继续叠加操作；点「导出」才会下载文件');
+  return true;
+}
+
+/* ★ 保存勾选范围：勾 1 个只保存该层；勾多个把选中的普通层合并成一张新图片层；
+   全选（含垫底层）把整个项目压成一张图片。未勾选的普通层不会被误删。 */
+function mergeSelectedLayersToImage(ids) {
+  const set = new Set((ids || []).filter(id => id !== 'main'));
+  if (set.size < 2) return false;
+  const oldOrder = layerOrder();
+  const topIdx = Math.min(...[...set].map(id => oldOrder.indexOf(id)).filter(i => i >= 0));
+  /* 先按当前画面合成；只画选中的普通层，不把项目级水印/自由涂鸦混进来 */
+  const out = buildOutputCanvas('transparent', true, set, false);
+  if (!out || !out.width || !out.height) { toast('保存失败：选中图层为空'); return false; }
+
+  pushHistory();
+  deleteBoundObjectsForLayers([...set]);
+  saveHoleShapesFor(state.layers.activeId);
+  state.layers.list = maskLayerList().filter(u => !set.has(u.id));
+  state.layers.order = layerOrder().filter(id => !set.has(id));
+
+  const seq = (state.layers.layerSeq || 0) + 1;
+  state.layers.layerSeq = seq;
+  const u = {
+    id: 'mask' + (++maskSeq) + '_' + Date.now().toString(36),
+    no: seq,
+    img: out, imgW: out.width, imgH: out.height,
+    x: state.cropW / 2, y: state.cropH / 2,
+    w: state.cropW, h: state.cropH,
+    rot: 0, flipH: 1, flipV: 1, soft: 0, sharpen: 0, feather: 0, opacity: 1, visible: true,
+    blank: false, white: false, merged: true,
+    proc: null, procKey: '', mask: null, maskVer: 0, thumb: ''
+  };
+  newLayerMask(u);
+  u.thumb = layerThumbSrc(out);
+  state.layers.list.push(u);
+  const insertAt = Math.max(0, Math.min(Number.isFinite(topIdx) ? topIdx : 0, state.layers.order.length));
+  state.layers.order.splice(insertAt, 0, u.id);
+
+  const lockTargetId = state.layers.lockTargetId;
+  const lockIsBase = lockTargetId === baseLayerId();
+  const lockWasSelected = !!(state.layers.lockTarget && lockTargetId && !lockIsBase && set.has(lockTargetId));
+  state.layers.activeId = u.id;
+  state.layers.underlay = u;
+  state.layers.selIds = [u.id];
+  state.layers.swapPick = null;
+  /* 原来锁的是被合并的层，就把锁跟到新图片层；锁的是垫底层或未勾选层则保持不变 */
+  if (lockWasSelected) {
+    state.layers.lockTarget = true;
+    state.layers.lockTargetId = u.id;
+  }
+  restoreHoleShapesFor(u.id);
+  syncUnderlayUI();
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+  if (typeof syncMaskLayerList === 'function') syncMaskLayerList();
+  enterLayerTransformMode();
+  requestRender();
+  toast('已把选中的 ' + set.size + ' 个图层合并保存为一张图片图层；未勾选的图层保持原样');
+  return true;
+}
+
+function saveAsNewOriginal() {
+  if (state.collage && state.collage.cellEdit) {
+    toast('单格编辑中不能保存整张图；先点左上角完成');
+    return;
+  }
+  if (!state.img) { toast('先上传一张图'); return; }
+
+  /* 纯单图（没有普通图层）：沿用原来的合并保存 */
+  if (!maskLayerList().length) {
+    const wmDraft = wmPreview ? { ...wmPreview } : null;
+    closeAllSheets();
+    if (wmDraft) state.watermark = wmDraft;
+    commitFlattenedOutput(buildOutputCanvas(state.bg, false), '已保存为图片，可继续叠加操作；点「导出」才会下载文件');
+    return;
+  }
+
+  const order = layerOrder();
+  let chosen = (state.layers.selIds || []).filter(id => order.includes(id));
+  if (!chosen.length) {
+    const active = state.layers.activeId === 'main' ? 'main' : state.layers.activeId;
+    if (active && order.includes(active)) chosen = [active];
+  }
+  const all = order.length > 0 && order.every(id => chosen.includes(id));
+
+  closeAllSheets();
+
+  /* 勾 1 个：只保存这一层当前画面，不压平项目 */
+  if (chosen.length === 1) {
+    const id = chosen[0];
+    if (state.layers.activeId !== id) selectMaskLayer(id, false);
+    saveActiveLayerState();
+    return;
+  }
+
+  /* 全选（含垫底层）：整个项目合成一张图片 */
+  if (all) {
+    commitFlattenedOutput(buildOutputCanvas(state.bg, false), '已把整个项目合并保存为一张图片；可继续叠加编辑');
+    return;
+  }
+
+  /* 垫底层不参与“部分图层”合并，否则会出现没有底图或底图位置错乱 */
+  if (chosen.includes('main')) {
+    toast('垫底层不能只和部分图层合并：请取消垫底层勾选，或勾选全部图层后保存');
+    return;
+  }
+
+  if (chosen.length >= 2) mergeSelectedLayersToImage(chosen);
 }
 btnSave.onclick = saveAsNewOriginal;
 btnRestore.onclick = () => {
   if (state.collage && state.collage.cellEdit) { toast('单格编辑中不能复原整张图；先点左上角完成'); return; }
+  if (maskLayerList().length && restoreActiveLayerSaved()) return;
   if (!originalSnapshot) return;
   pushHistory();
   state.img = originalSnapshot.img;
@@ -3278,7 +3508,7 @@ function stickerBox(o) {
 /* ★ 文字 / 贴纸的图层绑定组：坐标按图层局部保存，渲染时换算到世界坐标 */
 function overlayBoundLayer(o) {
   if (!o || !o.boundId) return null;
-  return maskLayerList().find(u => u.id === o.boundId) || null;
+  return layerById(o.boundId);
 }
 function overlayTransform(o) {
   if (!o || !o.boundId) return { x: o ? o.x : 0, y: o ? o.y : 0, rot: (o && o.rot) || 0, k: 1, visible: true, lost: false, u: null };
@@ -3287,12 +3517,16 @@ function overlayTransform(o) {
   const sx = u.w / Math.max(1, o.baseW || u.w);
   const sy = u.h / Math.max(1, o.baseH || u.h);
   const k = Math.sqrt(Math.max(0.0001, sx * sy));
-  const lx = (o.bx || 0) * sx, ly = (o.by || 0) * sy;
+  const fh = u.flipH || 1, fv = u.flipV || 1;
+  const lx = (o.bx || 0) * sx * fh, ly = (o.by || 0) * sy * fv;
   const cos = Math.cos(u.rot || 0), sin = Math.sin(u.rot || 0);
   return {
     x: u.x + lx * cos - ly * sin,
     y: u.y + lx * sin + ly * cos,
     rot: (u.rot || 0) + (o.rot || 0),
+    layerRot: u.rot || 0,
+    objRot: o.rot || 0,
+    fh, fv,
     k, visible: u.visible !== false, lost: false, u
   };
 }
@@ -3340,6 +3574,162 @@ function unbindOverlaysForLayer(id) {
   }
   return n;
 }
+/* ★ 图形标注的图层绑定：与文字/贴纸一样跟随图层移动、缩放、旋转；
+   删除图层时连同这些对象一起清空，而不是解绑后留在画面上 */
+function clearAnnotBindingFields(o) {
+  if (!o) return;
+  delete o.targetId; delete o.bcx; delete o.bcy; delete o.bw; delete o.bh;
+  delete o.bRot; delete o.baseW; delete o.baseH;
+  delete o.bx1; delete o.by1; delete o.bx2; delete o.by2;
+  delete o.bParts;
+}
+function syncAnnotFromLocal(o, u) {
+  if (!o || !u || o.bcx == null) return;
+  const sx = u.w / Math.max(1, o.baseW || u.w);
+  const sy = u.h / Math.max(1, o.baseH || u.h);
+  const fh = u.flipH || 1, fv = u.flipV || 1;
+  const rot = u.rot || 0;
+  const cos = Math.cos(rot), sin = Math.sin(rot);
+  const lcx = (o.bcx || 0) * sx * fh, lcy = (o.bcy || 0) * sy * fv;
+  const cx = u.x + lcx * cos - lcy * sin;
+  const cy = u.y + lcx * sin + lcy * cos;
+  if (o.type === 'line' || o.type === 'arrow' || o.type === 'ruler') {
+    const lx1 = (o.bx1 || 0) * sx * fh, ly1 = (o.by1 || 0) * sy * fv;
+    const lx2 = (o.bx2 || 0) * sx * fh, ly2 = (o.by2 || 0) * sy * fv;
+    o.x1 = cx + lx1 * cos - ly1 * sin;
+    o.y1 = cy + lx1 * sin + ly1 * cos;
+    o.x2 = cx + lx2 * cos - ly2 * sin;
+    o.y2 = cy + lx2 * sin + ly2 * cos;
+    /* 端点已经跟着图层转；o.rot 只保留对象自身相对图层的旋转 */
+    o.rot = o.bRot || 0;
+  } else {
+    const w = Math.max(1, (o.bw || 0) * sx);
+    const h = Math.max(1, (o.bh || 0) * sy);
+    o.x1 = cx - w / 2; o.y1 = cy - h / 2;
+    o.x2 = cx + w / 2; o.y2 = cy + h / 2;
+    o.rot = rot + (o.bRot || 0);
+    /* 合并轮廓的每个部件也按新外框缩放并绕图层中心一起走 */
+    if (o.type === 'merge' && o.bParts) {
+      const ox = o.x1, oy = o.y1;
+      o.parts = o.bParts.map(q => ({
+        ...q,
+        x1: ox + q.x1 * w, y1: oy + q.y1 * h,
+        x2: ox + q.x2 * w, y2: oy + q.y2 * h,
+        rot: q.rot || 0,
+      }));
+    }
+  }
+}
+function bindAnnotToLayer(o, u) {
+  if (!o || !u) return false;
+  /* 重新绑定（包括同一层缩放后刷新）都按当前世界坐标换算一次局部坐标 */
+  if (o.targetId) unbindAnnot(o);
+  const box = annotBox(o);
+  const ccx = box.x + box.w / 2, ccy = box.y + box.h / 2;
+  const rot = u.rot || 0;
+  const cos = Math.cos(-rot), sin = Math.sin(-rot);
+  /* 基准就是当前图层尺寸：局部坐标与画布坐标 1:1，后续按图层 w/h 缩放 */
+  o.bcx = (ccx - u.x) * cos - (ccy - u.y) * sin;
+  o.bcy = (ccx - u.x) * sin + (ccy - u.y) * cos;
+  o.bw = box.w;
+  o.bh = box.h;
+  o.bRot = (o.rot || 0) - rot;
+  if (o.type === 'merge' && o.parts) {
+    o.bParts = o.parts.map(q => ({
+      ...q,
+      x1: box.w ? (q.x1 - box.x) / box.w : 0,
+      y1: box.h ? (q.y1 - box.y) / box.h : 0,
+      x2: box.w ? (q.x2 - box.x) / box.w : 1,
+      y2: box.h ? (q.y2 - box.y) / box.h : 1,
+    }));
+  }
+  if (o.type === 'line' || o.type === 'arrow' || o.type === 'ruler') {
+    const l1x = (o.x1 - ccx) * Math.cos(-rot) - (o.y1 - ccy) * Math.sin(-rot);
+    const l1y = (o.x1 - ccx) * Math.sin(-rot) + (o.y1 - ccy) * Math.cos(-rot);
+    const l2x = (o.x2 - ccx) * Math.cos(-rot) - (o.y2 - ccy) * Math.sin(-rot);
+    const l2y = (o.x2 - ccx) * Math.sin(-rot) + (o.y2 - ccy) * Math.cos(-rot);
+    o.bx1 = l1x; o.by1 = l1y;
+    o.bx2 = l2x; o.by2 = l2y;
+  }
+  o.targetId = u.id;
+  o.baseW = u.w; o.baseH = u.h;
+  return true;
+}
+function unbindAnnot(o) {
+  if (!o) return;
+  if (o.targetId && o.bcx != null) {
+    const u = layerById(o.targetId);
+    if (u) syncAnnotFromLocal(o, u);
+  }
+  clearAnnotBindingFields(o);
+}
+function syncBoundAnnots() {
+  for (const o of state.annots || []) {
+    if (!o || !o.targetId) continue;
+    const u = layerById(o.targetId);
+    if (!u) continue;
+    if (annotGesture && annotGesture.id === o.id) continue;
+    if (o.bcx == null) { bindAnnotToLayer(o, u); continue; }
+    syncAnnotFromLocal(o, u);
+  }
+}
+function deleteBoundObjectsForLayers(ids) {
+  const set = new Set(ids || []);
+  if (!set.size) return;
+  const keepOverlays = [];
+  let removedSelected = false;
+  for (const o of state.overlays || []) {
+    if (o.boundId && set.has(o.boundId)) {
+      if (state.selectedId === o.id) removedSelected = true;
+      continue;
+    }
+    keepOverlays.push(o);
+  }
+  state.overlays = keepOverlays;
+  if (removedSelected) {
+    state.selectedId = null;
+    if (typeof gesturePreviewId !== 'undefined') gesturePreviewId = null;
+  }
+  state.annots = (state.annots || []).filter(o => !(o.targetId && set.has(o.targetId)));
+  if (annotSelId && !state.annots.some(o => o.id === annotSelId)) annotSelId = null;
+  if (annotGesture && !state.annots.some(o => o.id === annotGesture.id)) annotGesture = null;
+  if (annotDraft && annotDraft.targetId && set.has(annotDraft.targetId)) annotDraft = null;
+  state.doodles = (state.doodles || []).filter(d => !(d.targetId && set.has(d.targetId)));
+}
+function drawBoundAnnotsOn(c, u, current) {
+  if (!c || !u || u.visible === false) return;
+  const vs = state.viewScale;
+  const map = (x, y) => out2canvas(x, y);
+  for (const o of state.annots || []) {
+    if (o.targetId !== u.id) continue;
+    drawAnnotCore(c, o, map, vs, false, u.opacity == null ? 1 : u.opacity);
+  }
+  if (current && current.targetId === u.id) drawAnnotCore(c, current, map, vs, true, u.opacity == null ? 1 : u.opacity);
+}
+function drawBoundAnnotsExport(c, u) {
+  if (!c || !u || u.visible === false) return;
+  const map = (x, y) => ({ x, y });
+  for (const o of state.annots || []) {
+    if (o.targetId !== u.id) continue;
+    drawAnnotCore(c, o, map, 1, false, u.opacity == null ? 1 : u.opacity);
+  }
+}
+/* 主图槽里绑定的涂鸦 / 文字 / 贴纸 / 图形：跟随主图的稳定 id 绘制，
+   不再因为“主图不是列表里的蒙版”而只能变成全局对象 */
+function drawMainBoundOn(c, exportMode, currentStroke, currentAnnot) {
+  const u = mainLayerProxy();
+  if (!u) return;
+  drawLayerDoodles(c, u, currentStroke, !!exportMode);
+  drawBoundOverlaysOn(c, u);
+  drawBoundAnnotsOn(c, u, currentAnnot);
+}
+function drawMainBoundExport(c) {
+  const u = mainLayerProxy();
+  if (!u) return;
+  drawLayerDoodles(c, u, null, true);
+  drawBoundOverlaysExport(c, u);
+  drawBoundAnnotsExport(c, u);
+}
 function setBoundOverlayWorldPosition(o, nx, ny) {
   const u = overlayBoundLayer(o);
   if (!u) { o.x = nx; o.y = ny; return; }
@@ -3351,10 +3741,81 @@ function setBoundOverlayWorldPosition(o, nx, ny) {
   o.by = (ox * sin + oy * cos) / Math.max(0.0001, sy);
   o.x = nx; o.y = ny;
 }
+/* ★ 文字/贴纸/涂鸦/图形的新对象默认跟随“当前选中图层”：
+   选中普通层即落到该层；选中的是垫底层时，才回退到锁定目标层。
+   这样不会出现“界面选中图层A、对象却绑到锁定图层B”的错层问题。 */
+function overlayTargetLayer() {
+  const active = activeMaskLayer();
+  if (active) return active;
+  return lockedTargetLayer();
+}
 function bindOverlayToTarget(o) {
-  const u = lockedTargetLayer();
+  const u = overlayTargetLayer();
   return u ? bindOverlayToLayer(o, u) : false;
 }
+
+/* ★ 文字/贴纸在同组内的叠放顺序：同一图层内的对象互相比较；
+   没有绑定图层的全局对象则和全局文字/贴纸互相比较。 */
+function overlayZGroup(sel) {
+  if (!sel) return [];
+  const key = sel.boundId || '';
+  return state.overlays.filter(o =>
+    (o.type === 'text' || o.type === 'sticker') && ((o.boundId || '') === key)
+  );
+}
+function moveOverlayZ(mode) {
+  const sel = state.overlays.find(o => o.id === state.selectedId && (o.type === 'text' || o.type === 'sticker'));
+  if (!sel) { toast('先在画布上选中一个贴纸或文字'); return; }
+  const group = overlayZGroup(sel);
+  const pos = group.indexOf(sel);
+  if (pos < 0) return;
+  const last = group.length - 1;
+  if (mode === 'up' && pos >= last) { toast('这个对象已经在同组最顶层'); return; }
+  if (mode === 'down' && pos <= 0) { toast('这个对象已经在同组最底层'); return; }
+  if (mode === 'front' && pos === last) { toast('这个对象已经在同组最顶层'); return; }
+  if (mode === 'back' && pos === 0) { toast('这个对象已经在同组最底层'); return; }
+
+  pushHistory();
+  const oldIndex = state.overlays.indexOf(sel);
+  state.overlays.splice(oldIndex, 1);
+  let insertAt = 0;
+  if (mode === 'up') {
+    const anchor = group[pos + 1];
+    insertAt = state.overlays.indexOf(anchor) + 1;
+  } else if (mode === 'down') {
+    const anchor = group[pos - 1];
+    insertAt = state.overlays.indexOf(anchor);
+  } else if (mode === 'front') {
+    const anchor = group[last];
+    insertAt = state.overlays.indexOf(anchor) + 1;
+  } else {
+    const anchor = group[0];
+    insertAt = state.overlays.indexOf(anchor);
+  }
+  state.overlays.splice(Math.max(0, insertAt), 0, sel);
+  syncOverlayZOrderUI();
+  requestRender();
+  const labels = { up: '上移一层', down: '下移一层', front: '置顶', back: '置底' };
+  toast('贴纸/文字已' + (labels[mode] || '调整叠放'));
+}
+function syncOverlayZOrderUI() {
+  const bars = document.querySelectorAll('.overlay-zorder');
+  const sel = state.overlays.find(o => o.id === state.selectedId && (o.type === 'text' || o.type === 'sticker'));
+  bars.forEach(bar => { bar.hidden = !sel; });
+  if (!sel) return;
+  const group = overlayZGroup(sel);
+  const pos = group.indexOf(sel);
+  const last = group.length - 1;
+  bars.forEach(bar => {
+    bar.querySelectorAll('button[data-z]').forEach(btn => {
+      const z = btn.dataset.z;
+      btn.disabled = (z === 'up' || z === 'front') ? pos >= last : pos <= 0;
+    });
+  });
+}
+document.querySelectorAll('.overlay-zorder button[data-z]').forEach(btn => {
+  btn.addEventListener('click', () => moveOverlayZ(btn.dataset.z));
+});
 function getOverlayBBox(o) {
   if (o.type === 'sticker') return stickerBox(o);
   measureCtx.font = `${o.bold ? 'bold ' : ''}${o.italic ? 'italic ' : ''}${o.size}px ${textFontFamily(o)}`;
@@ -3522,6 +3983,7 @@ function drawLayerDoodles(c, u, current, exportMode) {
   const map = exportMode ? (x, y) => ({ x, y }) : (x, y) => out2canvas(x, y);
   const center = exportMode ? { x: u.x, y: u.y } : out2canvas(u.x, u.y);
   const rot = u.rot || 0;
+  const fh = u.flipH || 1, fv = u.flipV || 1;
   const cos = Math.cos(-rot), sin = Math.sin(-rot);
   const mapLocal = (x, y) => {
     const p = map(x, y);
@@ -3544,6 +4006,7 @@ function drawLayerDoodles(c, u, current, exportMode) {
   c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
   c.translate(center.x, center.y);
   c.rotate(rot);
+  c.scale(fh, fv);
   c.imageSmoothingQuality = 'high';
   c.drawImage(layerDoodleCv, -localW / dpr / 2, -localH / dpr / 2, localW / dpr, localH / dpr);
   c.restore();
@@ -3656,7 +4119,7 @@ function drawMergeSolidPart(c, p, map) {
   }
   c.restore();
 }
-function drawMergeCore(c, o, map, k, draft) {
+function drawMergeCore(c, o, map, k, draft, alphaMul) {
   const parts = o.parts || [];
   if (!parts.length) return;
   const dpr = Math.max(1, (c.getTransform && c.getTransform().a) || 1);
@@ -3689,7 +4152,7 @@ function drawMergeCore(c, o, map, k, draft) {
   c.save();
   const soft = Math.max(0, (o.softness == null ? 0 : o.softness) * k);
   if (soft > 0.05) c.filter = 'blur(' + soft.toFixed(1) + 'px)';
-  c.globalAlpha = annotFillOpacity(fill, draft);
+  c.globalAlpha = annotFillOpacity(fill, draft) * (alphaMul == null ? 1 : alphaMul);
   c.globalCompositeOperation = 'source-over';
   c.drawImage(mergeMaskCv, 0, 0, lw, lh);
   c.restore();
@@ -3714,7 +4177,13 @@ function annotMergeShapes() {
     color: first.color || '#ef4444', width: first.width || 3, softness: first.softness == null ? (state.annot.softness || 0) : first.softness,
     fill: first.fill ? { ...first.fill } : (state.annot.fill ? { ...state.annot.fill } : undefined),
   };
+  const targetIds = shapes.map(o => o.targetId || null);
+  const sameTarget = targetIds.every(id => id && id === targetIds[0]) ? targetIds[0] : null;
   state.annots = state.annots.filter(o => !shapes.includes(o));
+  if (sameTarget) {
+    const owner = maskLayerList().find(u => u.id === sameTarget);
+    if (owner) bindAnnotToLayer(merged, owner);
+  }
   state.annots.push(merged);
   annotSelId = merged.id;
   annotGesture = null;
@@ -3725,6 +4194,10 @@ function annotMergeShapes() {
 function drawAnnotSelection(c) {
   if (state.mode !== 'annot' || state.annot.tool !== 'select') return;
   const sel = annotGetSel(); if (!sel) return;
+  if (sel.targetId) {
+    const owner = maskLayerList().find(u => u.id === sel.targetId);
+    if (!owner || owner.visible === false) return;
+  }
   const hs = annotScreenCorners(sel);
   c.save();
   c.lineWidth = 1.5;
@@ -3832,6 +4305,11 @@ function annotGestureMove(e) {
   requestRender(); syncAnnotUI();
 }
 function annotGestureEnd() {
+  const _selA = annotGetSel();
+  if (_selA && _selA.targetId) {
+    const _ownerA = maskLayerList().find(u => u.id === _selA.targetId);
+    if (_ownerA) bindAnnotToLayer(_selA, _ownerA);
+  }
   annotGesture = null;
   canvas.style.cursor = state.mode === 'annot' ? 'grab' : 'grab';
   requestRender();
@@ -3850,6 +4328,9 @@ function annotPasteClipboard() {
   o.id = 'an' + Date.now() + Math.random().toString(36).slice(2, 6);
   o.x1 += 24; o.y1 += 24; o.x2 += 24; o.y2 += 24;
   if (o.type === 'merge' && o.parts) o.parts = o.parts.map(q => ({ ...q, x1: q.x1 + 24, y1: q.y1 + 24, x2: q.x2 + 24, y2: q.y2 + 24 }));
+  clearAnnotBindingFields(o);
+  const _lockP = typeof overlayTargetLayer === 'function' ? overlayTargetLayer() : lockedTargetLayer();
+  if (_lockP) bindAnnotToLayer(o, _lockP);
   state.annots.push(o); annotSelId = o.id;
   syncAnnotUI(); requestRender();
   toast('已粘贴并选中，可继续拖动');
@@ -3918,8 +4399,9 @@ function annotShapePath(c, o, x, y, w, h, roundPx) {
     }
   }
 }
-function drawAnnotCore(c, o, map, k, draft) {
-  if (o.type === 'merge') { drawMergeCore(c, o, map, k, draft); return; }
+function drawAnnotCore(c, o, map, k, draft, alphaMul) {
+  const am = alphaMul == null ? 1 : alphaMul;
+  if (o.type === 'merge') { drawMergeCore(c, o, map, k, draft, am); return; }
   const p1 = map(o.x1, o.y1), p2 = map(o.x2, o.y2);
   const lw = Math.max(0, (o.width == null ? 3 : o.width) * k);
   const col = o.color || '#ef4444';
@@ -3927,7 +4409,7 @@ function drawAnnotCore(c, o, map, k, draft) {
   c.save();
   if (o.rot) { c.translate(sc.x, sc.y); c.rotate(o.rot); c.translate(-sc.x, -sc.y); }
   c.save();
-  c.globalAlpha = draft ? 0.72 : 1;
+  c.globalAlpha = (draft ? 0.72 : 1) * am;
   c.strokeStyle = col;
   c.fillStyle = col;
   c.lineWidth = lw;
@@ -3993,12 +4475,12 @@ function drawAnnotCore(c, o, map, k, draft) {
   const w = Math.max(1, b2.x - b1.x), h = Math.max(1, b2.y - b1.y);
   const fill = annotFillOf(o);
   if (fill.on) {
-    c.globalAlpha = annotFillOpacity(fill, draft);
+    c.globalAlpha = annotFillOpacity(fill, draft) * am;
     c.fillStyle = annotFillStyle(c, o, fill, b1.x, b1.y, b1.x + w, b1.y + h);
     annotShapePath(c, o, b1.x, b1.y, w, h, (o.round || 0) * k);
     c.fill();
   }
-  c.globalAlpha = draft ? 0.72 : 1;
+  c.globalAlpha = (draft ? 0.72 : 1) * am;
   c.strokeStyle = col;
   c.fillStyle = col;
   c.lineWidth = lw;
@@ -4010,13 +4492,19 @@ function drawAnnotCore(c, o, map, k, draft) {
 function drawAnnotsOn(c, r) {
   const vs = state.viewScale;
   const map = (x, y) => out2canvas(x, y);
-  for (const o of state.annots || []) drawAnnotCore(c, o, map, vs, false);
-  if (annotDraft) drawAnnotCore(c, annotDraft, map, vs, true);
+  for (const o of state.annots || []) {
+    if (o.targetId) continue;
+    drawAnnotCore(c, o, map, vs, false);
+  }
+  if (annotDraft && !annotDraft.targetId) drawAnnotCore(c, annotDraft, map, vs, true);
   drawAnnotSelection(c);
 }
 function drawAnnotsExport(c) {
   const map = (x, y) => ({ x, y });
-  for (const o of state.annots || []) drawAnnotCore(c, o, map, 1, false);
+  for (const o of state.annots || []) {
+    if (o.targetId) continue;
+    drawAnnotCore(c, o, map, 1, false);
+  }
 }
 
 /* 笔刷光圈（输出坐标转屏幕） */
@@ -4535,15 +5023,23 @@ function drawTextCore(c, o, k) {
     c.restore();
   }
 }
-function drawOverlayOne(c, o, vs, exportMode) {
+function drawOverlayOne(c, o, vs, exportMode, alphaMul) {
   const t = overlayTransform(o);
   if (!t.visible) return;
   const p = exportMode ? { x: t.x, y: t.y } : out2canvas(t.x, t.y);
   const sc = exportMode ? 1 : vs;
+  const am = alphaMul == null ? 1 : alphaMul;
   c.save();
-  c.globalAlpha = o.preview ? 0.92 : 1;
+  c.globalAlpha = (o.preview ? 0.92 : 1) * am;
   c.translate(p.x, p.y);
-  c.rotate(t.rot);
+  if (t.u) {
+    /* 绑定层发生翻转时，文字/表情跟着该层一起镜像，而不是留在原地 */
+    c.rotate(t.layerRot || 0);
+    c.scale(t.fh || 1, t.fv || 1);
+    c.rotate(t.objRot || 0);
+  } else {
+    c.rotate(t.rot);
+  }
   c.scale(t.k, t.k);
   if (o.type === 'sticker') {
     if (o.kind === 'image' && o.img) {
@@ -4567,7 +5063,7 @@ function drawBoundOverlaysOn(c, u) {
   for (const o of state.overlays || []) {
     if (o.boundId !== u.id) continue;
     if (gesturePreviewId && o.id === gesturePreviewId) continue;
-    drawOverlayOne(c, o, state.viewScale);
+    drawOverlayOne(c, o, state.viewScale, false, u.opacity == null ? 1 : u.opacity);
   }
 }
 function drawBoundOverlaysExport(c, u) {
@@ -4575,7 +5071,7 @@ function drawBoundOverlaysExport(c, u) {
   for (const o of state.overlays || []) {
     if (o.boundId !== u.id) continue;
     if (o.preview) continue;
-    drawOverlayOne(c, o, 1, true);
+    drawOverlayOne(c, o, 1, true, u.opacity == null ? 1 : u.opacity);
   }
 }
 function drawOverlaysOn(c, r) {
@@ -4979,6 +5475,7 @@ function render() {
   ctx.clearRect(0, 0, W, H);
   if (!state.img) return;
   syncBoundOverlays();
+  syncBoundAnnots();
 
   const vs = state.viewScale;
   const r = getCropRect();
@@ -5009,41 +5506,51 @@ function render() {
   if (alphaOnly || state.bg === 'transparent') drawChecker(rc, r.x, r.y, r.w, r.h);
   else { rc.fillStyle = state.bg; rc.fillRect(r.x, r.y, r.w, r.h); }
 
-  /* ★ 垫层图：默认在上层图之下；互换后画到上层图之上；全部图层按顺序叠加 */
-  if (!alphaOnly && !isCompare && !state.layers.underOnTop) drawUnderlayOn(rc, r, state.mode === 'doodle' ? currentStroke : null);
-
+  /* ★ 统一图层栈：order 从上到下，从数组末尾开始画，先底层后上层。
+     基础图层只是栈里的一个普通内容层，可以处在任何前后位置。 */
   const icx = r.x + r.w / 2 + state.imgX * vs;
   const icy = r.y + r.h / 2 + state.imgY * vs;
-  const alphaTarget = alphaOnly ? activeMaskLayer() : null;
-  if (alphaOnly && alphaTarget) {
-    /* 选中的是蒙版层：只看这一层的透明通道 */
-    drawMaskAlphaTarget(rc, r, alphaTarget, state.mode === 'doodle' ? currentStroke : null);
-  } else if (!alphaOnly && !isCompare && state.p25d && state.p25d.preview) {
-    /* 2.5D 预览：底图被透视/厚度替换，文字和标注照旧画在上面 */
-    const pv = p25dRender(true);
-    if (pv) {
-      rc.save();
-      rc.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
-      rc.drawImage(pv, r.x, r.y, r.w, r.h);
-      rc.restore();
-    }
+  if (!alphaOnly && !isCompare && !state.layers.solo) {
+    drawLayerStackOn(rc, r, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
   } else {
-    rc.save();
-    rc.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
-    rc.translate(icx, icy);
-    rc.rotate(state.rot * Math.PI / 180);
-    rc.scale(state.imgScale * vs * state.flipH, state.imgScale * vs * state.flipV);
-    if (isCompare) {
-      rc.drawImage(originalSnapshot.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+    const alphaTarget = alphaOnly ? (state.layers.activeId === 'main' ? mainLayerProxy() : activeMaskLayer()) : null;
+    if (alphaOnly && alphaTarget && alphaTarget.isMain) {
+      drawBaseAlphaTarget(rc, r, alphaTarget);
+    } else if (alphaOnly && alphaTarget) {
+      drawMaskAlphaTarget(rc, r, alphaTarget, state.mode === 'doodle' ? currentStroke : null);
     } else {
-      rc.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+      /* 隔离编辑/对比：保留原来的参考底图 + 工作画布 + 其他层 */
+      if (!alphaOnly && !isCompare) drawSoloMainBackground(rc);
+      if (state.p25d && state.p25d.preview) {
+        const pv = p25dRender(true);
+        if (pv) {
+          rc.save();
+          rc.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
+          rc.drawImage(pv, r.x, r.y, r.w, r.h);
+          rc.restore();
+        }
+      } else {
+        rc.save();
+        rc.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
+        rc.translate(icx, icy);
+        rc.rotate(state.rot * Math.PI / 180);
+        rc.scale(state.imgScale * vs * state.flipH, state.imgScale * vs * state.flipV);
+        if (isCompare) {
+          rc.drawImage(originalSnapshot.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+        } else {
+          rc.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+        }
+        rc.restore();
+      }
+      if (!alphaOnly && !isCompare) drawMainBoundOn(rc, false, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
+      const solo = state.layers.solo;
+      if (!alphaOnly && !isCompare) drawMaskStackOn(rc, r, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null, solo && solo.id);
     }
-    rc.restore();
   }
-
-  if (!alphaOnly && !isCompare && state.layers.underOnTop) drawUnderlayOn(rc, r, state.mode === 'doodle' ? currentStroke : null);
-  /* 隔离编辑的层被 drawUnderlayOn 跳过，它绑定的文字/贴纸要在当前编辑画布之后补画 */
-  if (!alphaOnly && !isCompare && state.layers.solo && state.layers.solo.u) drawBoundOverlaysOn(rc, state.layers.solo.u);
+  if (!alphaOnly && !isCompare && state.layers.solo && state.layers.solo.u) {
+    drawBoundOverlaysOn(rc, state.layers.solo.u);
+    drawBoundAnnotsOn(rc, state.layers.solo.u, state.mode === 'annot' ? annotDraft : null);
+  }
 
   /* ★ 圈选保留区：半透明绿色覆盖 */
   const scR = state.retouch.scope;
@@ -5472,6 +5979,7 @@ function loadImage(file) {
     state.collage = { layout: '2h', imgs: [], gap: 8, bg: '#ffffff', sel: -1, tab: 'layout', rows: 2, cols: 2, fillAll: false, cellW: 560, cellH: 560, cellPreset: 'square' };
     state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 }; state.layers.holeShapeStore = {};
     state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
+    resetMainLayerIdentity(false);
     state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
     state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
     initSizeDefaultsForImage(img.naturalWidth, img.naturalHeight);
@@ -5836,6 +6344,9 @@ function annotBegin(e) {
     color: a.color, width: a.width, softness: a.softness, round: a.round, len: a.len, unit: a.unit, ratio: a.ratio,
     fill: a.fill ? { ...a.fill } : undefined,
   };
+  /* 当前选中的普通图层就是这一笔图形的归属；选中的是垫底层时回退到锁定层 */
+  const _lockA = typeof overlayTargetLayer === 'function' ? overlayTargetLayer() : lockedTargetLayer();
+  if (_lockA) annotDraft.targetId = _lockA.id;
   requestRender();
 }
 function annotMove(e) {
@@ -5854,6 +6365,11 @@ function annotEnd() {
   const added = annotDraft;
   const addedId = added.id;
   state.annots.push(added);
+  if (added.targetId) {
+    const _owner = maskLayerList().find(u => u.id === added.targetId);
+    if (_owner) bindAnnotToLayer(added, _owner);
+    else clearAnnotBindingFields(added);
+  }
   const t = added.type;
   annotDraft = null;
   if (annotAutoHand) {
@@ -5868,13 +6384,16 @@ function annotEnd() {
   requestRender();
   toast(t === 'ruler' ? '尺子已添加，可继续画；点「完成」收起面板' : '已添加，可继续画；点「完成」收起面板');
 }
-function openBlankCanvas() {
+function openBlankCanvas(silent) {
   if (typeof closeGroupPop === 'function') closeGroupPop();
   if (state.img) pushHistory();
   const cv = document.createElement('canvas');
   cv.width = 1200; cv.height = 900;
+  /* ★ 新项目自动创建白布垫底：底部始终有一张不透明的白色“垫底层”，
+     上面的图片按图层 1、2、3…往下排；透明 PNG 的空白处会直接透出垫底层。 */
   const c = cv.getContext('2d');
-  c.fillStyle = '#ffffff'; c.fillRect(0, 0, cv.width, cv.height);
+  c.fillStyle = '#ffffff';
+  c.fillRect(0, 0, cv.width, cv.height);
   state.pdf = null; state.pdfTotal = 0; state.pdfName = '';
   /* 空白画布只是起点；点保存后仍按“合并成图片”处理，才能继续叠加操作 */
   state.blankCanvas = false; state.blankSaved = null;
@@ -5885,13 +6404,17 @@ function openBlankCanvas() {
   state.watermark.enabled = false;
   state.layers.list = []; state.layers.activeId = 'main'; state.layers.selIds = []; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null;
   state.layers.underlay = null; state.layers.mainOpacity = 1; state.layers.underOnTop = false;
+  resetMainLayerIdentity(false);
+  state.layers.mainPad = true;
   state.layers.holeShapeStore = {};
   setImage(cv, cv.width, cv.height);
   originalSnapshot = null; btnRestore.disabled = true; btnSave.disabled = true;
-  openAnnotSheet(state.annot.tool || 'line');
+  if (!silent) openAnnotSheet(state.annot.tool || 'line');
+  else { closeAllSheets(); exitMode('crop'); }
   btnSave.disabled = false;
+  if (typeof syncUnderlayUI === 'function') syncUnderlayUI();
   blankCanvasSaveTitle();
-  toast('已新建 1200×900 空白画布，可画直线、箭头、图形、尺子');
+  if (!silent) toast('已新建项目：底部自动铺好白色「垫底层」，再添加图层 1、2、3…即可');
 }
 
 canvas.addEventListener('pointerdown', e => {
@@ -5916,7 +6439,7 @@ canvas.addEventListener('pointerdown', e => {
       const lp = canvas2layerImg(target.u, p.x, p.y);
       px = Math.floor(lp.x); py = Math.floor(lp.y);
       if (px < 0 || py < 0 || px >= target.u.imgW || py >= target.u.imgH) {
-        toast('请点在锁定蒙版层可见的图片区域'); return;
+        toast('请点在当前图层可见的图片区域'); return;
       }
       srcCv = ensureLayerCanvas(target.u);
     } else {
@@ -5938,7 +6461,7 @@ canvas.addEventListener('pointerdown', e => {
     if (sw) sw.style.background = hex;
     if (tx) tx.textContent = hex;
     canvas.style.cursor = '';
-    toast('已取色 ' + hex + (target.u ? '（目标：蒙版 ' + (maskLayerList().indexOf(target.u) + 1) + '）' : '') + '；选容差后点「去掉」或「只保留」');
+    toast('已取色 ' + hex + (target.u ? '（目标：' + layerTag(target.u) + '）' : '') + '；选容差后点「去掉」或「只保留」');
     return;
   }
 
@@ -5991,7 +6514,7 @@ canvas.addEventListener('pointerdown', e => {
     canvas.setPointerCapture(e.pointerId);
     const out = canvas2out(p.x, p.y);
     const er = !!state.doodle.erase;
-    const lockLayer = typeof lockedTargetLayer === 'function' ? lockedTargetLayer() : null;
+    const lockLayer = typeof overlayTargetLayer === 'function' ? overlayTargetLayer() : (typeof lockedTargetLayer === 'function' ? lockedTargetLayer() : null);
     currentStroke = {
       points: [out], color: state.doodle.color,
       width: er ? state.doodle.eraserSize : state.doodle.width,
@@ -6114,6 +6637,8 @@ canvas.addEventListener('pointerdown', e => {
   const hit = findOverlayAt(out.x, out.y);
   if (hit) {
     state.selectedId = hit.id;
+    if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+    if (typeof syncOverlayZOrderUI === 'function') syncOverlayZOrderUI();
     beginOverlayGesture();
     startGesturePreview(hit);
     draggingOverlay = hit;
@@ -6125,7 +6650,10 @@ canvas.addEventListener('pointerdown', e => {
     return;
   }
   if (state.selectedId && !(textPreview && state.selectedId === textPreview.id)) {
-    state.selectedId = null; requestRender();
+    state.selectedId = null;
+    if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+    if (typeof syncOverlayZOrderUI === 'function') syncOverlayZOrderUI();
+    requestRender();
   }
 
   if (!isTouchDevice && pointers.size === 0 && isPlainRect()) {
@@ -6692,10 +7220,14 @@ if (flipPop && flipPop.parentElement !== document.body) document.body.appendChil
 let freeRotBaseScale = null;
 let freeRotHistPushed = false;
 function updateFlipInfo() {
-  const deg = ((state.rot % 360) + 360) % 360;
+  const u = activeMaskLayer();
+  const rot = u ? (u.rot * 180 / Math.PI) : state.rot;
+  const fh = u ? (u.flipH || 1) : state.flipH;
+  const fv = u ? (u.flipV || 1) : state.flipV;
+  const deg = ((rot % 360) + 360) % 360;
   const displayDeg = deg > 180 ? deg - 360 : deg;
-  const mirror = (state.flipH < 0 ? '水平镜像' : '') + (state.flipV < 0 ? '垂直镜像' : '');
-  $('#flipInfo').textContent = `${deg}° · ${mirror || '无镜像'}`;
+  const mirror = (fh < 0 ? '水平镜像' : '') + (fv < 0 ? '垂直镜像' : '');
+  $('#flipInfo').textContent = `${u ? maskLayerName(u) + ' · ' : ''}${deg}° · ${mirror || '无镜像'}`;
   if ($('#freeRot')) {
     if (document.activeElement !== $('#freeRot')) $('#freeRot').value = displayDeg;
     $('#freeRotVal').textContent = displayDeg + '°';
@@ -6732,37 +7264,77 @@ btnTransform.onclick = e => {
   if (flipPop.hidden) { openFlipPop(); btnTransform.classList.add('active'); }
   else closeFlipPop();
 };
+/* 复位当前选中图层：回到自然大小、居中、无旋转无镜像，不影响其他层 */
+function resetActiveLayerTransform(u) {
+  if (!u) return false;
+  const naturalW = u.imgW || u.w || 1;
+  const naturalH = u.imgH || u.h || 1;
+  let w, h;
+  if (u.blank || u.white || u.merged) {
+    w = state.cropW; h = state.cropH;
+  } else {
+    w = Math.min(state.cropW * 0.75, state.cropH * 0.9 * (naturalW / naturalH));
+    h = w * naturalH / naturalW;
+  }
+  u.x = state.cropW / 2;
+  u.y = state.cropH / 2;
+  u.w = Math.max(24, w);
+  u.h = Math.max(24, h);
+  u.rot = 0;
+  u.flipH = 1;
+  u.flipV = 1;
+  u.proc = null;
+  u.procKey = '';
+  return true;
+}
 flipPop.addEventListener('click', e => {
   const b = e.target.closest('[data-act]');
   if (!b) return;
   pushHistory();
   const act = b.dataset.act;
+  const u = activeMaskLayer();
   if (act === 'rotL' || act === 'rotR') {
-    state.rot += (act === 'rotL' ? -90 : 90);
-    /* 画框跟着转 90°，导出就是旋转后的画面，不会留白边 */
-    const t = state.cropW; state.cropW = state.cropH; state.cropH = t;
-    state.rotCropSwaps = ((state.rotCropSwaps || 0) + 1) % 2;
-    const big = Math.max(state.cropW, state.cropH);
-    if (big > 8000) { const k = 8000 / big; state.cropW = Math.round(state.cropW * k); state.cropH = Math.round(state.cropH * k); }
-    state.imgX = 0; state.imgY = 0;
-    state.imgScale = Math.max(state.imgScale, rotatedCoverScale() * 1.004);
-    fitView();
-  } else if (act === 'flipH') state.flipH *= -1;
-  else if (act === 'flipV') state.flipV *= -1;
-  else if (act === 'reset') {
-    state.rot = 0;
-    state.flipH = 1;
-    state.flipV = 1;
-    if ((state.rotCropSwaps || 0) % 2) {
+    if (u) {
+      /* 选中的是普通图层：只转这一层，不动作画框和其他层 */
+      u.rot = (u.rot || 0) + (act === 'rotL' ? -Math.PI / 2 : Math.PI / 2);
+      u.procKey = '';
+    } else {
+      state.rot += (act === 'rotL' ? -90 : 90);
+      /* 画框跟着转 90°，导出就是旋转后的画面，不会留白边 */
       const t = state.cropW; state.cropW = state.cropH; state.cropH = t;
+      state.rotCropSwaps = ((state.rotCropSwaps || 0) + 1) % 2;
+      const big = Math.max(state.cropW, state.cropH);
+      if (big > 8000) { const k = 8000 / big; state.cropW = Math.round(state.cropW * k); state.cropH = Math.round(state.cropH * k); }
+      state.imgX = 0; state.imgY = 0;
+      state.imgScale = Math.max(state.imgScale, rotatedCoverScale() * 1.004);
+      fitView();
     }
-    state.rotCropSwaps = 0;
-    state.imgX = 0;
-    state.imgY = 0;
-    state.imgScale = coverScale();
-    toast('已恢复原图角度，并回到铺满画框');
+  } else if (act === 'flipH') {
+    if (u) u.flipH = (u.flipH || 1) * -1;
+    else state.flipH *= -1;
+  } else if (act === 'flipV') {
+    if (u) u.flipV = (u.flipV || 1) * -1;
+    else state.flipV *= -1;
+  } else if (act === 'reset') {
+    if (u) {
+      resetActiveLayerTransform(u);
+      toast('已把「' + maskLayerName(u) + '」复位到自然大小并居中');
+    } else {
+      state.rot = 0;
+      state.flipH = 1;
+      state.flipV = 1;
+      if ((state.rotCropSwaps || 0) % 2) {
+        const t = state.cropW; state.cropW = state.cropH; state.cropH = t;
+      }
+      state.rotCropSwaps = 0;
+      state.imgX = 0;
+      state.imgY = 0;
+      state.imgScale = coverScale();
+      toast('已恢复原图角度，并回到铺满画框');
+    }
   }
   requestRender();
+  syncLayerValues && syncLayerValues();
   updateFlipInfo();
   if (act !== 'reset') {
     toast({
@@ -6782,11 +7354,19 @@ if ($('#freeRot')) {
   });
   $('#freeRot').addEventListener('input', e => {
     const deg = +e.target.value;
-    if (freeRotBaseScale == null) freeRotBaseScale = state.imgScale;
-    state.rot = deg;
-    state.imgScale = Math.max(freeRotBaseScale, rotatedCoverScale() * 1.004);
+    const u = activeMaskLayer();
+    if (u) {
+      /* 选中普通图层时，自由旋转只转这一层，不把画框和垫底层一起转 */
+      u.rot = deg * Math.PI / 180;
+      u.procKey = '';
+    } else {
+      if (freeRotBaseScale == null) freeRotBaseScale = state.imgScale;
+      state.rot = deg;
+      state.imgScale = Math.max(freeRotBaseScale, rotatedCoverScale() * 1.004);
+    }
     $('#freeRotVal').textContent = deg + '°';
     requestRender();
+    syncLayerValues && syncLayerValues();
     updateFlipInfo();
   });
   $('#freeRot').addEventListener('change', () => {
@@ -7168,6 +7748,7 @@ $('#cutTol').addEventListener('input', e => { $('#tolVal').textContent = e.targe
 function syncAlphaOnlyUI() {
   if ($('#alphaOnlyCut')) $('#alphaOnlyCut').checked = !!state.alphaOnly;
   if ($('#alphaOnlyHole')) $('#alphaOnlyHole').checked = !!state.alphaOnly;
+  if ($('#alphaOnlyLayer')) $('#alphaOnlyLayer').checked = !!state.alphaOnly;
 }
 function setAlphaOnly(v) {
   state.alphaOnly = !!v;
@@ -7178,6 +7759,8 @@ function setAlphaOnly(v) {
 /* ★ 取色抠图 */
 function cutoutPickTarget() {
   const u = lockedTargetLayer();
+  /* 基础图层锁定时，修图/抠图本来就写 state.img；返回 null 让它走默认整图路径 */
+  if (u && u.isMain) return { u: null, blank: false };
   return u ? { u, blank: !!u.blank } : { u: null, blank: false };
 }
 function ensureLayerCanvas(u) {
@@ -7205,13 +7788,13 @@ function syncPickTargetUI() {
   if (!el) return;
   const t = cutoutPickTarget();
   if (!t.u) {
-    el.textContent = '写入目标：主图（不改蒙版）';
+    el.textContent = '写入目标：当前基础图层（不改其他图层）';
     return;
   }
-  const idx = maskLayerList().indexOf(t.u) + 1;
+  const tag = layerTag(t.u);
   el.textContent = t.blank
-    ? '写入目标：蒙版 ' + idx + ' · 透明层，从主图取色/取源，抠出的内容写进这一层'
-    : '写入目标：蒙版 ' + idx + ' · 直接修改这一层的图像';
+    ? '写入目标：' + tag + ' · 透明层，从基础图层取色/取源，抠出的内容写进这一层'
+    : '写入目标：' + tag + ' · 直接修改这一层的图像';
 }
 function applyColorAlphaToCanvas(cv, color, tol, keep) {
   const c2 = cv.getContext('2d');
@@ -7236,7 +7819,7 @@ function pickColorMode() {
   canvas.style.cursor = 'crosshair';
   const t = cutoutPickTarget();
   toast(t.u
-    ? (t.blank ? '在画布上点颜色（从主图取源，结果写入透明蒙版层）' : '在画布上点颜色（只改锁定的蒙版层）')
+    ? (t.blank ? '在画布上点颜色（从基础图层取源，结果写入透明图层）' : '在画布上点颜色（只改当前选中的图层）')
     : '请在画布上点一下要抠掉/保留的颜色');
 }
 function applyPickColor(keep) {
@@ -7247,7 +7830,7 @@ function applyPickColor(keep) {
   const targetU = pk.targetId
     ? maskLayerList().find(u => u.id === pk.targetId) || null
     : current.u;
-  if (pk.targetId && !targetU) { toast('原来的目标蒙版已不存在'); return; }
+  if (pk.targetId && !targetU) { toast('原来的目标图层已不存在'); return; }
   ensureCanvasImage();
   pushHistory();
   const fe = +($('#cutFeather') ? $('#cutFeather').value : 0);
@@ -7286,7 +7869,7 @@ function applyPickColor(keep) {
     if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
     if (typeof syncPickTargetUI === 'function') syncPickTargetUI();
     requestRender();
-    toast((keep ? '已只保留 ' : '已去掉 ') + pk.color + ' · 已写入蒙版 ' + (maskLayerList().indexOf(targetU) + 1));
+    toast((keep ? '已只保留 ' : '已去掉 ') + pk.color + ' · 已写入 ' + layerTag(targetU));
     return;
   }
   resultCv = cloneCanvas(state.img);
@@ -7306,7 +7889,7 @@ if ($('#pickTol')) $('#pickTol').addEventListener('input', e => {
 });
 if ($('#pickRemoveBtn')) $('#pickRemoveBtn').onclick = () => applyPickColor(false);
 if ($('#pickKeepBtn')) $('#pickKeepBtn').onclick = () => applyPickColor(true);
-['#alphaOnlyCut', '#alphaOnlyHole'].forEach(id => {
+['#alphaOnlyCut', '#alphaOnlyHole', '#alphaOnlyLayer'].forEach(id => {
   const el = $(id);
   if (el) el.addEventListener('change', e => setAlphaOnly(e.target.checked));
 });
@@ -8010,9 +8593,11 @@ $('#annotBlank').onclick = () => openBlankCanvas();
 function syncDoodleLockHint() {
   const hint = $('#doodleLockHint');
   if (!hint) return;
-  const u = typeof lockedTargetLayer === 'function' ? lockedTargetLayer() : null;
+  const u = typeof overlayTargetLayer === 'function'
+    ? overlayTargetLayer()
+    : (typeof lockedTargetLayer === 'function' ? lockedTargetLayer() : null);
   hint.hidden = !u;
-  if (u) hint.textContent = '🔒 已锁定蒙版 ' + (maskLayerList().indexOf(u) + 1) + '：涂鸦只画进这一层，并跟随该层移动、旋转和缩放。';
+  if (u) hint.textContent = '🎯 当前对象写入 ' + layerTag(u) + '：涂鸦跟随这一层移动、旋转和缩放。';
 }
 function syncDoodleUI() {
   const er = !!state.doodle.erase;
@@ -8505,8 +9090,83 @@ function addStickerEmoji(emoji) {
 }
 
 const picker = $('#emojiPicker');
+/* ★ 桌面悬停 / 手机长按看大图：表情选择器在 Shadow DOM 里，用 composedPath 取按钮 */
+const emojiPeek = document.createElement('div');
+emojiPeek.id = 'emojiHoverPreview';
+emojiPeek.hidden = true;
+emojiPeek.innerHTML = '<div class="ehp-emoji"></div><div class="ehp-label"></div>';
+document.body.appendChild(emojiPeek);
+let emojiPeekTimer = null;
+let emojiLongPressed = false;
+let emojiPressStart = null;
+function emojiBtnFromEvent(e) {
+  const path = e.composedPath ? e.composedPath() : [];
+  return path.find(el => el && el.tagName === 'BUTTON' && el.classList && el.classList.contains('emoji') && el.getAttribute('role') === 'menuitem') || null;
+}
+function showEmojiPeek(btn, x, y) {
+  if (!btn) return;
+  const emoji = (btn.textContent || '').trim();
+  if (!emoji) return;
+  const label = (btn.getAttribute('title') || btn.getAttribute('aria-label') || '').split(',')[0].replace(/_/g, ' ');
+  emojiPeek.querySelector('.ehp-emoji').textContent = emoji;
+  emojiPeek.querySelector('.ehp-label').textContent = label;
+  emojiPeek.hidden = false;
+  const rect = emojiPeek.getBoundingClientRect();
+  let left = x + 18, top = y - rect.height - 14;
+  if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - rect.width - 8;
+  if (left < 8) left = 8;
+  if (top < 8) top = y + 22;
+  if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - rect.height - 8;
+  emojiPeek.style.left = left + 'px';
+  emojiPeek.style.top = top + 'px';
+}
+function hideEmojiPeek() {
+  clearTimeout(emojiPeekTimer);
+  emojiPeekTimer = null;
+  emojiPeek.hidden = true;
+}
 if (picker) {
+  picker.addEventListener('pointerover', e => {
+    if (e.pointerType === 'touch') return;
+    const btn = emojiBtnFromEvent(e);
+    if (!btn) return;
+    showEmojiPeek(btn, e.clientX, e.clientY);
+  });
+  picker.addEventListener('pointerout', e => {
+    if (e.pointerType === 'touch') return;
+    hideEmojiPeek();
+  });
+  picker.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'touch') return;
+    const btn = emojiBtnFromEvent(e);
+    if (!btn) return;
+    emojiLongPressed = false;
+    emojiPressStart = { x: e.clientX, y: e.clientY };
+    clearTimeout(emojiPeekTimer);
+    emojiPeekTimer = setTimeout(() => {
+      emojiLongPressed = true;
+      showEmojiPeek(btn, e.clientX, e.clientY);
+    }, 420);
+  });
+  picker.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'touch' || !emojiPressStart || emojiLongPressed) return;
+    if (Math.hypot(e.clientX - emojiPressStart.x, e.clientY - emojiPressStart.y) > 12) {
+      clearTimeout(emojiPeekTimer);
+      emojiPeekTimer = null;
+    }
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
+    picker.addEventListener(ev, e => {
+      if (e.pointerType === 'touch') {
+        hideEmojiPeek();
+        setTimeout(() => { emojiLongPressed = false; emojiPressStart = null; }, 260);
+      }
+    });
+  });
+  picker.addEventListener('scroll', hideEmojiPeek, true);
   picker.addEventListener('emoji-click', e => {
+    hideEmojiPeek();
+    if (emojiLongPressed) { emojiLongPressed = false; return; }
     const emoji = e.detail?.unicode;
     addStickerEmoji(emoji);
     /* 保持面板打开：可以连着加多个，手动关闭或切到别的工具时再收起 */
@@ -10293,7 +10953,7 @@ $('#stampUndo').onclick = () => {
 };
 
 /* =========================================================
-   ★ 新增：图层蒙版（挖空 + 垫层换脸）
+   ★ 新增：图层（挖空 + 垫层换脸）
 ========================================================= */
 let holeStroke = null;
 let underDrag = null;
@@ -10621,7 +11281,7 @@ async function applyHoleShapes() {
     syncHoleShapeUI();
     requestRender();
     hideLoading();
-    toast('已按 ' + hs.shapes.length + ' 个形状挖空；想再调整就点「形状挖空」重新显示形状，撤销用下面的「撤销上一笔」');
+    toast('已按 ' + hs.shapes.length + ' 个形状挖空；想再调整就点上方任一形状按钮继续添加/调整，撤销用下面的「撤销上一笔」');
   } catch (err) {
     console.error(err); hideLoading(); toast('形状挖空失败');
   }
@@ -10749,6 +11409,8 @@ function blurAlphaChannel(cv, radius, passes = 2) {
 }
 
 function underlayProc(u) {
+  /* 主图作为稳定图层参与绑定时，它的“底图”就是 state.img */
+  if (u && u.isMain) return state.img;
   const key = `${u.soft}|${u.sharpen}|${u.feather}|${u.imgW}|${u.mask ? (u.maskVer || 0) : 'x'}`;
   if (u.proc && u.procKey === key) return u.proc;
   const cv = document.createElement('canvas');
@@ -10784,12 +11446,84 @@ function underlayProc(u) {
 }
 
 function maskLayerList() { return state.layers.list || (state.layers.list = []); }
+/* ★ 统一图层栈：'main' 只是基础图层内容在栈里的标记，不再代表“主图特权”。
+   order 数组从上到下排列，包含基础图层和所有普通图层；交换只动 order，不动内容 id。 */
+function baseLayerMarker() { return 'main'; }
+function baseLayerId() { return state.layers.mainUid || 'main-1'; }
+function isBaseLayerId(id) { return id === 'main' || id === baseLayerId(); }
+function layerOrder() {
+  const L = state.layers;
+  if (!Array.isArray(L.order)) L.order = [];
+  const list = maskLayerList();
+  const valid = [];
+  const seen = new Set();
+  for (const id of L.order) {
+    if (seen.has(id)) continue;
+    if (id === 'main' || id === baseLayerId()) { if (!seen.has('main')) { valid.push('main'); seen.add('main'); seen.add(baseLayerId()); } continue; }
+    if (list.some(u => u.id === id)) { valid.push(id); seen.add(id); }
+  }
+  if (!seen.has('main')) { valid.push('main'); seen.add('main'); }
+  /* 旧项目/旧快照没有 order 时，按原列表顺序补进来，基础图层默认垫底 */
+  list.forEach(u => { if (!valid.includes(u.id)) valid.unshift(u.id); });
+  L.order = valid;
+  return valid;
+}
+function orderedLayerProxies() {
+  return layerOrder().map(id => id === 'main' ? mainLayerProxy() : layerById(id)).filter(Boolean);
+}
+/* ★ 主图也是“图层”，只是位置固定在主图槽：给它一个稳定 id，
+   这样文字/贴纸/图形/涂鸦绑定的是内容载体，而不是“蒙版 1/2/3”这种会变的序号 */
+function mainLayerProxy() {
+  if (!state.img) return null;
+  const scale = state.imgScale || 1;
+  return {
+    id: state.layers.mainUid || 'main-1',
+    no: state.layers.mainNo || 0,
+    uid: state.layers.mainUid || 'main-1',
+    isMain: true, slot: 'main', visible: state.layers.mainVisible !== false, blank: !!state.layers.mainBlank,
+    white: !!state.layers.mainPad, pad: !!state.layers.mainPad,
+    x: state.cropW / 2 + state.imgX,
+    y: state.cropH / 2 + state.imgY,
+    w: state.imgW * scale,
+    h: state.imgH * scale,
+    rot: (state.rot || 0) * Math.PI / 180,
+    flipH: state.flipH || 1, flipV: state.flipV || 1,
+    opacity: state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity,
+    img: state.img, imgW: state.imgW, imgH: state.imgH,
+    soft: 0, sharpen: 0, feather: 0, mask: null, maskVer: 0
+  };
+}
+/* 统一按稳定 id 解析图层：主图槽和蒙版栈都能命中 */
+function layerById(id) {
+  if (!id) return null;
+  if (id === 'main' || id === baseLayerId()) return mainLayerProxy();
+  return maskLayerList().find(u => u.id === id || u.uid === id) || null;
+}
+function baseLayerLabel() {
+  return state.layers.mainPad ? '垫底层' : '底图';
+}
+function layerTag(u) {
+  if (!u) return '图层';
+  if (u.isMain) return baseLayerLabel();
+  return '图层 #' + (u.no || 1);
+}
+/* 换新图 / 新空白画布时，主图内容已经是新的，稳定身份也要重新从 #1 开始 */
+function resetMainLayerIdentity(blank) {
+  state.layers.mainUid = 'main-1';
+  /* 垫底层不参与“图层 1/2/3”的编号；添加的第一张图片才是图层 1 */
+  state.layers.mainNo = 0;
+  state.layers.mainVisible = true;
+  state.layers.order = ['main'];
+  state.layers.layerSeq = 0;
+  state.layers.mainBlank = !!blank;
+  state.layers.mainPad = false;
+}
 function activeMaskLayer() {
   const l = maskLayerList();
   return l.find(u => u.id === state.layers.activeId) || null;
 }
 /* 画面预览：按从下到上的顺序画全部垫层 */
-function drawUnderlayOn(c, r, current) {
+function drawUnderlayOn(c, r, current, currentAnnot) {
   const solo = state.layers.solo;
   /* 列表从上到下 = 画面从前到后；所以要从数组末尾的底层开始画 */
   const list = maskLayerList();
@@ -10805,31 +11539,39 @@ function drawUnderlayOn(c, r, current) {
     c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
     c.translate(p.x, p.y);
     c.rotate(u.rot);
+    c.scale(u.flipH || 1, u.flipV || 1);
     c.imageSmoothingQuality = 'high';
     c.drawImage(proc, -w / 2, -h / 2, w, h);
     c.restore();
     drawLayerDoodles(c, u, current, false);
     drawBoundOverlaysOn(c, u);
-  }
-  /* ★ 隔离修图时只把原主图当作背景参考，实际编辑画布仍是锁定层 */
-  if (solo && solo.main) {
-    const p = out2canvas(state.cropW / 2 + solo.mainX, state.cropH / 2 + solo.mainY);
-    const w = solo.mainW * solo.mainScale * state.viewScale;
-    const h = solo.mainH * solo.mainScale * state.viewScale;
-    c.save();
-    c.globalAlpha = solo.mainOpacity;
-    c.translate(p.x, p.y);
-    c.rotate(solo.mainRot * Math.PI / 180);
-    c.scale(solo.mainFlipH, solo.mainFlipV);
-    c.imageSmoothingQuality = 'high';
-    c.drawImage(solo.main, -w / 2, -h / 2, w, h);
-    c.restore();
+    drawBoundAnnotsOn(c, u, currentAnnot);
   }
 }
-/* ★ 透明通道预览：选中蒙版层时只画这一层的最终 alpha（含挖空/羽化/涂鸦），
-   不再叠主图和其他层，方便直接看这一层哪里透了 */
-function drawMaskAlphaTarget(c, r, u, current) {
-  if (!u) return;
+/* 基础图层内容：在统一栈里的任意位置按原画面变换绘制 */
+function drawBaseImageOn(c, r) {
+  if (!state.img || state.layers.mainVisible === false) return;
+  if (state.p25d && state.p25d.preview) {
+    const pv = p25dRender(true);
+    if (pv) {
+      c.save();
+      c.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
+      c.drawImage(pv, r.x, r.y, r.w, r.h);
+      c.restore();
+      return;
+    }
+  }
+  const vs = state.viewScale;
+  c.save();
+  c.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
+  c.translate(r.x + r.w / 2 + state.imgX * vs, r.y + r.h / 2 + state.imgY * vs);
+  c.rotate(state.rot * Math.PI / 180);
+  c.scale(state.imgScale * vs * state.flipH, state.imgScale * vs * state.flipV);
+  c.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+  c.restore();
+}
+function drawMaskItemOn(c, u, current, currentAnnot) {
+  if (!u || u.visible === false) return;
   const proc = underlayProc(u);
   const p = out2canvas(u.x, u.y);
   const w = u.w * state.viewScale;
@@ -10838,10 +11580,82 @@ function drawMaskAlphaTarget(c, r, u, current) {
   c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
   c.translate(p.x, p.y);
   c.rotate(u.rot);
+  c.scale(u.flipH || 1, u.flipV || 1);
   c.imageSmoothingQuality = 'high';
   c.drawImage(proc, -w / 2, -h / 2, w, h);
   c.restore();
   drawLayerDoodles(c, u, current, false);
+  drawBoundOverlaysOn(c, u);
+  drawBoundAnnotsOn(c, u, currentAnnot);
+}
+/* 正常预览：完整图层栈（基础层可出现在任何位置） */
+function drawLayerStackOn(c, r, current, currentAnnot) {
+  const order = layerOrder();
+  for (let i = order.length - 1; i >= 0; i--) {
+    const id = order[i];
+    if (id === 'main') {
+      const u = mainLayerProxy();
+      if (u && u.visible !== false) {
+        drawBaseImageOn(c, r);
+        drawMainBoundOn(c, false, current, currentAnnot);
+      }
+    } else {
+      const u = maskLayerList().find(x => x.id === id);
+      if (u) drawMaskItemOn(c, u, current, currentAnnot);
+    }
+  }
+}
+/* 隔离编辑时只补画其他普通图层（当前层由工作画布绘制） */
+function drawMaskStackOn(c, r, current, currentAnnot, skipId) {
+  const order = layerOrder();
+  for (let i = order.length - 1; i >= 0; i--) {
+    const id = order[i];
+    if (id === 'main' || id === skipId) continue;
+    const u = maskLayerList().find(x => x.id === id);
+    if (u) drawMaskItemOn(c, u, current, currentAnnot);
+  }
+}
+/* 只看基础图层透明通道 */
+function drawBaseAlphaTarget(c, r, u) {
+  if (!u || u.visible === false) return;
+  drawBaseImageOn(c, r);
+  drawMainBoundOn(c, false, null, null);
+}
+function drawSoloMainBackground(c) {
+  const solo = state.layers.solo;
+  if (!solo || !solo.main) return;
+  const p = out2canvas(state.cropW / 2 + solo.mainX, state.cropH / 2 + solo.mainY);
+  const w = solo.mainW * solo.mainScale * state.viewScale;
+  const h = solo.mainH * solo.mainScale * state.viewScale;
+  c.save();
+  c.globalAlpha = solo.mainOpacity;
+  c.translate(p.x, p.y);
+  c.rotate(solo.mainRot * Math.PI / 180);
+  c.scale(solo.mainFlipH, solo.mainFlipV);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(solo.main, -w / 2, -h / 2, w, h);
+  c.restore();
+}
+/* ★ 透明通道预览：选中蒙版层时只画这一层的最终 alpha（含挖空/羽化/涂鸦），
+   不再叠主图和其他层，方便直接看这一层哪里透了 */
+function drawMaskAlphaTarget(c, r, u, current) {
+  if (!u) return;
+  const inSolo = !!(state.layers.solo && state.layers.solo.id === u.id && state.img);
+  const proc = inSolo ? state.img : underlayProc(u);
+  const p = out2canvas(u.x, u.y);
+  const w = u.w * state.viewScale;
+  const h = u.h * state.viewScale;
+  c.save();
+  c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
+  c.translate(p.x, p.y);
+  c.rotate(u.rot);
+  c.scale(u.flipH || 1, u.flipV || 1);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(proc, -w / 2, -h / 2, w, h);
+  c.restore();
+  drawLayerDoodles(c, u, current, false);
+  drawBoundOverlaysOn(c, u);
+  drawBoundAnnotsOn(c, u, current);
 }
 
 /* 导出：垫层坐标就是画布坐标，不需要再套 viewScale */
@@ -10858,29 +11672,81 @@ function drawMaskLayersExport(c) {
     c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
     c.translate(u.x, u.y);
     c.rotate(u.rot);
+    c.scale(u.flipH || 1, u.flipV || 1);
     c.imageSmoothingQuality = 'high';
     c.drawImage(proc, -u.w / 2, -u.h / 2, u.w, u.h);
     c.restore();
     drawLayerDoodles(c, u, null, true);
     drawBoundOverlaysExport(c, u);
+    drawBoundAnnotsExport(c, u);
+  }
+}
+
+/* 导出：基础图层内容 */
+function drawBaseImageExport(c) {
+  if (!state.img || state.layers.mainVisible === false) return;
+  const W = Math.round(state.cropW), H = Math.round(state.cropH);
+  c.save();
+  c.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
+  if (state.p25d && state.p25d.preview) {
+    const pv = p25dRender();
+    if (pv) { c.drawImage(pv, 0, 0, W, H); c.restore(); return; }
+  }
+  c.translate(W / 2 + state.imgX, H / 2 + state.imgY);
+  c.rotate(state.rot * Math.PI / 180);
+  c.scale(state.imgScale * state.flipH, state.imgScale * state.flipV);
+  c.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
+  c.restore();
+}
+function drawMaskItemExport(c, u) {
+  if (!u || u.visible === false) return;
+  const proc = underlayProc(u);
+  c.save();
+  c.globalAlpha = (u.opacity == null ? 1 : u.opacity);
+  c.translate(u.x, u.y);
+  c.rotate(u.rot);
+  c.scale(u.flipH || 1, u.flipV || 1);
+  c.imageSmoothingQuality = 'high';
+  c.drawImage(proc, -u.w / 2, -u.h / 2, u.w, u.h);
+  c.restore();
+  drawLayerDoodles(c, u, null, true);
+  drawBoundOverlaysExport(c, u);
+  drawBoundAnnotsExport(c, u);
+}
+/* 导出统一栈：同一个 order，基础图层按它的实际位置参与遮挡 */
+function drawLayerStackExport(c, onlyIds) {
+  const order = layerOrder();
+  for (let i = order.length - 1; i >= 0; i--) {
+    const id = order[i];
+    if (onlyIds && !onlyIds.has(id)) continue;
+    if (id === 'main') {
+      const u = mainLayerProxy();
+      if (u && u.visible !== false) { drawBaseImageExport(c); drawMainBoundExport(c); }
+    } else {
+      const u = maskLayerList().find(x => x.id === id);
+      if (u) drawMaskItemExport(c, u);
+    }
   }
 }
 
 let maskSeq = 0;
 function maskLayerName(u) {
-  const idx = maskLayerList().indexOf(u);
-  return '蒙版 ' + (idx >= 0 ? idx + 1 : 1);
+  if (!u) return '图层';
+  const idx = layerOrder().indexOf(u.isMain ? 'main' : u.id);
+  const tag = layerTag(u);
+  return idx >= 0 ? tag + '（第 ' + (idx + 1) + ' 层）' : tag;
 }
 function layerThumbSrc(img) {
   try {
     const cv = document.createElement('canvas');
     cv.width = 84; cv.height = 84;
     const c = cv.getContext('2d');
-    c.fillStyle = '#f1f5f9'; c.fillRect(0, 0, 84, 84);
+    /* ★ 透明通道必须用棋盘格背景 + PNG，不能铺白底再转 JPEG，否则缩略图会假装不透明 */
+    drawChecker(c, 0, 0, 84, 84);
     const k = Math.min(84 / img.width, 84 / img.height);
     const w = img.width * k, h = img.height * k;
     c.drawImage(img, (84 - w) / 2, (84 - h) / 2, w, h);
-    return cv.toDataURL('image/jpeg', 0.7);
+    return cv.toDataURL('image/png');
   } catch (e) { return ''; }
 }
 function newLayerMask(u) {
@@ -10906,24 +11772,44 @@ function addMaskLayer(img, opts = {}) {
 
   const list = maskLayerList();
   const n = list.length;
+  const fullCanvas = !!(opts.blank || opts.white);
   let w = Math.min(state.cropW * 0.75, state.cropH * 0.9 * (cv.width / cv.height));
   let h = w * cv.height / cv.width;
-  if (opts.blank) { w = state.cropW; h = state.cropH; }
+  if (fullCanvas) { w = state.cropW; h = state.cropH; }
+  const seq = (state.layers.layerSeq || 0) + 1;
+  state.layers.layerSeq = seq;
+  if (opts.white) {
+    const wc = cv.getContext('2d');
+    wc.fillStyle = opts.white === 'transparent' ? 'rgba(255,255,255,0)' : (typeof opts.white === 'string' ? opts.white : '#ffffff');
+    wc.fillRect(0, 0, cv.width, cv.height);
+  }
   const u = {
     id: 'mask' + (++maskSeq) + '_' + Date.now().toString(36),
+    no: seq,
     img: cv, imgW: cv.width, imgH: cv.height,
-    x: state.cropW / 2 + (n ? ((n % 3) - 1) * state.cropW * 0.035 : 0),
-    y: state.cropH / 2 + (n ? ((n % 2) ? 1 : -1) * state.cropH * 0.025 : 0),
-    w, h, rot: 0, soft: 0, sharpen: opts.blank ? 0 : 12, feather: opts.blank ? 0 : 10, opacity: 1, visible: true,
-    blank: !!opts.blank, proc: null, procKey: '', mask: null, maskVer: 0, thumb: ''
+    /* 空白/白底图层必须和画布严格对齐；普通图片层才做轻微错位，避免完全重叠 */
+    x: state.cropW / 2 + (fullCanvas || !n ? 0 : ((n % 3) - 1) * state.cropW * 0.035),
+    y: state.cropH / 2 + (fullCanvas || !n ? 0 : ((n % 2) ? 1 : -1) * state.cropH * 0.025),
+    w, h, rot: 0, flipH: 1, flipV: 1, soft: 0, sharpen: fullCanvas ? 0 : 12, feather: fullCanvas ? 0 : 10, opacity: 1, visible: true,
+    blank: !!opts.blank, white: !!opts.white, proc: null, procKey: '', mask: null, maskVer: 0, thumb: ''
   };
   newLayerMask(u);
   u.thumb = layerThumbSrc(cv);
+  /* ★ 统一图层栈：新图层入栈即排在最前面。列表顺序就是画面从前到后的顺序，
+     不再有“主图/垫层”两套位置，也不存在“蒙版只能整体在主图上或主图下” */
+  /* ★ 新图层排在已有添加层之后、基础图层之前：
+     第一个添加的图层留在最顶层，后面的图层依次向下排；换位只改变栈中位置，
+     不改图层编号，也不改绑定在图层内容上的文字/贴纸/图形/涂鸦 */
   list.push(u);
+  layerOrder();
+  state.layers.order = state.layers.order.filter(id => id !== u.id);
+  const layerBaseIdx = state.layers.order.indexOf('main');
+  if (layerBaseIdx < 0) state.layers.order.push(u.id);
+  else state.layers.order.splice(layerBaseIdx, 0, u.id);
+  state.layers.underOnTop = false;
   saveHoleShapesFor(state.layers.activeId);
-  const hadTarget = !!(state.layers.lockTarget && state.layers.lockTargetId);
   state.layers.activeId = u.id;
-  /* ★ 加新图层不偷偷改锁：否则用户再点一次“锁定”反而会解锁，之后修图会落到主图上 */
+  /* 新图层自动成为当前操作对象；不再需要手动锁定 */
   restoreHoleShapesFor(u.id);
   state.layers.underlay = u;
   state.layers.selIds = [u.id];
@@ -10937,10 +11823,8 @@ function addMaskLayer(img, opts = {}) {
   if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
   if (typeof syncPickTargetUI === 'function') syncPickTargetUI();
   requestRender();
-  if (opts.blank) { toast('已新建透明蒙版层并锁定；涂鸦、文字/贴图，或取色抠图都能写进这层'); return; }
-  toast(hadTarget
-    ? '已添加蒙版图层；原编辑目标保持不变，选中新层后点「改锁当前层」再修它'
-    : '已添加蒙版图层，可在列表里多选、调透明度，或到「挖空」页单独挖空');
+  if (opts.blank) { toast('已新建透明图层并设为当前操作层；涂鸦、文字/贴图，或取色抠图都会写进这一层'); return; }
+  toast('已添加图层，并自动设为当前操作层；之后修图、贴纸、文字、涂鸦都会写进这一层');
 }
 function setUnderlayImage(img) { addMaskLayer(img); }
 function addBlankMaskLayer() {
@@ -10949,9 +11833,21 @@ function addBlankMaskLayer() {
   cv.height = Math.max(1, Math.round(state.cropH));
   addMaskLayer(cv, { blank: true });
 }
-if ($('#underBlank')) $('#underBlank').onclick = () => {
+function addWhiteMaskLayer() {
+  const cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(state.cropW));
+  cv.height = Math.max(1, Math.round(state.cropH));
+  addMaskLayer(cv, { blank: false, white: '#ffffff' });
+}
+if ($('#addLayerBlankBtn')) $('#addLayerBlankBtn').onclick = () => {
   if (!state.img) { toast('先上传一张图'); return; }
   addBlankMaskLayer();
+  const box = $('#addLayerBox'); if (box) box.open = false;
+};
+if ($('#addLayerWhiteBtn')) $('#addLayerWhiteBtn').onclick = () => {
+  if (!state.img) { toast('先上传一张图'); return; }
+  addWhiteMaskLayer();
+  const box = $('#addLayerBox'); if (box) box.open = false;
 };
 function saveHoleShapesFor(id) {
   if (!id) return;
@@ -10993,53 +11889,54 @@ function selectMaskLayer(id, keepSel) {
 function syncMaskLayerList() {
   const box = $('#maskLayerList'); if (!box) return;
   const sel = state.layers.selIds || [];
-  const mainThumb = state.layers.solo ? layerThumbSrc(state.layers.solo.main) : (state.img ? layerThumbSrc(state.img) : '');
-  let html = `<div class="mask-row main ${state.layers.activeId === 'main' ? 'active' : ''} ${sel.includes('main') ? 'sel' : ''}" data-id="main">
-    <input type="checkbox" class="mask-check" data-id="main" ${sel.includes('main') ? 'checked' : ''}>
-    <img class="mask-thumb" src="${mainThumb}" alt="">
-    <div class="mask-row-main"><b>上层原图</b><small>主图 · 透明度 ${Math.round((state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity) * 100)}%</small></div>
-    <span class="mask-op">${Math.round((state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity) * 100)}%</span>
-  </div>`;
-  const list = maskLayerList();
-  if (!list.length) {
-    html += `<div class="mask-empty">还没有垫层。点上面的「添加蒙版图层」加一张。</div>`;
+  const stack = orderedLayerProxies();
+  let rows = '';
+  if (!stack.length) {
+    rows = `<div class="mask-empty">还没有图层。点上面的「添加图层」加图片、透明层或白底图层。</div>`;
   } else {
-    list.forEach((u, i) => {
-      html += `<div class="mask-row ${state.layers.activeId === u.id ? 'active' : ''} ${sel.includes(u.id) ? 'sel' : ''}" data-id="${u.id}">
-        <input type="checkbox" class="mask-check" data-id="${u.id}" ${sel.includes(u.id) ? 'checked' : ''}>
-        <img class="mask-thumb" src="${u.thumb || ''}" alt="">
-        <div class="mask-row-main"><b>蒙版 ${i + 1}${u.blank ? ' · 透明层' : ''}${(state.layers.lockTarget && state.layers.lockTargetId === u.id) ? ' <span class="mask-lock" title="编辑目标锁">🔒</span>' : ''}</b><small>${u.w ? Math.round(u.w) : 0}×${u.h ? Math.round(u.h) : 0} · 透明度 ${Math.round((u.opacity == null ? 1 : u.opacity) * 100)}%</small></div>
-        <span class="mask-op">${Math.round((u.opacity == null ? 1 : u.opacity) * 100)}%</span>
-        <button type="button" class="mask-mini ${state.layers.swapPick === u.id ? 'swap on' : 'swap'}" data-act="swap" title="交换位置">⇄</button>
-        <button type="button" class="mask-mini" data-act="eye" title="${u.visible === false ? '显示' : '隐藏'}">${u.visible === false ? '🙈' : '👁'}</button>
-        <button type="button" class="mask-mini del" data-act="del" title="删除">×</button>
+    stack.forEach((u, i) => {
+      const id = u.isMain ? 'main' : u.id;
+      const thumb = u.isMain
+        ? (u.img instanceof HTMLCanvasElement ? layerThumbSrc(u.img) : '')
+        : (u.thumb || '');
+      const op = u.opacity == null ? 1 : u.opacity;
+      const visible = u.visible !== false;
+      const isLocked = state.layers.lockTarget && state.layers.lockTargetId &&
+        (u.isMain ? state.layers.lockTargetId === baseLayerId() : state.layers.lockTargetId === u.id);
+      rows += `<div class="mask-row ${state.layers.activeId === id ? 'active' : ''} ${sel.includes(id) ? 'sel' : ''}" data-id="${id}">
+        <input type="checkbox" class="mask-check" data-id="${id}" ${sel.includes(id) ? 'checked' : ''}>
+        <img class="mask-thumb" src="${thumb}" alt="">
+        <div class="mask-row-main"><b>${u.isMain ? baseLayerLabel() : ('图层 #' + (u.no || 1))}${u.isMain ? (u.pad ? ' · 白布垫底' : '') : (u.white ? ' · 白底图层' : (u.blank ? ' · 透明层' : (u.merged ? ' · 合并图片' : '')))}${isLocked ? ' <span class="mask-lock" title="当前操作图层">🎯</span>' : ''}</b><small>${Math.round(u.w || 0)}×${Math.round(u.h || 0)} · 透明度 ${Math.round(op * 100)}% · 第 ${i + 1}/${stack.length} 层</small></div>
+        <span class="mask-op">${Math.round(op * 100)}%</span>
+        <button type="button" class="mask-mini ${state.layers.swapPick === id ? 'swap on' : 'swap'}" data-act="swap" title="交换前后位置">⇄</button>
+        <button type="button" class="mask-mini" data-act="eye" title="${visible ? '隐藏' : '显示'}">${visible ? '👁' : '🙈'}</button>
+        <button type="button" class="mask-mini del" data-act="del" title="删除图层">×</button>
       </div>`;
     });
   }
-  box.innerHTML = html;
-  const active = state.layers.activeId === 'main' ? null : activeMaskLayer();
-  if ($('#maskSwapTop')) {
-    $('#maskSwapTop').disabled = !active;
-    $('#maskSwapTop').textContent = active ? '⇪ 把蒙版 ' + (list.indexOf(active) + 1) + ' 与上层原图互换' : '⇪ 选中一个垫层后可互换';
+  box.innerHTML = rows;
+  if ($('#maskSelectAll')) {
+    const order = layerOrder();
+    const allChosen = order.length && order.every(id => (state.layers.selIds || []).includes(id));
+    $('#maskSelectAll').textContent = allChosen ? '取消全选' : '全选图层';
   }
+  if ($('#maskSwapTop')) $('#maskSwapTop').hidden = true;
+  const activeU = state.layers.activeId === 'main' ? mainLayerProxy() : activeMaskLayer();
   if ($('#maskOpacity')) {
-    $('#maskOpacity').value = Math.round(((active ? (active.opacity == null ? 1 : active.opacity) : (state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity)) * 100));
-    $('#maskOpacityVal').textContent = $('#maskOpacity').value + '%';
+    const val = activeU ? ((activeU.opacity == null ? 1 : activeU.opacity)) : 1;
+    $('#maskOpacity').value = Math.round(val * 100);
+    $('#maskOpacityVal').textContent = Math.round(val * 100) + '%';
   }
-  if ($('#mainOpacity')) {
-    const mo = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
-    $('#mainOpacity').value = Math.round(mo * 100);
-    $('#mainOpacityVal').textContent = Math.round(mo * 100) + '%';
-  }
+  if ($('#mainOpacityRow')) $('#mainOpacityRow').hidden = true;
+  if ($('#layerOnTop')) { $('#layerOnTop').checked = false; $('#layerOnTop').closest('label')?.setAttribute('hidden', ''); }
   document.querySelectorAll('#maskOpacityScope button').forEach(b => b.classList.toggle('active', b.dataset.scope === state.layers.opacityScope));
   syncTargetLockUI();
 }
-
-
 function syncUnderlayUI() {
   syncLayerValues();
   syncMaskLayerList();
   syncLayerTarget();
+  if ($('#layerOnTop')) $('#layerOnTop').checked = !!state.layers.underOnTop;
   const u = state.layers.underlay;
   if (!u) return;
   $('#underScale').value = Math.round(u.w / (state.cropW * 0.75) * 100);
@@ -11065,70 +11962,128 @@ function scheduleUnderlayProc() {
   }, 140);
 }
 
+/* ★ 删除基础图层：不是“主图特权”删除，而是把最下面一个普通图层提升为基础内容，
+   旧基础图层上的绑定对象随它一起清空；其他图层位置不变。 */
+function deleteBaseLayer() {
+  const list = maskLayerList();
+  if (!list.length) { toast('至少要保留一个图层；可以先添加图层再删'); return; }
+  const order = layerOrder();
+  const bottomId = [...order].reverse().find(id => id !== 'main');
+  const u = list.find(x => x.id === bottomId);
+  if (!u) return;
+  if (state.layers.solo && state.layers.solo.id === u.id) endLockSolo(true);
+  pushHistory();
+  const oldBaseId = baseLayerId();
+  const proc = underlayProc(u);
+  const bake = cloneCanvas(proc);
+  state.img = bake;
+  state.imgW = bake.width; state.imgH = bake.height;
+  state.imgScale = Math.max(0.0001, u.w / bake.width);
+  state.imgX = u.x - state.cropW / 2;
+  state.imgY = u.y - state.cropH / 2;
+  state.rot = u.rot * 180 / Math.PI;
+  state.flipH = 1; state.flipV = 1;
+  state.layers.mainOpacity = u.opacity == null ? 1 : u.opacity;
+  state.layers.mainUid = u.id;
+  state.layers.mainNo = u.no;
+  state.layers.mainBlank = !!u.blank;
+  state.layers.mainPad = !!u.white;
+  state.layers.mainVisible = true;
+  const uIdx = order.indexOf(u.id);
+  const before = order.slice(0, Math.max(0, uIdx)).filter(id => id !== 'main' && id !== u.id).length;
+  const ord2 = order.filter(id => id !== 'main' && id !== u.id);
+  ord2.splice(Math.min(before, ord2.length), 0, 'main');
+  state.layers.order = ord2;
+  state.layers.list = list.filter(x => x.id !== u.id);
+  deleteBoundObjectsForLayers([oldBaseId]);
+  if (state.layers.holeShapeStore) { delete state.layers.holeShapeStore[u.id]; delete state.layers.holeShapeStore[oldBaseId]; }
+  state.layers.activeId = 'main';
+  state.layers.selIds = ['main'];
+  state.layers.underlay = null;
+  state.layers.lockTargetId = null; state.layers.lockTarget = false;
+  state.layers.baseSaved = null;
+  state.p25d.preview = false; p25dInvalidate();
+  syncBoundOverlays(); syncBoundAnnots();
+  syncUnderlayUI(); syncLayerTarget(); requestRender();
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+  toast('基础图层已删除；' + layerTag(u) + ' 已提升为基础内容，绑定对象跟随它');
+}
 function deleteMaskLayers(ids) {
+  const baseIn = (ids || []).some(id => id === 'main' || id === baseLayerId());
+  if (baseIn) { deleteBaseLayer(); return; }
   const list = maskLayerList();
   const kill = list.filter(u => ids.includes(u.id));
-  if (!kill.length) { toast('没有选中可删除的垫层'); return; }
+  if (!kill.length) { toast('没有选中可删除的图层'); return; }
+  /* 如果正在隔离编辑要删除的层，先丢弃这次未提交的编辑，避免写回后再被删 */
+  if (state.layers.solo && ids.includes(state.layers.solo.id)) endLockSolo(false);
   pushHistory();
-  syncBoundOverlays();
-  ids.forEach(id => unbindOverlaysForLayer(id));
-  state.doodles = (state.doodles || []).filter(d => !ids.includes(d.targetId));
+  /* ★ 图层是这些文字/贴纸/图形/涂鸦的宿主：删除图层时它们一起清空，
+     不能解绑后继续留在画面上 */
+  deleteBoundObjectsForLayers(ids);
   state.layers.list = list.filter(u => !ids.includes(u.id));
+  state.layers.order = layerOrder().filter(id => id === 'main' || !ids.includes(id));
   if (state.layers.lockTargetId && ids.includes(state.layers.lockTargetId)) {
     state.layers.lockTarget = false;
     state.layers.lockTargetId = null;
   }
   state.layers.selIds = (state.layers.selIds || []).filter(id => !ids.includes(id));
   ids.forEach(id => { if (state.layers.holeShapeStore) delete state.layers.holeShapeStore[id]; });
-  if (ids.includes(state.layers.activeId)) {
-    const next = state.layers.list[state.layers.list.length - 1];
-    state.layers.activeId = next ? next.id : 'main';
+  if (ids.includes(state.layers.activeId) || !layerOrder().includes(state.layers.activeId)) {
+    const order = layerOrder();
+    state.layers.activeId = order.length ? order[order.length - 1] : 'main';
     restoreHoleShapesFor(state.layers.activeId);
   }
   state.layers.underlay = state.layers.activeId === 'main' ? null : maskLayerList().find(u => u.id === state.layers.activeId) || null;
   syncUnderlayUI();
   syncLayerTarget();
   requestRender();
-  toast('已删除 ' + kill.length + ' 个蒙版图层');
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+  toast('已删除 ' + kill.length + ' 个图层');
 }
 function swapMaskLayers(a, b) {
-  const list = maskLayerList();
-  const i = list.findIndex(u => u.id === a), j = list.findIndex(u => u.id === b);
-  if (i < 0 || j < 0 || i === j) return;
+  const first = layerOrder();
+  const i0 = first.indexOf(a), j0 = first.indexOf(b);
+  if (i0 < 0 || j0 < 0 || i0 === j0) return;
   pushHistory();
-  [list[i], list[j]] = [list[j], list[i]];
+  const order = layerOrder();
+  const i = order.indexOf(a), j = order.indexOf(b);
+  if (i < 0 || j < 0 || i === j) return;
+  /* 只交换“画面位置”；图层内容和稳定 id 不动，绑定对象自然跟着内容走 */
+  [order[i], order[j]] = [order[j], order[i]];
   state.layers.swapPick = null;
   syncUnderlayUI();
   requestRender();
-  toast('已交换图层位置');
+  toast('已交换图层前后位置');
 }
 /* ★ 选中的垫层与上层原图互换：垫层升为上层主图，原主图落成该位置的垫层 */
 function swapMaskWithMain(id) {
   const u = maskLayerList().find(x => x.id === id);
-  if (!u) { toast('先选中一个垫层'); return; }
+  if (!u) { toast('先选中一个图层'); return; }
   if (!state.img) { toast('当前没有上层原图'); return; }
+  if (state.layers.solo) endLockSolo(true);
   pushHistory();
   const list = maskLayerList();
   const idx = list.indexOf(u);
+  const oldMainUid = state.layers.mainUid || 'main-1';
+  const oldMainNo = state.layers.mainNo || 1;
+  const oldMainBlank = !!state.layers.mainBlank;
+  const selectedNo = u.no || (state.layers.layerSeq || 1);
 
   /* 把垫层当前效果（羽化/锐化/蒙版/透明度）烘焙成新主图 */
   const proc = underlayProc(u);
   const bake = document.createElement('canvas');
   bake.width = proc.width; bake.height = proc.height;
   const bc = bake.getContext('2d');
-  bc.globalAlpha = (u.opacity == null ? 1 : u.opacity);
+  /* 不把层透明度烘进像素：主图透明度继续作用在整层（含绑定对象），两者才一致 */
   bc.drawImage(proc, 0, 0);
 
-  /* 原主图（含翻转）转成垫层图，保持它原来的画面、位置、大小、角度 */
+  /* 原主图（含翻转）转成图层图，保留它原来的画面、位置、大小、角度 */
   const oldMain = state.img;
   const oldW = state.imgW, oldH = state.imgH;
   const oldScale = state.imgScale, oldRot = state.rot;
   const oldX = state.imgX, oldY = state.imgY;
   const oldOpacity = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
   const oldFlipH = state.flipH, oldFlipV = state.flipV;
-  /* 绑定对象先按当前世界坐标解绑，避免图层换成主图后找不到原层 */
-  syncBoundOverlays();
-  unbindOverlaysForLayer(u.id);
   let layerImg = oldMain;
   if (oldFlipH < 0 || oldFlipV < 0) {
     const cv = document.createElement('canvas');
@@ -11139,8 +12094,9 @@ function swapMaskWithMain(id) {
     cc.drawImage(oldMain, 0, 0, oldW, oldH);
     layerImg = cv;
   }
+  /* 原主图内容保留它自己的稳定 id；它落成图层后，绑在它上面的对象仍然跟着它 */
   const newLayer = {
-    id: 'mask' + (++maskSeq) + '_' + Date.now().toString(36),
+    id: oldMainUid, uid: oldMainUid, no: oldMainNo,
     img: layerImg, imgW: oldW, imgH: oldH,
     x: state.cropW / 2 + oldX,
     y: state.cropH / 2 + oldY,
@@ -11148,18 +12104,14 @@ function swapMaskWithMain(id) {
     rot: oldRot * Math.PI / 180,
     soft: 0, sharpen: 0, feather: 0,
     opacity: oldOpacity, visible: true,
-    proc: null, procKey: '', mask: null, maskVer: 0,
+    blank: oldMainBlank, proc: null, procKey: '', mask: null, maskVer: 0,
     thumb: ''
   };
   newLayerMask(newLayer);
   newLayer.thumb = layerThumbSrc(layerImg);
 
-  /* 选中的垫层占据原图层的位置，原主图替换到同一序号 */
+  /* 选中层内容升为主图：保留它的 id 作为新的 mainUid，绑定对象不搬家 */
   list.splice(idx, 1, newLayer);
-  /* 原目标层的锁定涂鸦还留在画布位置；互换后先转为全局涂鸦，避免凭空消失 */
-  (state.doodles || []).forEach(d => { if (d.targetId === u.id) d.targetId = null; });
-
-  /* 新主图 = 烘焙后的选中垫层 */
   state.img = bake;
   state.imgW = bake.width;
   state.imgH = bake.height;
@@ -11168,57 +12120,55 @@ function swapMaskWithMain(id) {
   state.imgY = u.y - state.cropH / 2;
   state.rot = u.rot * 180 / Math.PI;
   state.flipH = 1; state.flipV = 1;
-  state.layers.mainOpacity = 1;
+  state.layers.mainOpacity = (u.opacity == null ? 1 : u.opacity);
+  state.layers.mainUid = u.id;
+  state.layers.mainNo = selectedNo;
+  state.layers.mainBlank = !!u.blank;
+  state.layers.layerSeq = Math.max(state.layers.layerSeq || 1, selectedNo, oldMainNo);
   state.layers.activeId = 'main';
-  if (state.layers.lockTargetId === u.id) {
-    state.layers.lockTarget = false;
-    state.layers.lockTargetId = null;
-  }
   state.layers.underlay = null;
   state.layers.selIds = ['main'];
   state.layers.swapPick = null;
   state.layers.underOnTop = false;
-  state.layers.holeShapeStore = {};
+  /* 只清掉这次已经烘焙掉的主图/旧层形状记录，其他蒙版的挖空记录不能整锅端掉 */
+  if (state.layers.holeShapeStore) {
+    delete state.layers.holeShapeStore[u.id];
+    state.layers.holeShapeStore[oldMainUid] = [];
+  }
+  /* 主图本来就是默认编辑对象，不再保留“锁定主图”会话，避免进入隔离编辑时把主图备份错位 */
+  if (state.layers.lockTargetId === u.id) {
+    state.layers.lockTarget = false;
+    state.layers.lockTargetId = null;
+  }
   state.cutout.baseCanvas = null; state.cutout.cutDone = false; state.cutout.history = [];
   state.retouch.sceneBase = null; state.retouch.sceneBaseKey = null; state.retouch.sceneResult = null;
   state.p25d.preview = false;
   p25dInvalidate();
-  /* 新主图自带透明区域，清掉旧画布缓存 */
   if (state.erase && state.erase.smart) state.erase.smart = { on: false, rect: null, passes: 0 };
+  syncBoundOverlays();
+  syncBoundAnnots();
   syncUnderlayUI();
   syncLayerTarget();
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
   requestRender();
-  toast('已互换：当前选中的垫层变成上层原图，原主图变成垫层');
+  toast('已互换：原主图变成图层 #' + oldMainNo + '，当前内容成为主图 #' + selectedNo);
 }
 
-$('#maskSwapTop').addEventListener('click', () => {
+if ($('#maskSwapTop')) $('#maskSwapTop').addEventListener('click', () => {
   const u = activeMaskLayer();
-  if (!u) { toast('先在列表里选中一个垫层'); return; }
+  if (!u) { toast('先在列表里选中一个图层'); return; }
   swapMaskWithMain(u.id);
 });
-$('#maskLockTarget').addEventListener('click', () => {
-  const a = activeMaskLayer();
-  const target = lockedTargetLayer();
-  if (target) {
-    if (a && a.id !== target.id) {
-      state.layers.lockTargetId = a.id;
-      toast('编辑目标已改锁：蒙版 ' + (maskLayerList().indexOf(a) + 1));
-    } else {
-      state.layers.lockTarget = false;
-      state.layers.lockTargetId = null;
-      toast('已解锁编辑目标，修图恢复改全局主图');
-    }
-  } else if (a) {
-    state.layers.lockTarget = true;
-    state.layers.lockTargetId = a.id;
-    toast('已锁定：蒙版 ' + (maskLayerList().indexOf(a) + 1) + '。之后修图、抠图、文字、贴纸、涂鸦都跟随这一层');
-  } else {
-    toast('先在列表里选中一个垫层');
-  }
-  syncTargetLockUI();
+if ($('#layerOnTop')) $('#layerOnTop').addEventListener('change', e => {
+  state.layers.underOnTop = !!e.target.checked;
+  requestRender();
+  toast(state.layers.underOnTop
+    ? '蒙版层已位于主图之上；透明区域会露出下面的图层'
+    : '蒙版层已放到主图下面；需要在上层图挖洞或降低主图透明度才能看见');
 });
+/* 锁定按钮已取消：当前选中的图层自动成为操作目标 */
 $('#bindSelectedOverlay').addEventListener('click', () => {
-  const u = lockedTargetLayer();
+  const u = typeof overlayTargetLayer === 'function' ? overlayTargetLayer() : lockedTargetLayer();
   const o = state.overlays.find(x => x.id === state.selectedId && (x.type === 'text' || x.type === 'sticker'));
   if (!o) { toast('先在画布上选中文字或贴纸'); return; }
   if (!u) {
@@ -11229,7 +12179,7 @@ $('#bindSelectedOverlay').addEventListener('click', () => {
       syncTargetLockUI();
       requestRender();
       toast('已解除绑定，文字/贴纸恢复为全局对象');
-    } else toast('先锁定一个蒙版层，再绑定文字或贴纸');
+    } else toast('先选中一个普通图层，再绑定文字或贴纸');
     return;
   }
   pushHistory();
@@ -11238,7 +12188,7 @@ $('#bindSelectedOverlay').addEventListener('click', () => {
     toast('已解除绑定，文字/贴纸恢复为全局对象');
   } else {
     bindOverlayToLayer(o, u);
-    toast('已绑定到蒙版 ' + (maskLayerList().indexOf(u) + 1));
+    toast('已绑定到 ' + layerTag(u));
   }
   syncBoundOverlays();
   syncTargetLockUI();
@@ -11249,11 +12199,10 @@ $('#cellEditBadge').addEventListener('click', () => {
 });
 $('#targetLockBadge').addEventListener('click', () => {
   if (state.layers.solo) closeSheet(state.layers.solo.sheet);
-  state.layers.lockTarget = false;
-  state.layers.lockTargetId = null;
-  syncTargetLockUI();
-  toast('已解锁编辑目标');
+  openSheet('#layerSheet');
 });
+/* ★ 内部仍保留 target 字段给修图/抠图等工具使用，但不再需要用户手动锁定；
+   当前选中的图层会自动成为操作目标。 */
 /* ★ 修图目标锁：锁的是图层，不是某一个工具。
    进入修图工具时，把锁定层临时当作主画布，退出时写回该层。
    这样修图工具箱里的所有操作（腮红、美白、瘦脸、祛痘、场景滤镜、2.5D）
@@ -11272,85 +12221,119 @@ function canvasFingerprint(cv) {
 }
 function lockedTargetLayer() {
   if (!state.layers || !state.layers.lockTarget || !state.layers.lockTargetId) return null;
-  return maskLayerList().find(u => u.id === state.layers.lockTargetId) || null;
+  return layerById(state.layers.lockTargetId);
+}
+let targetHintTimer = null;
+let targetHintShownFor = null;
+function showTargetHintThenHide(tail) {
+  if (!tail) return;
+  clearTimeout(targetHintTimer);
+  tail.hidden = false;
+  tail.style.opacity = '1';
+  targetHintTimer = setTimeout(() => {
+    tail.style.opacity = '0';
+    setTimeout(() => { tail.hidden = true; }, 260);
+  }, 3000);
 }
 function syncTargetLockUI() {
   const badge = $('#targetLockBadge');
   const name = $('#targetLockName');
-  const btn = $('#maskLockTarget');
   const bar = $('#rtLockBar');
+  /* ★ 不再需要手动锁定：当前选中的图层就是所有工具的操作目标。
+     这里把内部 target 自动同步到 active，保留旧变量以兼容各工具。 */
+  if (state.img && state.layers.activeId) {
+    const active = layerById(state.layers.activeId);
+    if (active) {
+      state.layers.lockTarget = true;
+      state.layers.lockTargetId = active.isMain ? baseLayerId() : active.id;
+    }
+  }
   const u = lockedTargetLayer();
   if (state.layers.lockTarget && !u) {
     state.layers.lockTarget = false;
     state.layers.lockTargetId = null;
   }
   const on = !!(state.layers.lockTarget && u);
-  const idx = u ? maskLayerList().indexOf(u) + 1 : 0;
+  if (!on) targetHintShownFor = null;
+  const tag = u ? layerTag(u) : '';
   const solo = !!state.layers.solo;
   if (typeof syncDoodleLockHint === 'function') syncDoodleLockHint();
   if (badge) {
     badge.hidden = !on;
     badge.classList.toggle('solo', solo);
-    if (name) name.textContent = on ? '编辑目标：蒙版 ' + idx : '编辑目标';
+    if (name) name.textContent = on ? '当前图层：' + tag : '当前图层';
     const tail = badge.querySelector('i');
     const bindCount = on ? state.overlays.filter(o => o.boundId === state.layers.lockTargetId).length : 0;
-    if (tail) tail.textContent = solo ? '正在单独修图 · 点此解锁' : (bindCount ? bindCount + ' 个绑定对象 · 点此解锁' : '点此解锁');
-  }
-  if (btn) {
-    const a = activeMaskLayer();
-    if (on) {
-      if (a && a.id !== state.layers.lockTargetId) {
-        btn.textContent = '🔒 已锁定蒙版 ' + idx + ' · 改锁当前层';
-        btn.disabled = false;
-      } else {
-        btn.textContent = '🔒 已锁定蒙版 ' + idx + ' · 点此解锁';
-        btn.disabled = false;
+    if (tail) {
+      tail.textContent = solo
+        ? '单独修图中 · 点此换层'
+        : (bindCount ? bindCount + ' 个绑定对象 · 点此换层' : '选中即操作 · 点此换层');
+      /* ★ 换层时才提示 3 秒，之后只留「当前图层：…」，避免一直占着画面 */
+      if (on && state.layers.lockTargetId !== targetHintShownFor) {
+        targetHintShownFor = state.layers.lockTargetId;
+        showTargetHintThenHide(tail);
       }
-      btn.classList.add('is-locked');
-    } else {
-      btn.textContent = '🔓 锁定当前层为编辑目标';
-      btn.disabled = !a;
-      btn.classList.remove('is-locked');
     }
   }
   document.querySelectorAll('#maskLayerList .mask-row').forEach(row => {
     row.classList.toggle('locked', on && row.dataset.id === state.layers.lockTargetId);
   });
   const bindBtn = $('#bindSelectedOverlay');
+  const ovTarget = typeof overlayTargetLayer === 'function' ? overlayTargetLayer() : lockedTargetLayer();
+  const ovTag = ovTarget ? layerTag(ovTarget) : '';
   if (bindBtn) {
     const selO = state.overlays.find(o => o.id === state.selectedId && (o.type === 'text' || o.type === 'sticker'));
-    bindBtn.hidden = !(selO && (on || selO.boundId));
-    if (selO && on) {
-      const isBound = selO.boundId === state.layers.lockTargetId;
-      bindBtn.textContent = isBound ? '🪢 解除选中对象的层绑定' : '🪢 把选中文字/贴纸绑到蒙版 ' + idx;
+    bindBtn.hidden = !(selO && (ovTarget || selO.boundId));
+    if (selO && ovTarget) {
+      const isBound = selO.boundId === ovTarget.id;
+      bindBtn.textContent = isBound ? '🪢 解除选中对象的层绑定' : '🪢 把选中文字/贴纸绑到 ' + ovTag;
     } else if (selO && selO.boundId) {
       bindBtn.textContent = '🪢 解除选中对象的层绑定';
     }
   }
   const textHint = $('#textBindHint'), stickerHint = $('#stickerBindHint');
   if (textHint) {
-    textHint.hidden = !on;
-    if (on) textHint.textContent = '🔒 本次文字会自动绑定到蒙版 ' + idx + '，跟着该层移动、旋转和缩放。';
+    textHint.hidden = !ovTarget;
+    if (ovTarget) textHint.textContent = '🎯 本次文字会写入 ' + ovTag + '，跟着该层移动、旋转和缩放。';
   }
   if (stickerHint) {
-    stickerHint.hidden = !on;
-    if (on) stickerHint.textContent = '🔒 本次贴纸会自动绑定到蒙版 ' + idx + '，跟着该层移动、旋转和缩放。';
+    stickerHint.hidden = !ovTarget;
+    if (ovTarget) stickerHint.textContent = '🎯 本次贴纸会写入 ' + ovTag + '，跟着该层移动、旋转和缩放。';
   }
   if (bar) {
     bar.hidden = !on;
     if (on) {
-      bar.classList.toggle('warn', !solo);
+      bar.classList.remove('warn');
       bar.textContent = solo
-        ? '🔒 正在单独修图：蒙版 ' + idx + '。这里的修图、抠图、滤镜、2.5D 都只写入这一层，关闭面板时自动写回。'
-        : '🔒 已锁定编辑目标：蒙版 ' + idx + '。打开修图/抠图工具后，所有操作只作用于这一层。';
+        ? '🎯 正在单独处理：' + tag + '。修图、抠图、滤镜、2.5D 都只写入这一层，关闭面板时自动写回。'
+        : '🎯 当前操作图层：' + tag + '。打开修图/抠图工具后，所有操作只作用于这一层。';
     }
   }
   if (typeof syncPickTargetUI === 'function') syncPickTargetUI();
+  if (typeof syncOverlayZOrderUI === 'function') syncOverlayZOrderUI();
 }
+/* ★ 小问号说明：点开才展开，不占常态版面 */
+document.addEventListener('click', e => {
+  const q = e.target && e.target.closest ? e.target.closest('.help-q') : null;
+  if (q) {
+    e.preventDefault();
+    e.stopPropagation();
+    const body = q.dataset.help ? $('#' + q.dataset.help) : null;
+    if (!body) return;
+    const wasOpen = !body.hidden;
+    document.querySelectorAll('.ui-help-body').forEach(x => { x.hidden = true; });
+    body.hidden = wasOpen;
+    return;
+  }
+  if (!e.target.closest || !e.target.closest('.ui-help-body')) {
+    document.querySelectorAll('.ui-help-body').forEach(x => { x.hidden = true; });
+  }
+});
 function startLockSolo(sheet) {
   if (!state.layers.lockTarget || !state.layers.lockTargetId) return false;
   const u = lockedTargetLayer();
-  if (!u || !state.img) return false;
+  /* 主图本来就是默认编辑对象，不需要套“隔离编辑”；否则写回时会找不到列表对象 */
+  if (!u || u.isMain || !state.img) return false;
   const sheetSel = sheet || '#retouchSheet';
   if (state.layers.solo) {
     const old = state.layers.solo;
@@ -11398,11 +12381,12 @@ function startLockSolo(sheet) {
   s.beforeSnapshot = snapshot();
   let work;
   if (s.blankSource) {
-    /* 透明层本身没有像素：编辑时先用主图铺满整层，关闭面板后再写回这一层 */
+    /* ★ 透明层本身没有像素：除抠图需要源图外，不要在编辑画布上铺主图，
+       否则一进去水印/修图就会被整张主图填满，写回后透明层变成不透明层 */
     work = document.createElement('canvas');
     work.width = Math.max(1, Math.round(u.imgW || state.cropW));
     work.height = Math.max(1, Math.round(u.imgH || state.cropH));
-    work.getContext('2d').drawImage(state.img, 0, 0, work.width, work.height);
+    if (sheetSel === '#cutoutSheet') work.getContext('2d').drawImage(state.img, 0, 0, work.width, work.height);
   } else {
     work = cloneCanvas(u.img);
   }
@@ -11417,7 +12401,9 @@ function startLockSolo(sheet) {
   state.imgX = u.x - state.cropW / 2;
   state.imgY = u.y - state.cropH / 2;
   state.rot = u.rot * 180 / Math.PI;
-  state.flipH = 1; state.flipV = 1;
+  /* ★ 隔离编辑也保持该层自己的镜像方向：否则翻转过的层一进修图面板就会“弹回”未翻转状态 */
+  state.flipH = u.flipH || 1;
+  state.flipV = u.flipV || 1;
   state.layers.mainOpacity = 1;
   state.cutout.baseCanvas = cloneCanvas(work);
   state.cutout.history = [];
@@ -11503,7 +12489,7 @@ function endLockSolo(commit) {
   if (typeof syncUnderlayUI === 'function') syncUnderlayUI();
   syncTargetLockUI();
   requestRender();
-  if (edited && u) toast('修图已写回蒙版 ' + (maskLayerList().indexOf(u) + 1));
+  if (edited && u) toast('修图已写回 ' + layerTag(u));
 }
 function syncMaskOpacityLabels() {
   const list = maskLayerList();
@@ -11520,14 +12506,14 @@ function syncMaskOpacityLabels() {
     if (small) small.textContent = small.textContent.replace(/透明度 \d+%/g, '透明度 ' + Math.round(val * 100) + '%');
   });
 }
-$('#underUpload').onclick = () => $('#underFileInput').click();
+$('#addLayerImageBtn').onclick = () => $('#underFileInput').click();
 $('#underFileInput').onchange = e => {
   const f = e.target.files[0];
   if (!f) return;
   const url = URL.createObjectURL(f);
   const img = new Image();
   img.onload = () => { setUnderlayImage(img); URL.revokeObjectURL(url); };
-  img.onerror = () => { URL.revokeObjectURL(url); toast('垫层图片加载失败'); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('图层图片加载失败'); };
   img.src = url;
   e.target.value = '';
 };
@@ -11540,12 +12526,23 @@ $('#loadUnderUrl').onclick = () => {
   img.onerror = () => toast('图片加载失败（远程图需允许跨域）');
   img.src = url;
 };
+$('#maskSelectAll').onclick = () => {
+  const order = layerOrder();
+  const allChosen = order.length && order.every(id => (state.layers.selIds || []).includes(id));
+  state.layers.selIds = allChosen
+    ? (state.layers.activeId && order.includes(state.layers.activeId) ? [state.layers.activeId] : [order[0]])
+    : order.slice();
+  syncMaskLayerList();
+  requestRender();
+  toast(allChosen ? '已取消全选，只保留当前图层' : '已全选 ' + order.length + ' 个图层；保存时会按勾选范围合并');
+};
 $('#underRemove').onclick = () => {
-  const ids = state.layers.selIds && state.layers.selIds.length ? state.layers.selIds.filter(id => id !== 'main') : [];
+  const ids = state.layers.selIds && state.layers.selIds.length ? state.layers.selIds.slice() : [];
   if (!ids.length) {
-    const a = activeMaskLayer();
+    const a = state.layers.activeId === 'main' ? null : activeMaskLayer();
     if (a) deleteMaskLayers([a.id]);
-    else toast('请先在列表里点选要删除的蒙版图层');
+    else if (state.layers.activeId === 'main') deleteBaseLayer();
+    else toast('请先在列表里点选要删除的图层');
     return;
   }
   deleteMaskLayers(ids);
@@ -11570,6 +12567,7 @@ $('#maskLayerList').addEventListener('click', e => {
     state.layers.underlay = id === 'main' ? null : maskLayerList().find(u => u.id === id) || null;
     syncUnderlayUI();
     syncLayerTarget();
+    if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
     if (typeof syncHoleShapeUI === 'function') syncHoleShapeUI();
     if (id !== 'main') enterLayerTransformMode();
     requestRender();
@@ -11577,11 +12575,14 @@ $('#maskLayerList').addEventListener('click', e => {
   }
   if (act) {
     e.stopPropagation();
-    if (act.dataset.act === 'del') { if (id !== 'main') deleteMaskLayers([id]); return; }
+    if (act.dataset.act === 'del') { deleteMaskLayers([id]); return; }
     if (act.dataset.act === 'eye') {
-      const u = maskLayerList().find(x => x.id === id);
-      if (u) { u.visible = u.visible === false; u.procKey = ''; syncUnderlayUI(); requestRender(); }
-      return;
+      if (id === 'main') { state.layers.mainVisible = state.layers.mainVisible === false; }
+      else {
+        const u = maskLayerList().find(x => x.id === id);
+        if (u) { u.visible = u.visible === false; u.procKey = ''; }
+      }
+      syncUnderlayUI(); requestRender(); return;
     }
     if (act.dataset.act === 'swap') {
       if (state.layers.swapPick && state.layers.swapPick !== id) swapMaskLayers(state.layers.swapPick, id);
@@ -11597,7 +12598,6 @@ $('#maskLayerList').addEventListener('click', e => {
     if (id === state.layers.swapPick) {
       state.layers.swapPick = null; syncMaskLayerList(); toast('已取消排序'); return;
     }
-    if (id === 'main') { swapMaskWithMain(state.layers.swapPick); return; }
     swapMaskLayers(state.layers.swapPick, id);
     return;
   }
@@ -11627,13 +12627,15 @@ $('#maskOpacityScope').addEventListener('click', e => {
   state.layers.opacityScope = b.dataset.scope;
   document.querySelectorAll('#maskOpacityScope button').forEach(x => x.classList.toggle('active', x === b));
 });
-$('#mainOpacity').addEventListener('input', e => {
-  state.layers.mainOpacity = +e.target.value / 100;
-  $('#mainOpacityVal').textContent = e.target.value + '%';
-  syncMaskOpacityLabels();
-  requestRender();
-});
-$('#mainOpacity').addEventListener('change', () => syncUnderlayUI());
+if ($('#mainOpacity')) {
+  $('#mainOpacity').addEventListener('input', e => {
+    state.layers.mainOpacity = +e.target.value / 100;
+    $('#mainOpacityVal').textContent = e.target.value + '%';
+    syncMaskOpacityLabels();
+    requestRender();
+  });
+  $('#mainOpacity').addEventListener('change', () => syncUnderlayUI());
+}
 $('#underScale').addEventListener('input', e => {
   const u = activeMaskLayer();
   if (!u) return;
@@ -11714,7 +12716,7 @@ $('#holeFeatherBtn').onclick = async () => {
       u.maskVer = (u.maskVer || 0) + 1;
       u.procKey = '';
       requestRender();
-      toast('垫层边缘已羽化');
+      toast('图层边缘已羽化');
     } catch (err) { console.error(err); toast('羽化失败'); }
     hideLoading();
     return;
@@ -12002,8 +13004,10 @@ function out2under(ox, oy) {
   if (!u) return null;
   const dx = ox - u.x, dy = oy - u.y;
   const cos = Math.cos(u.rot), sin = Math.sin(u.rot);
-  const rx = dx * cos + dy * sin;
-  const ry = -dx * sin + dy * cos;
+  /* ★ 图层翻转后，点击位置要按镜像方向反算，否则挖空/复原笔会画到左右相反的位置 */
+  const fh = u.flipH || 1, fv = u.flipV || 1;
+  const rx = (dx * cos + dy * sin) * fh;
+  const ry = (-dx * sin + dy * cos) * fv;
   return { x: rx * (u.imgW / u.w) + u.imgW / 2, y: ry * (u.imgH / u.h) + u.imgH / 2 };
 }
 function paintHoleUnderAt(ox, oy, restore) {
@@ -12095,7 +13099,7 @@ function drawLayerFrames(c) {
   c.save();
   c.font = '600 11px -apple-system, sans-serif';
   c.fillStyle = 'rgba(2,6,23,.72)';
-  const txt = f.top ? '上层图' : maskLayerName(activeMaskLayer());
+  const txt = f.top ? baseLayerLabel() : maskLayerName(activeMaskLayer());
   const tw = c.measureText(txt).width;
   c.fillRect(lp.x - 2, lp.y - 20, tw + 10, 16);
   c.fillStyle = '#7dd3fc';
@@ -12186,19 +13190,15 @@ function syncLayerTarget() {
   const isTop = state.layers.activeId === 'main';
   if ($('#topLayerCtrls')) $('#topLayerCtrls').hidden = !isTop;
   if ($('#underParams')) $('#underParams').hidden = isTop;
-  if ($('#maskParamTarget')) $('#maskParamTarget').textContent = isTop ? '当前对象：上层原图' : '当前对象：' + maskLayerName(activeMaskLayer());
+  if ($('#maskParamTarget')) $('#maskParamTarget').textContent = isTop ? '当前对象：' + baseLayerLabel() : '当前对象：' + maskLayerName(activeMaskLayer());
   const u = activeMaskLayer();
   if ($('#holeTargetHint')) {
     $('#holeTargetHint').textContent = isTop
-      ? '当前挖空对象：上层原图；挖出的洞会露出下面的垫层。'
-      : '当前挖空对象：' + maskLayerName(u) + '；只影响这一层，其他蒙版层不会被挖。';
+      ? '当前挖空对象：' + baseLayerLabel() + '；挖出的洞会露出它下面的图层。'
+      : '当前挖空对象：' + maskLayerName(u) + '；只影响这一层。';
   }
   if ($('#holeHint')) {
-    $('#holeHint').textContent = isTop
-      ? '在上层原图上涂抹要“露出来”的地方（比如整张脸）。打开“复原笔”可以把涂掉的部分补回来。'
-      : (state.layers.underOnTop
-          ? '当前垫层盖在最上面：涂抹会把这一层擦出洞，露出下面的图。'
-          : '当前垫层在上层图下面：先在上层原图挖洞，或把「上层原图透明度」调低，才能看见这层的洞。');
+    $('#holeHint').textContent = '在选中的图层上涂抹要“露出来”的地方。打开“复原笔”可以把涂掉的部分补回来。';
   }
   syncLayerValues();
 }
@@ -12224,7 +13224,7 @@ const RT_HINT = {
   eye: '👁 大眼：点「一键美化」后直接在眼睛上涂一圈，松手自动放大；之后可调强度与透明度。',
   blush: '🌸 腮红：点脸颊位置，可多点几下加深，颜色可换。',
   lip: '💄 口红：点「一键美化」后涂出嘴唇，松手自动上色，再调色泽与透明度。',
-  whiten: '💡 美白：点下面「一键美白」按钮，力度由强度滑块决定。',
+  whiten: '💡 美白：全局美白直接作用整张图；局部美白先圈出范围，松手只美白圈内区域。',
   heal: '🩹 祛痘：笔刷调到比痘印稍大，点一下痘印就融合掉。',
   scope: '⭕ 圈范围：涂出想变透明的区域，松手即生效；拖动「圈选区域不透明度」可调强度，做到局部挖空。',
 };
@@ -12300,8 +13300,9 @@ function pushRetouchHistory() {
 function endScopeSession() {
   clearTimeout(scopeTimer); scopeTimer = null;
   const sc = state.retouch.scope;
-  if (!sc.on && sc.mode === null && !sc.clear.active) { resetScopeMask(); return; }
+  if (!sc.on && sc.mode === null && !sc.clear.active) { sc.base = null; resetScopeMask(); return; }
   sc.on = false; sc.mode = null;
+  sc.base = null;
   sc.clear.active = false; sc.clear.base = null;
   resetScopeMask();
   syncRetouchUI();
@@ -12319,6 +13320,16 @@ function startScopeBeauty() {
   syncRetouchUI();
 }
 /* 圈范围独立使用：圈完 → 区域按不透明度变透明 */
+function startScopeWhiten() {
+  const t = state.retouch;
+  if (!state.img) { toast('先上传一张图片'); return; }
+  endScopeSession();
+  t.scope.on = true; t.scope.mode = 'whiten'; t.scope.erase = false; t.scope.base = null;
+  if (t.scope.size < 40) t.scope.size = 60;
+  toast('在画面上涂出要美白的局部范围，松手后只美白这块区域');
+  requestRender();
+  syncRetouchUI();
+}
 function startScopeClear() {
   const t = state.retouch;
   endScopeSession();
@@ -12359,6 +13370,11 @@ function onScopeStrokeEnd() {
     syncRetouchUI();
     return;
   }
+  if (sc.mode === 'whiten') {
+    if (!scopeHasPaint()) { toast('先涂出要美白的局部范围'); return; }
+    applyScopeWhiten();
+    return;
+  }
   if (sc.mode === 'beauty') {
     clearTimeout(scopeTimer);
     scopeTimer = setTimeout(() => {
@@ -12370,6 +13386,7 @@ function onScopeStrokeEnd() {
 /* 关面板时收尾：还在等美化的范围立即生效，其他情况直接丢弃 */
 function finishRetouchScope() {
   const sc = state.retouch.scope;
+  if (sc.on && sc.mode === 'whiten' && scopeHasPaint()) { applyScopeWhiten(); return; }
   if (sc.on && sc.mode === 'beauty' && scopeHasPaint()) { clearTimeout(scopeTimer); scopeTimer = null; applyScopeBeauty(); return; }
   endScopeSession();
 }
@@ -12675,8 +13692,9 @@ function rtHealAt(cx, cy, R) {
   }
   c.putImageData(id, x0, y0);
 }
-function rtWhiten(s) {
-  const cv = state.img, c = cv.getContext('2d');
+function rtWhitenCanvas(cv, s) {
+  if (!cv) return;
+  const c = cv.getContext('2d');
   const id = c.getImageData(0, 0, cv.width, cv.height);
   const d = id.data;
   const k = clamp(s, 0, 1);
@@ -12697,6 +13715,36 @@ function rtWhiten(s) {
   }
   c.putImageData(id, 0, 0);
 }
+function rtWhiten(s) {
+  if (!state.img) return;
+  rtWhitenCanvas(state.img, s);
+}
+/* 局部美白：以圈选前的图为底，只把蒙版覆盖的区域换成美白结果 */
+function applyScopeWhiten() {
+  const t = state.retouch, sc = t.scope;
+  if (!sc.base || !state.img) return false;
+  const mask = ensureScopeMask();
+  if (!mask || !scopeHasPaint()) return false;
+  const full = cloneCanvas(sc.base);
+  rtWhitenCanvas(full, t.strength / 100);
+  const cut = document.createElement('canvas');
+  cut.width = full.width; cut.height = full.height;
+  const cc = cut.getContext('2d');
+  cc.drawImage(full, 0, 0);
+  cc.globalCompositeOperation = 'destination-in';
+  cc.drawImage(mask, 0, 0, full.width, full.height);
+  cc.globalCompositeOperation = 'source-over';
+  const cv = state.img, c = cv.getContext('2d');
+  c.clearRect(0, 0, cv.width, cv.height);
+  c.drawImage(sc.base, 0, 0);
+  c.drawImage(cut, 0, 0);
+  sc.on = false; sc.mode = null; sc.base = null;
+  resetScopeMask();
+  syncRetouchUI();
+  requestRender();
+  toast('已局部美白：只改圈选区域，其他位置保持不变');
+  return true;
+}
 function rtApplyAt(x, y, dxImg, dyImg) {
   const t = state.retouch;
   const R = Math.max(4, t.size / 2 / Math.max(state.imgScale, 0.05));
@@ -12713,9 +13761,13 @@ function rtApplyAt(x, y, dxImg, dyImg) {
 function rtBegin(e) {
   ensureCanvasImage();
   const t = state.retouch;
-  if (t.tool === 'whiten' && !t.scope.on) { toast('点下面的「一键美白」按钮'); return; }
+  if (t.tool === 'whiten' && !t.scope.on) { toast('点下面的「全局美白」或「局部美白」按钮'); return; }
   if (t.scope.on || t.tool === 'scope') {
     if (!t.scope.on) { t.scope.on = true; t.scope.mode = 'clear'; }
+    if (t.scope.mode === 'whiten' && !t.scope.base) {
+      t.scope.base = cloneCanvas(state.img);
+      pushRetouchHistory();
+    }
     const p0 = getLocal(e);
     const ip0 = canvas2img(p0.x, p0.y);
     const out0 = canvas2out(p0.x, p0.y);
@@ -12790,6 +13842,7 @@ function syncRetouchUI() {
   $('#rtColor').value = t.tool === 'lip' ? t.lip : t.blush;
   $('#rtColorVal').textContent = $('#rtColor').value;
   $('#rtWhitenBtn').hidden = t.tool !== 'whiten';
+  if ($('#rtWhitenLocalBtn')) $('#rtWhitenLocalBtn').hidden = t.tool !== 'whiten';
   const canBeauty = t.tool === 'eye' || t.tool === 'lip' || t.tool === 'blush';
   $('#rtBeautyBtn').hidden = !canBeauty;
   $('#rtOpacityRow').hidden = !(t.beauty.base && t.beauty.tool === t.tool);
@@ -12938,13 +13991,15 @@ $('#rtColor').addEventListener('input', e => {
 $('#rtBeautyBtn').onclick = () => { startScopeBeauty(); };
 $('#rtWhitenBtn').onclick = () => {
   if (!state.img) return;
+  endScopeSession();
   ensureCanvasImage();
   state.retouch.history.push(cloneCanvas(state.img));
   if (state.retouch.history.length > 12) state.retouch.history.shift();
   rtWhiten(state.retouch.strength / 100);
   requestRender();
-  toast('已美白，强度可在滑块里调后再点一次');
+  toast('已全局美白，强度可在滑块里调后再点一次');
 };
+if ($('#rtWhitenLocalBtn')) $('#rtWhitenLocalBtn').onclick = () => { startScopeWhiten(); };
 $('#rtUndo').onclick = () => {
   endScopeSession();
   state.retouch.beauty.base = null;
@@ -13032,7 +14087,9 @@ function openSheet(sel, dock) {
   /* 横屏矮屏：面板若占满高度会完全挡住画布，统一改成侧边停靠 */
   if (sel !== '#sizeSheet') dock = true;
   else if (window.innerHeight <= 520 && window.innerWidth >= 640) dock = true;
-  if (sel === '#retouchSheet' || sel === '#eraseSheet' || sel === '#stampSheet' || sel === '#cutoutSheet') startLockSolo(sel);
+  /* 打开任何工具前，把内部操作目标同步为当前选中图层：选哪层就操作哪层 */
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+  if (sel === '#retouchSheet' || sel === '#eraseSheet' || sel === '#stampSheet' || sel === '#cutoutSheet' || sel === '#skySheet') startLockSolo(sel);
   el.hidden = false;
   el.classList.toggle('dock', !!dock);
   el.classList.remove('collapsed');
@@ -13167,7 +14224,7 @@ document.querySelectorAll('[data-close]').forEach(el => {
 /* =========================================================
    导出
 ========================================================= */
-function buildOutputCanvas(forceBg, ignoreShape) {
+function buildOutputCanvas(forceBg, ignoreShape, onlyIds, includeGlobal = true) {
   if (!state.img) return null;
   const W = Math.round(state.cropW);
   const H = Math.round(state.cropH);
@@ -13190,25 +14247,13 @@ function buildOutputCanvas(forceBg, ignoreShape) {
     c.fillRect(0, 0, W, H);
   }
 
-  /* ★ 两层：可互换上下。默认垫层在下、带“洞”的上层图盖在上面 */
-  const u = state.layers.underlay;
-  const drawUnder = () => { drawMaskLayersExport(c); };
-  const drawTopImg = () => {
-    c.save();
-    c.globalAlpha = state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity;
-    if (state.p25d && state.p25d.preview) {
-      const pv = p25dRender();
-      if (pv) { c.drawImage(pv, 0, 0, W, H); c.restore(); return; }
-    }
-    c.translate(W / 2 + state.imgX, H / 2 + state.imgY);
-    c.rotate(state.rot * Math.PI / 180);
-    c.scale(state.imgScale * state.flipH, state.imgScale * state.flipV);
-    c.drawImage(state.img, -state.imgW / 2, -state.imgH / 2, state.imgW, state.imgH);
-    c.restore();
-  };
-  if (state.layers.underOnTop) { drawTopImg(); drawUnder(); }
-  else { drawUnder(); drawTopImg(); }
+  /* ★ 统一图层栈导出：order 决定前后遮挡，基础图层也只是其中一层 */
+  drawLayerStackExport(c, onlyIds);
   c.restore();
+
+  /* 只保存被勾选图层时，不把项目级的水印/自由涂鸦/未绑定文字混进来；
+     绑定在这些图层上的文字/贴纸/标注/涂鸦已随图层在 drawMaskItemExport 里画完 */
+  if (!includeGlobal) return cv;
 
   drawDoodlesExport(c, W, H);
 
@@ -13495,7 +14540,10 @@ document.addEventListener('paste', e => {
 /* =========================================================
    清空
 ========================================================= */
+let skipClearConfirm = false;
 $('#btnClear').onclick = () => {
+  const okClear = skipClearConfirm || confirm('确定清空当前项目的所有图层和编辑操作，恢复初始状态吗？\n\n清空后不能撤销。');
+  if (!okClear) return;
   /* ★ 单格编辑先退出，不要把临时单格图带入清空流程 */
   if (state.collage && state.collage.cellEdit) endCollageCellEdit(false, true);
   /* ★ 先按当前模式正常收尾：锁定层的隔离编辑要写回、标注草稿/圈选要退出。
@@ -15430,15 +16478,16 @@ function projectSnapshotData() {
     cropShapeParts: (state.cropShapeParts || []).map(p => ({ ...p })), cropPartBase: state.cropPartBase, cropPartSel: state.cropPartSel,
     grid: state.grid,
     doodles: cloneDoodles(),
-    annots: (state.annots || []).map(o => ({ ...o, parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined, fill: o.fill ? { ...o.fill } : undefined })),
+    annots: (state.annots || []).map(o => ({ ...o, parts: o.parts ? o.parts.map(p => ({ ...p })) : undefined, bParts: o.bParts ? o.bParts.map(p => ({ ...p })) : undefined, fill: o.fill ? { ...o.fill } : undefined })),
     selectedId: state.selectedId,
     watermark: state.watermark ? { ...state.watermark } : undefined,
     p25d: state.p25d ? { ...state.p25d, preview: false } : undefined,
   };
   const layers = maskLayerList().map(u => ({
-    id: u.id, x: u.x, y: u.y, w: u.w, h: u.h, rot: u.rot,
+    id: u.id, no: u.no || 0, x: u.x, y: u.y, w: u.w, h: u.h, rot: u.rot, flipH: u.flipH || 1, flipV: u.flipV || 1,
     soft: u.soft, sharpen: u.sharpen, feather: u.feather,
     opacity: u.opacity == null ? 1 : u.opacity, visible: u.visible !== false,
+    blank: !!u.blank, white: !!u.white,
     imgW: u.imgW, imgH: u.imgH,
     imgData: srcDataURL(u.img, 'image/png'),
     maskData: srcDataURL(u.mask, 'image/png')
@@ -15464,6 +16513,13 @@ function projectSnapshotData() {
     layersMeta: {
       underOnTop: !!state.layers.underOnTop,
       mainOpacity: state.layers.mainOpacity == null ? 1 : state.layers.mainOpacity,
+      mainUid: state.layers.mainUid || 'main-1',
+      mainNo: state.layers.mainNo || 0,
+      mainPad: !!state.layers.mainPad,
+      mainVisible: state.layers.mainVisible !== false,
+      order: layerOrder().slice(),
+      layerSeq: state.layers.layerSeq || 0,
+      mainBlank: !!state.layers.mainBlank,
       activeId: state.layers.activeId, selIds: (state.layers.selIds || []).slice(),
       lockTarget: !!state.layers.lockTarget, lockTargetId: state.layers.lockTargetId || null,
       holeSize: state.layers.holeSize, holeSoft: state.layers.holeSoft,
@@ -15497,7 +16553,7 @@ $('#btnProjectExport').onclick = () => {
     const pad = n => String(n).padStart(2, '0');
     const suffix = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}_${pad(d.getHours())}${pad(d.getMinutes())}`;
     download(blob, `${projectName}_${suffix}.json`);
-    updateProjectMeta(`已导出 ${projectBytes(blob.size)} · 含 ${maskLayerList().length} 个蒙版图层`);
+    updateProjectMeta(`已导出 ${projectBytes(blob.size)} · 含 ${layerOrder().length} 个图层`);
     toast('项目文件已导出，下次「导入项目文件」继续');
   } catch (err) {
     console.error(err);
@@ -15517,7 +16573,9 @@ async function applyProjectData(data) {
   if (!data || data.app !== 'doubao-image-editor') throw new Error('不是本编辑器的项目文件');
   const main = await imgFromDataURL(data.img);
   if (!main) throw new Error('项目里没有主图');
+  skipClearConfirm = true;
   $('#btnClear').click();
+  skipClearConfirm = false;
   projectName = data.name || '我的图片项目';
   const st = data.state || {};
   state.img = main;
@@ -15555,6 +16613,8 @@ async function applyProjectData(data) {
   const meta = data.layersMeta || {};
   state.layers = Object.assign({
     underlay: null, list: [], activeId: 'main', selIds: [], mainOpacity: 1,
+    mainUid: 'main-1', mainNo: 0, mainVisible: true, order: ['main'], layerSeq: 0,
+    mainBlank: false, mainPad: false,
     opacityScope: 'one', swapPick: null, underOnTop: false,
     lockTarget: false, lockTargetId: null, solo: null,
     holeSize: 80, holeSoft: 70,
@@ -15562,11 +16622,18 @@ async function applyProjectData(data) {
     holeShapeStore: {},
     backup: null, history: [], umaskHistory: [], target: 'under'
   }, {
-    underOnTop: false,
+    underOnTop: meta.underOnTop == null ? true : !!meta.underOnTop,
     lockTarget: !!meta.lockTarget,
     lockTargetId: meta.lockTargetId || null,
     solo: null,
     mainOpacity: meta.mainOpacity == null ? 1 : meta.mainOpacity,
+    mainUid: meta.mainUid || 'main-1',
+    mainNo: meta.mainNo == null ? 0 : meta.mainNo,
+    mainPad: !!meta.mainPad,
+    mainVisible: meta.mainVisible !== false,
+    order: Array.isArray(meta.order) ? meta.order.slice() : ['main'],
+    layerSeq: meta.layerSeq || 0,
+    mainBlank: !!meta.mainBlank,
     activeId: meta.activeId || 'main',
     selIds: meta.selIds || [],
     holeSize: meta.holeSize || 80,
@@ -15574,13 +16641,17 @@ async function applyProjectData(data) {
     holeShape: meta.holeShape || { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 },
     holeShapeStore: meta.holeShapeStore || {}
   });
+  /* 项目导入期间有异步等待；期间任何一次 UI 刷新都可能让 layerOrder() 过滤掉尚未加载的图层。
+     这里先保存项目原始栈序，等图层全部加载后再恢复，避免顺序被“补缺失层”倒过来。 */
+  const wantedLayerOrder = Array.isArray(meta.order) ? meta.order.slice() : null;
   const layers = await Promise.all((data.layers || []).map(async L => {
     const img = await imgFromDataURL(L.imgData);
     const maskImg = await imgFromDataURL(L.maskData);
     const u = {
-      id: L.id, x: L.x, y: L.y, w: L.w, h: L.h, rot: L.rot || 0,
+      id: L.id, no: L.no || 0, x: L.x, y: L.y, w: L.w, h: L.h, rot: L.rot || 0, flipH: L.flipH || 1, flipV: L.flipV || 1,
       soft: L.soft || 0, sharpen: L.sharpen || 0, feather: L.feather || 0,
       opacity: L.opacity == null ? 1 : L.opacity, visible: L.visible !== false,
+      blank: !!L.blank, white: !!L.white,
       img, imgW: L.imgW || img.naturalWidth, imgH: L.imgH || img.naturalHeight,
       proc: null, procKey: '', mask: null, maskVer: 0, thumb: ''
     };
@@ -15594,11 +16665,28 @@ async function applyProjectData(data) {
     return u;
   }));
   state.layers.list = layers;
-  /* 旧项目里若有指向已不存在图层的涂鸦，转为全局涂鸦，避免“看不见也删不掉” */
-  (state.doodles || []).forEach(d => {
-    if (d.targetId && !layers.some(u => u.id === d.targetId)) d.targetId = null;
-  });
-  if (state.layers.lockTargetId && !layers.some(u => u.id === state.layers.lockTargetId)) {
+  if (wantedLayerOrder) state.layers.order = wantedLayerOrder;
+  layerOrder();
+  /* 旧项目没有稳定序号：按导入顺序补一个，之后换层只改图层位置，不改这个号 */
+  let maxNo = Math.max(0, state.layers.mainNo || 0);
+  layers.forEach((u, i) => { if (!u.no) u.no = ++maxNo; maxNo = Math.max(maxNo, u.no); });
+  state.layers.layerSeq = Math.max(state.layers.layerSeq || 0, maxNo);
+  /* 主图也是稳定图层：它的 id 必须能解析绑定对象 */
+  if (!state.layers.mainUid) state.layers.mainUid = 'main-1';
+  /* ★ 指向已不存在图层的绑定对象：随宿主一起清空，不能恢复成全局对象留在画面上 */
+  const liveLayerIds = new Set(layers.map(u => u.id));
+  liveLayerIds.add(state.layers.mainUid);
+  state.doodles = (state.doodles || []).filter(d => !d.targetId || liveLayerIds.has(d.targetId));
+  state.annots = (state.annots || []).filter(o => !o.targetId || liveLayerIds.has(o.targetId));
+  state.overlays = (state.overlays || []).filter(o => !o.boundId || liveLayerIds.has(o.boundId));
+  /* 兼容旧项目里只有 targetId、没有局部绑定字段的图形 */
+  for (const o of state.annots) {
+    if (o.targetId && o.bcx == null) {
+      const u = layers.find(x => x.id === o.targetId);
+      if (u) bindAnnotToLayer(o, u);
+    }
+  }
+  if (state.layers.lockTargetId && !(layers.some(u => u.id === state.layers.lockTargetId) || state.layers.lockTargetId === state.layers.mainUid)) {
     state.layers.lockTarget = false;
     state.layers.lockTargetId = null;
   }
@@ -15616,11 +16704,9 @@ async function applyProjectData(data) {
     delete o.imgData;
     return o;
   }));
-  state.overlays = overlays;
-  /* 项目里引用了已不存在的图层：把绑定对象恢复成全局对象，避免丢字 */
-  state.overlays.forEach(o => {
-    if (o.boundId && !state.layers.list.some(u => u.id === o.boundId)) unbindOverlay(o);
-  });
+  state.overlays = overlays.filter(o => !o.boundId || liveLayerIds.has(o.boundId));
+  /* 绑定对象已在上一步随不存在的图层过滤掉；这里不再解绑保留 */
+
 
   state.mode = 'crop';
   emptyState.hidden = true;
@@ -15642,7 +16728,7 @@ async function applyProjectData(data) {
   if (typeof syncHoleShapeUI === 'function') syncHoleShapeUI();
   requestRender();
   blankCanvasSaveTitle();
-  updateProjectMeta(`已导入项目 · ${layers.length} 个蒙版图层`);
+  updateProjectMeta(`已导入项目 · ${layers.length + 1} 个图层`);
 }
 $('#btnProjectImport').onclick = () => $('#projectFileInput').click();
 $('#projectFileInput').onchange = async e => {
@@ -15664,9 +16750,11 @@ $('#projectFileInput').onchange = async e => {
 };
 $('#btnProjectDelete').onclick = () => {
   if (!state.img) { toast('当前没有项目'); return; }
-  if (!confirm('删除当前项目？画布、蒙版图层和所有编辑都会清空。')) return;
+  if (!confirm('删除当前项目？画布、图层和所有编辑都会清空。')) return;
   projectName = '我的图片项目';
+  skipClearConfirm = true;
   $('#btnClear').click();
+  skipClearConfirm = false;
   updateProjectMeta('未保存 · 项目文件包含原图与全部编辑层');
   closeSheet('#projectSheet');
   toast('项目已删除');
@@ -15749,6 +16837,17 @@ $('#btnCopyClientPass').onclick = () => {
   });
 };
 
+if ($('#btnProjectNew')) $('#btnProjectNew').onclick = () => {
+  if (state.img && !confirm('新建空白项目会清空当前画布和所有图层，确定继续吗？')) return;
+  closeAllSheets();
+  openBlankCanvas();
+  state.layers.lockTarget = false;
+  state.layers.lockTargetId = null;
+  syncUnderlayUI();
+  requestRender();
+  openSheet('#layerSheet');
+  toast('已新建空白项目：底部已自动创建白色「垫底层」，可以继续添加图层 1、2、3…');
+};
 $('#btnProjectCache').onclick = () => {
   undoStack.length = 0; redoStack.length = 0;
   updateHistButtons();
@@ -15814,6 +16913,13 @@ $('#btnProjectCache').onclick = () => {
 })();
 
 window.__exportProject = projectSnapshotData;
+
+/* ★ 打开页面即进入空白项目：白色垫底层已经铺好，切到图层就能直接加图层 */
+(function autoOpenBlankProject() {
+  try {
+    if (!state.img) openBlankCanvas(true);
+  } catch (err) { console.warn('自动创建空白项目失败', err); }
+})();
 
 </script>
 </body>
