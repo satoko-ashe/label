@@ -2502,6 +2502,14 @@ emoji-picker{
         <button class="btn-primary ai-cut-generate" id="aiCutReadyBtn">✨ AI 智能抠图生成</button>
         <div class="ai-cut-ready-note">点上方按钮生成；完成后用下方「保留笔 / 擦除笔」修细节。</div>
       </div>
+      <div class="ai-cut-ready" id="aiCutDesktopBox" hidden>
+        <div class="ai-cut-ready-head"><span class="ai-cut-ready-dot"></span><b id="aiCutLocalStatus">本地 Python AI</b><span id="aiCutLocalSub">· WASM 可独立使用</span></div>
+        <div class="row-2" style="margin-top:9px;gap:8px">
+          <button class="btn-primary" id="aiCutLocalBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">🐍 本地 Python 抠图</button>
+          <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
+        </div>
+        <div class="ai-cut-ready-note" id="aiCutDesktopNote">两个按钮相互独立；本地连接失败时可以直接改用 WASM。</div>
+      </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
         <button type="button" id="aiCutAgainBtn">重新生成</button>
@@ -2514,6 +2522,7 @@ emoji-picker{
         <div class="ai-cut-inner">
           <button class="btn-ghost rt-wide" id="aiCutBtn" style="width:100%;height:42px;">⬇ 下载并准备 AI 模型（约 40MB）</button>
           <div class="hint-box" id="aiCutEngine" style="margin-top:8px">首次需下载约 40MB 模型；下载完成后这里会收起，并出现「AI 智能抠图生成」按钮。WiFi 下会自动预下载，之后不再重复下载。</div>
+
           <div class="hint-box" id="wasmConsent" hidden style="border-color:#f0abfc;background:#fdf4ff">
             <div style="color:#7e22ce;font-weight:700;margin-bottom:5px">需要先下载 AI 模型</div>
             <div>约 40MB，下载后会缓存到本机；之后直接生成，不需要每次重新下载。当前可能是移动网络/省流量模式，或浏览器无法判断 WiFi。是否继续？</div>
@@ -7671,6 +7680,7 @@ function syncCutoutTab(mode) {
     else c.hidden = isBrush || content !== top;
   });
   if (top === 'ai' && $('#aiCutDetails')) $('#aiCutDetails').open = true;
+  if (top === 'ai' && IS_DESKTOP_APP && localAiState !== 'ready') connectLocalAi(30, 400);
   if (isBrush) {
     if (state.cutout.region.on) {
       state.cutout.region.on = false;
@@ -7981,6 +7991,13 @@ $('#applyCutout').onclick = async () => {
    ★ 浏览器 AI 抠图：纯前端 WASM；移动流量先确认，不静默下载
    ========================================================= */
 const CUT_WASM_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
+/* ★ 桌面版：Tauri 会启动本地 Python 抠图 sidecar；同时后台准备 WASM 作为备用引擎 */
+const LOCAL_AI_URL = 'http://127.0.0.1:18765';
+/* ★ 少数 Windows 环境 localhost 会被 IPv6/代理接管，保留 127.0.0.1 与 localhost 两条连接路径 */
+const LOCAL_AI_URLS = ['http://127.0.0.1:18765', 'http://localhost:18765'];
+let localAiBase = LOCAL_AI_URL;
+const IS_DESKTOP_APP = !!window.__TAURI__;
+let localAiState = 'unknown'; /* unknown | checking | ready | unavailable */
 const WASM_READY_KEY = 'imgedit_wasm_ready_v1';
 const WASM_CACHE_NAME = 'imgedit_ai_model_cache_v2';
 const WASM_CACHE_MARK = 'https://imgedit.local/ai-model-ready-v2';
@@ -7989,12 +8006,64 @@ let cutWasmPromise = null;
 let aiCutBusy = false;
 let wasmConsentGranted = false;
 let wasmModelReady = false;
+let wasmPrefetching = false;
+let wasmDownloadPct = 0;
 let aiCutDone = false;
+let lastCutMode = 'auto';
 let modelFetchPatched = false;
 let wasmCacheSupported = (() => {
   try { return !!(window.caches && window.caches.open); } catch (e) { return false; }
 })();
 
+let localAiConnectPromise = null;
+async function probeLocalAi(attempts = 60, gap = 500) {
+  const bases = [localAiBase, ...LOCAL_AI_URLS].filter((v, i, a) => a.indexOf(v) === i);
+  for (let i = 0; i < attempts; i++) {
+    for (const base of bases) {
+      try {
+        const ac = new AbortController();
+        const timer = setTimeout(() => ac.abort(), 1500);
+        const res = await fetch(base + '/health', { cache: 'no-store', signal: ac.signal });
+        clearTimeout(timer);
+        if (res.ok && (await res.text()).trim() === 'ok') {
+          localAiBase = base;
+          return true;
+        }
+      } catch (e) {}
+    }
+    if (i < attempts - 1) await new Promise(r => setTimeout(r, gap));
+  }
+  return false;
+}
+/* 统一的连接入口：启动探测、面板重试、按钮重试都走这里 */
+function connectLocalAi(attempts = 60, gap = 500) {
+  if (!IS_DESKTOP_APP) return Promise.resolve(false);
+  if (localAiConnectPromise) return localAiConnectPromise;
+  localAiState = 'checking';
+  syncWasmUi();
+  localAiConnectPromise = (async () => {
+    const ok = await probeLocalAi(attempts, gap);
+    localAiState = ok ? 'ready' : 'unavailable';
+    syncWasmUi();
+    return ok;
+  })().finally(() => { localAiConnectPromise = null; });
+  return localAiConnectPromise;
+}
+async function cutLocalAi(cv) {
+  const blob = await cutCanvasBlob(cv);
+  const ac = new AbortController();
+  const timer = setTimeout(() => ac.abort(), 180000);
+  try {
+    const res = await fetch(localAiBase + '/remove', {
+      method: 'POST',
+      headers: { 'Content-Type': 'image/png' },
+      body: blob,
+      signal: ac.signal
+    });
+    if (!res.ok) throw new Error((await res.text().catch(() => '')) || ('HTTP ' + res.status));
+    return await res.blob();
+  } finally { clearTimeout(timer); }
+}
 function wasmReadyFromStorage() {
   try { return localStorage.getItem(WASM_READY_KEY) === '1'; } catch (e) { return false; }
 }
@@ -8051,10 +8120,17 @@ async function markWasmReady() {
   syncWasmUi();
 }
 async function refreshWasmState() {
+  /* 先读本地缓存：装过就不再下载；再探测 Python，避免后台预下载重复跑 */
   if (wasmCacheSupported) wasmModelReady = await hasWasmModelCache();
   else wasmModelReady = wasmReadyFromStorage();
   if (wasmModelReady) {
     try { localStorage.setItem(WASM_READY_KEY, '1'); } catch (e) {}
+  }
+  syncWasmUi();
+  if (IS_DESKTOP_APP) {
+    /* Python sidecar 冷启动要加载 rembg/onnxruntime，可能超过 10 秒；
+       这里给足 30 秒，避免一次探测失败就永久报未连接 */
+    await connectLocalAi(60, 500);
   }
   syncWasmUi();
 }
@@ -8077,17 +8153,67 @@ function wasmNeedsConsent() {
 function syncWasmUi() {
   const details = $('#aiCutDetails');
   const readyBox = $('#aiCutReadyBox');
+  const desktopBox = $('#aiCutDesktopBox');
   const doneNote = $('#aiCutDoneNote');
   if (!details || !readyBox || !doneNote) return;
-  const ready = wasmModelReady;
-  details.hidden = ready;
-  readyBox.hidden = !ready || aiCutDone;
+  const localReady = IS_DESKTOP_APP && localAiState === 'ready';
+  const ready = localReady || wasmModelReady;
+  /* 桌面版用双按钮面板，不再显示 40MB 下载详情；网页版保持原来的单按钮流程 */
+  details.hidden = IS_DESKTOP_APP ? true : ready;
+  readyBox.hidden = IS_DESKTOP_APP || !ready || aiCutDone;
+  if (desktopBox) desktopBox.hidden = !IS_DESKTOP_APP || aiCutDone;
   doneNote.hidden = !(ready && aiCutDone);
+
+  if (IS_DESKTOP_APP) {
+    const status = $('#aiCutLocalStatus');
+    const sub = $('#aiCutLocalSub');
+    const note = $('#aiCutDesktopNote');
+    const localBtn = $('#aiCutLocalBtn');
+    const wasmBtn = $('#aiCutWasmBtn');
+    if (status) {
+      status.textContent = localReady
+        ? '本地 Python AI 已就绪'
+        : localAiState === 'checking'
+          ? '正在连接本地 Python AI…'
+          : '本地 Python AI 未连接';
+    }
+    if (sub) sub.textContent = localReady ? '· 本机模型优先' : '· WASM 可独立使用';
+    if (note) {
+      if (!localReady) note.textContent = '本地还没连上；可以直接用 WASM 便捷抠图，不用等本地。';
+      else if (wasmModelReady) note.textContent = '两套引擎都已就绪；本地失败时也可以改用 WASM。';
+      else if (wasmPrefetching) note.textContent = 'WASM 模型正在后台准备（首次约 40MB），准备好后可直接备用。';
+      else note.textContent = 'WASM 模型会在后台准备，首次约 40MB；之后不再重复下载。';
+    }
+    if (localBtn) {
+      localBtn.disabled = aiCutBusy || localAiState === 'checking';
+      localBtn.textContent = localAiState === 'checking' ? '🐍 正在连接…' : '🐍 本地 Python 抠图';
+    }
+    if (wasmBtn) {
+      wasmBtn.disabled = aiCutBusy;
+      wasmBtn.textContent = wasmModelReady
+        ? '⚡ WASM 便捷抠图'
+        : wasmPrefetching
+          ? '⚡ WASM 准备中 ' + Math.round(wasmDownloadPct || 0) + '%'
+          : '⚡ WASM 便捷抠图';
+    }
+  } else {
+    const headB = readyBox.querySelector('.ai-cut-ready-head b');
+    const headSpan = readyBox.querySelector('.ai-cut-ready-head span:last-child');
+    const note = readyBox.querySelector('.ai-cut-ready-note');
+    const genBtn = $('#aiCutReadyBtn');
+    if (headB) headB.textContent = 'AI 模型已缓存';
+    if (headSpan) headSpan.textContent = '· 无需再下载';
+    if (note) note.textContent = '点上方按钮生成；完成后用下方「保留笔 / 擦除笔」修细节。';
+    if (genBtn) genBtn.textContent = '✨ AI 智能抠图生成';
+  }
+
   const el = $('#aiCutEngine');
   if (el) {
-    el.textContent = ready
+    el.textContent = wasmModelReady
       ? 'AI 模型已缓存；之后直接生成，不需要重复下载。'
-      : '首次需下载约 ' + WASM_SIZE_MB + 'MB 模型；下载完成后这里会收起，并出现「AI 智能抠图生成」按钮。WiFi 下自动预下载，之后不再重复下载。';
+      : wasmPrefetching
+        ? '正在后台准备 WASM 模型 ' + Math.round(wasmDownloadPct || 0) + '%；准备好后可直接备用。'
+        : '首次需下载约 ' + WASM_SIZE_MB + 'MB 模型；下载完成后这里会收起，并出现「AI 智能抠图生成」按钮。WiFi 下自动预下载，之后不再重复下载。';
   }
 }
 function resetAiCutUi() {
@@ -8125,8 +8251,10 @@ async function cutWasm(cv) {
     progress: (key, current, total) => {
       if (total && key && String(key).indexOf('fetch:') === 0) {
         const pct = Math.round(current / total * 100);
+        wasmDownloadPct = pct;
         const el = document.querySelector('#loadingText');
         if (el) el.textContent = '正在下载浏览器 AI 模型… ' + pct + '%';
+        if (wasmPrefetching) syncWasmUi();
       }
     }
   });
@@ -8140,8 +8268,19 @@ function runWasmQueued(cv) {
 
 let wasmPrefetchPromise = null;
 async function prefetchWasm() {
-  if (wasmReady() || wasmPrefetchPromise || aiCutBusy) return wasmPrefetchPromise;
-  if (wasmNeedsConsent()) return null; // 移动流量/无法确认 WiFi 时不静默下载
+  if (wasmReady()) { syncWasmUi(); return null; }
+  /* 先确认缓存，已经下载过就绝不重复下 40MB */
+  if (wasmCacheSupported && await hasWasmModelCache()) {
+    await markWasmReady();
+    return null;
+  }
+  if (wasmPrefetchPromise) return wasmPrefetchPromise;
+  if (aiCutBusy) return null;
+  /* 桌面版不差流量，后台直接准备；网页版移动网络仍先确认 */
+  if (!IS_DESKTOP_APP && wasmNeedsConsent()) return null;
+  wasmPrefetching = true;
+  wasmDownloadPct = 0;
+  syncWasmUi();
   wasmPrefetchPromise = (async () => {
     try {
       const cv = document.createElement('canvas');
@@ -8154,7 +8293,9 @@ async function prefetchWasm() {
     } catch (err) {
       console.warn('WASM 预加载失败（点下载按钮时会再试）', err);
     } finally {
+      wasmPrefetching = false;
       wasmPrefetchPromise = null;
+      syncWasmUi();
     }
   })();
   return wasmPrefetchPromise;
@@ -8162,10 +8303,10 @@ async function prefetchWasm() {
 async function prepareWasmDownload() {
   if (wasmModelReady) {
     syncWasmUi();
-    toast('AI 模型已缓存，直接点「AI 智能抠图生成」即可');
+    toast('WASM 模型已缓存，直接点「WASM 便捷抠图」即可');
     return;
   }
-  if (wasmNeedsConsent()) { showWasmConsent(); return; }
+  if (!IS_DESKTOP_APP && wasmNeedsConsent()) { showWasmConsent(); return; }
   const btn = $('#aiCutBtn');
   if (btn) btn.disabled = true;
   showLoading('正在下载 AI 模型（约 ' + WASM_SIZE_MB + 'MB）…');
@@ -8178,14 +8319,15 @@ async function prepareWasmDownload() {
   }
   if (wasmModelReady) {
     syncWasmUi();
-    toast('AI 模型已准备好；点「AI 智能抠图生成」开始抠图');
+    toast('WASM 模型已准备好');
   } else {
     toast('模型下载没完成，请检查网络后重试');
   }
 }
 function scheduleWasmPrefetch() {
+  /* 桌面版也后台静默准备 WASM，作为本地 Python 失败时的备用引擎 */
   if (wasmReady()) return;
-  const run = () => { if (!wasmNeedsConsent()) prefetchWasm(); };
+  const run = () => { if (IS_DESKTOP_APP || !wasmNeedsConsent()) prefetchWasm(); };
   if (window.requestIdleCallback) requestIdleCallback(run, { timeout: 5000 });
   else setTimeout(run, 3000);
 }
@@ -8205,42 +8347,102 @@ async function cutBlobToCanvas(blob, w, h) {
     return out;
   } finally { URL.revokeObjectURL(url); }
 }
-async function applyWasmCutout() {
+async function ensureWasmReadyForCut() {
+  if (wasmReady()) return true;
+  if (wasmReadyFromStorage()) {
+    wasmModelReady = true;
+    return true;
+  }
+  const cached = await hasWasmModelCache();
+  if (cached) { await markWasmReady(); return true; }
+  return false;
+}
+async function applyWasmCutout(prefer = 'auto') {
   if (!state.img || aiCutBusy) return;
-  if (!wasmModelReady) {
-    const cached = await hasWasmModelCache();
-    if (!cached) {
-      toast('先下载 AI 模型，下载完成后这里会变成生成按钮');
-      prepareWasmDownload();
+  lastCutMode = prefer;
+  /* 两个桌面按钮走不同引擎：
+     - local：只选本地 Python；连不上就提示改用 WASM
+     - wasm：只选 WASM，不等本地
+     - auto：网页版/兼容旧入口，有本地就用本地 */
+  let useLocalAi = false;
+  if (IS_DESKTOP_APP && prefer === 'local') {
+    if (localAiState !== 'ready') {
+      if (localAiState === 'checking') {
+        toast('本地 Python AI 还在连接，可先用「WASM 便捷抠图」');
+        return;
+      }
+      const ok = await connectLocalAi(20, 400);
+      if (!ok) {
+        toast('本地 Python AI 还是没连上；请改用「WASM 便捷抠图」');
+        return;
+      }
+    }
+    useLocalAi = localAiState === 'ready';
+  } else if (IS_DESKTOP_APP && prefer === 'auto') {
+    if (localAiState === 'ready') useLocalAi = true;
+  }
+
+  if (!useLocalAi) {
+    let wasmOk = await ensureWasmReadyForCut();
+    if (!wasmOk && IS_DESKTOP_APP) {
+      showLoading('正在准备 WASM 便捷引擎（首次约 40MB）…');
+      try {
+        const p = prefetchWasm();
+        if (p) await p;
+      } finally {
+        hideLoading();
+      }
+      wasmOk = wasmReady();
+    }
+    if (!wasmOk) {
+      if (IS_DESKTOP_APP) {
+        toast('WASM 模型还没准备好；请检查网络后点「WASM 便捷抠图」重试');
+      } else {
+        toast('先下载 AI 模型，下载完成后这里会变成生成按钮');
+        prepareWasmDownload();
+      }
       return;
     }
-    await markWasmReady();
   }
   hideWasmConsent();
   aiCutBusy = true;
-  const btn = $('#aiCutReadyBtn') || $('#aiCutBtn');
-  const downloadBtn = $('#aiCutBtn');
-  if (btn) btn.disabled = true;
-  if (downloadBtn) downloadBtn.disabled = true;
+  syncWasmUi();
   const newBg = $('#cutColor').value;
   const feather = +($('#cutFeather') ? $('#cutFeather').value : 0);
-  let source = null, engine = '浏览器 AI';
+  let source = null, engine = useLocalAi ? '本地 Python AI' : '浏览器 AI';
   try {
     pushHistory();
     const inSoloAI = !!(state.layers.solo && state.layers.solo.sheet === '#cutoutSheet');
     source = inSoloAI ? cloneCanvas(state.img) : buildOutputCanvas('transparent', true);
     const originalBase = cloneCanvas(source);
-    showLoading('正在加载本地 AI 模型并抠图…');
+    showLoading(useLocalAi ? '正在用本地 Python AI 抠图…' : '正在加载浏览器 AI 模型并抠图…');
     await nextFrame();
-    try {
-      const blob = await runWasmQueued(source);
-      source = await cutBlobToCanvas(blob, source.width, source.height);
-      await markWasmReady();
-    } catch (err) {
-      console.warn('WASM 抠图失败，降级到本地算法', err);
-      removeBackground(source, +$('#cutTol').value);
-      engine = '本地算法';
-      toast('WASM 不可用，已改用本地快速抠图');
+    if (useLocalAi) {
+      try {
+        const blob = await cutLocalAi(source);
+        source = await cutBlobToCanvas(blob, source.width, source.height);
+      } catch (err) {
+        console.warn('本地 Python AI 失败', err);
+        if (wasmModelReady) {
+          const blob = await runWasmQueued(source);
+          source = await cutBlobToCanvas(blob, source.width, source.height);
+          engine = '浏览器 AI（本地失败回退）';
+          toast('本地 Python AI 失败，已改用浏览器模型');
+        } else {
+          throw new Error('本地 Python AI 失败：' + (err.message || err) + '；请点「WASM 便捷抠图」准备备用引擎');
+        }
+      }
+    } else {
+      try {
+        const blob = await runWasmQueued(source);
+        source = await cutBlobToCanvas(blob, source.width, source.height);
+        await markWasmReady();
+      } catch (err) {
+        console.warn('WASM 抠图失败，降级到本地算法', err);
+        removeBackground(source, +$('#cutTol').value);
+        engine = '本地算法';
+        toast('WASM 不可用，已改用本地快速抠图');
+      }
     }
     if (feather > 0) blurAlphaChannel(source, feather);
     applyRegionMaskToCanvas(source);
@@ -8271,18 +8473,25 @@ async function applyWasmCutout() {
     console.error(err); hideLoading(); toast('AI 抠图失败：' + (err.message || err));
   } finally {
     aiCutBusy = false;
-    if (btn) btn.disabled = false;
-    if (downloadBtn) downloadBtn.disabled = false;
+    syncWasmUi();
   }
 }
 $('#aiCutBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } prepareWasmDownload(); };
-$('#aiCutReadyBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } applyWasmCutout(); };
-$('#aiCutAgainBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } aiCutDone = false; syncWasmUi(); applyWasmCutout(); };
+$('#aiCutReadyBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } applyWasmCutout('auto'); };
+$('#aiCutLocalBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } applyWasmCutout('local'); };
+$('#aiCutWasmBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } applyWasmCutout('wasm'); };
+$('#aiCutAgainBtn').onclick = () => { if (!state.img) { toast('先上传一张图'); return; } aiCutDone = false; syncWasmUi(); applyWasmCutout(lastCutMode); };
 $('#wasmConsentOk').onclick = () => { wasmConsentGranted = true; hideWasmConsent(); prepareWasmDownload(); };
 $('#wasmConsentNo').onclick = () => { hideWasmConsent(); toast('已取消下载；需要时再点下载 AI 模型'); };
 installModelFetchCache();
 syncWasmUi();
-refreshWasmState().finally(scheduleWasmPrefetch);
+/* 网页版/桌面版都在后台准备 WASM；桌面版不再等本地 Python 探测完才开始 */
+refreshWasmState().catch(() => {});
+scheduleWasmPrefetch();
+/* 窗口重新获得焦点时，如果本地 AI 还没连上，再自动试一次 */
+window.addEventListener('focus', () => {
+  if (IS_DESKTOP_APP && localAiState === 'unavailable') connectLocalAi(20, 500);
+});
 
 function removeBackground(cv, tolerance) {
   const w = cv.width, h = cv.height;
