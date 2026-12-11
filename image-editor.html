@@ -924,7 +924,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="dual-ai-1.1.0">
+<body data-build="ben2-1.2.0">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -2503,13 +2503,13 @@ emoji-picker{
         <div class="ai-cut-ready-note">点上方按钮生成；完成后用下方「保留笔 / 擦除笔」修细节。</div>
       </div>
       <div class="ai-cut-ready" id="aiCutDesktopBox" hidden>
-        <div class="ai-cut-ready-head"><span class="ai-cut-ready-dot"></span><b id="aiCutLocalStatus">本地 Python AI</b><span id="aiCutLocalSub">· WASM 可独立使用</span></div>
+        <div class="ai-cut-ready-head"><span class="ai-cut-ready-dot"></span><b id="aiCutLocalStatus">本地 BEN2 AI</b><span id="aiCutLocalSub">· WASM 可独立使用</span></div>
         <div class="row-2" style="margin-top:9px;gap:8px">
-          <button class="btn-primary" id="aiCutLocalBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">🐍 本地 Python 抠图</button>
+          <button class="btn-primary" id="aiCutLocalBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">🐍 本地 BEN2 抠图</button>
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
-        <div class="ai-cut-ready-note" id="aiCutDesktopNote">两个按钮相互独立；本地连接失败时可以直接改用 WASM。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.1.0</div>
+        <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.0 · BEN2 Base</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -7992,13 +7992,18 @@ $('#applyCutout').onclick = async () => {
    ★ 浏览器 AI 抠图：纯前端 WASM；移动流量先确认，不静默下载
    ========================================================= */
 const CUT_WASM_URL = 'https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.7.0/+esm';
-/* ★ 桌面版：Tauri 会启动本地 Python 抠图 sidecar；同时后台准备 WASM 作为备用引擎 */
+/* ★ 桌面版：Tauri 会启动本地 BEN2 抠图 sidecar；同时后台准备 WASM 作为备用引擎 */
 const LOCAL_AI_URL = 'http://127.0.0.1:18765';
 /* ★ 少数 Windows 环境 localhost 会被 IPv6/代理接管，保留 127.0.0.1 与 localhost 两条连接路径 */
 const LOCAL_AI_URLS = ['http://127.0.0.1:18765', 'http://localhost:18765'];
 let localAiBase = LOCAL_AI_URL;
-const IS_DESKTOP_APP = !!window.__TAURI__;
+const IS_DESKTOP_APP = !!(window.__TAURI__ || window.__TAURI_INTERNALS__);
+const TAURI_INVOKE = (window.__TAURI__ && window.__TAURI__.core && window.__TAURI__.core.invoke)
+  || (window.__TAURI_INTERNALS__ && window.__TAURI_INTERNALS__.invoke)
+  || null;
 let localAiState = 'unknown'; /* unknown | checking | ready | unavailable */
+let localAiUsesInvoke = false;
+let lastLocalAiError = '';
 const WASM_READY_KEY = 'imgedit_wasm_ready_v1';
 const WASM_CACHE_NAME = 'imgedit_ai_model_cache_v2';
 const WASM_CACHE_MARK = 'https://imgedit.local/ai-model-ready-v2';
@@ -8017,9 +8022,27 @@ let wasmCacheSupported = (() => {
 })();
 
 let localAiConnectPromise = null;
+function invokeTauri(cmd, args) {
+  if (!TAURI_INVOKE) return Promise.reject(new Error('Tauri IPC 不可用'));
+  return TAURI_INVOKE(cmd, args || {});
+}
 async function probeLocalAi(attempts = 60, gap = 500) {
   const bases = [localAiBase, ...LOCAL_AI_URLS].filter((v, i, a) => a.indexOf(v) === i);
   for (let i = 0; i < attempts; i++) {
+    /* 优先走 Rust 代理：WebView2 里 fetch 本机端口可能被 CORS/混合内容拦掉，
+       IPC 不受这些限制，只要 sidecar 在跑就能连上 */
+    if (IS_DESKTOP_APP && TAURI_INVOKE) {
+      try {
+        const ok = await invokeTauri('local_ai_health');
+        if (ok === true) {
+          localAiUsesInvoke = true;
+          lastLocalAiError = '';
+          return true;
+        }
+      } catch (e) {
+        lastLocalAiError = String(e && e.message || e);
+      }
+    }
     for (const base of bases) {
       try {
         const ac = new AbortController();
@@ -8028,9 +8051,13 @@ async function probeLocalAi(attempts = 60, gap = 500) {
         clearTimeout(timer);
         if (res.ok && (await res.text()).trim() === 'ok') {
           localAiBase = base;
+          localAiUsesInvoke = false;
+          lastLocalAiError = '';
           return true;
         }
-      } catch (e) {}
+      } catch (e) {
+        lastLocalAiError = String(e && e.message || e);
+      }
     }
     if (i < attempts - 1) await new Promise(r => setTimeout(r, gap));
   }
@@ -8050,8 +8077,38 @@ function connectLocalAi(attempts = 60, gap = 500) {
   })().finally(() => { localAiConnectPromise = null; });
   return localAiConnectPromise;
 }
+function blobToBase64(blob) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const s = String(fr.result || '');
+      resolve(s.indexOf(',') >= 0 ? s.slice(s.indexOf(',') + 1) : s);
+    };
+    fr.onerror = () => reject(new Error('图片数据读取失败'));
+    fr.readAsDataURL(blob);
+  });
+}
+function base64ToBlob(b64, type) {
+  const bin = atob(String(b64 || ''));
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new Blob([bytes], { type });
+}
 async function cutLocalAi(cv) {
   const blob = await cutCanvasBlob(cv);
+  /* 桌面版优先走 Rust IPC；命令不存在或失败时再尝试 HTTP */
+  if (localAiUsesInvoke && TAURI_INVOKE) {
+    try {
+      const b64 = await blobToBase64(blob);
+      const out = await invokeTauri('local_ai_remove', { pngBase64: b64 });
+      if (typeof out !== 'string' || !out) throw new Error('本地 BEN2 后端返回为空');
+      return base64ToBlob(out, 'image/png');
+    } catch (e) {
+      console.warn('Rust 代理抠图失败，尝试 HTTP', e);
+      lastLocalAiError = String(e && e.message || e);
+      localAiUsesInvoke = false;
+    }
+  }
   const ac = new AbortController();
   const timer = setTimeout(() => ac.abort(), 180000);
   try {
@@ -8129,7 +8186,7 @@ async function refreshWasmState() {
   }
   syncWasmUi();
   if (IS_DESKTOP_APP) {
-    /* Python sidecar 冷启动要加载 rembg/onnxruntime，可能超过 10 秒；
+    /* Python sidecar 冷启动要加载 BEN2/onnxruntime，可能超过 10 秒；
        这里给足 30 秒，避免一次探测失败就永久报未连接 */
     await connectLocalAi(60, 500);
   }
@@ -8173,21 +8230,21 @@ function syncWasmUi() {
     const wasmBtn = $('#aiCutWasmBtn');
     if (status) {
       status.textContent = localReady
-        ? '本地 Python AI 已就绪'
+        ? '本地 BEN2 AI 已就绪'
         : localAiState === 'checking'
-          ? '正在连接本地 Python AI…'
-          : '本地 Python AI 未连接';
+          ? '正在连接本地 BEN2 AI…'
+          : '本地 BEN2 AI 未连接';
     }
-    if (sub) sub.textContent = localReady ? '· 本机模型优先' : '· WASM 可独立使用';
+    if (sub) sub.textContent = localReady ? '· 质量优先，较慢' : '· WASM 可独立使用';
     if (note) {
       if (!localReady) note.textContent = '本地还没连上；可以直接用 WASM 便捷抠图，不用等本地。';
-      else if (wasmModelReady) note.textContent = '两套引擎都已就绪；本地失败时也可以改用 WASM。';
+      else if (wasmModelReady) note.textContent = 'BEN2 更精细（较慢）；WASM 更快。两个引擎都已就绪。';
       else if (wasmPrefetching) note.textContent = 'WASM 模型正在后台准备（首次约 40MB），准备好后可直接备用。';
-      else note.textContent = 'WASM 模型会在后台准备，首次约 40MB；之后不再重复下载。';
+      else note.textContent = 'BEN2 已就绪；WASM 会在后台准备（首次约 40MB），之后不再重复下载。';
     }
     if (localBtn) {
       localBtn.disabled = aiCutBusy || localAiState === 'checking';
-      localBtn.textContent = localAiState === 'checking' ? '🐍 正在连接…' : '🐍 本地 Python 抠图';
+      localBtn.textContent = localAiState === 'checking' ? '🐍 正在连接…' : '🐍 本地 BEN2 抠图';
     }
     if (wasmBtn) {
       wasmBtn.disabled = aiCutBusy;
@@ -8369,12 +8426,12 @@ async function applyWasmCutout(prefer = 'auto') {
   if (IS_DESKTOP_APP && prefer === 'local') {
     if (localAiState !== 'ready') {
       if (localAiState === 'checking') {
-        toast('本地 Python AI 还在连接，可先用「WASM 便捷抠图」');
+        toast('本地 BEN2 AI 还在连接，可先用「WASM 便捷抠图」');
         return;
       }
       const ok = await connectLocalAi(20, 400);
       if (!ok) {
-        toast('本地 Python AI 还是没连上；请改用「WASM 便捷抠图」');
+        toast('本地 BEN2 AI 还是没连上；请改用「WASM 便捷抠图」');
         return;
       }
     }
@@ -8410,27 +8467,27 @@ async function applyWasmCutout(prefer = 'auto') {
   syncWasmUi();
   const newBg = $('#cutColor').value;
   const feather = +($('#cutFeather') ? $('#cutFeather').value : 0);
-  let source = null, engine = useLocalAi ? '本地 Python AI' : '浏览器 AI';
+  let source = null, engine = useLocalAi ? '本地 BEN2 AI' : '浏览器 AI';
   try {
     pushHistory();
     const inSoloAI = !!(state.layers.solo && state.layers.solo.sheet === '#cutoutSheet');
     source = inSoloAI ? cloneCanvas(state.img) : buildOutputCanvas('transparent', true);
     const originalBase = cloneCanvas(source);
-    showLoading(useLocalAi ? '正在用本地 Python AI 抠图…' : '正在加载浏览器 AI 模型并抠图…');
+    showLoading(useLocalAi ? '正在用本地 BEN2 抠图（较慢，请稍等）…' : '正在加载浏览器 AI 模型并抠图…');
     await nextFrame();
     if (useLocalAi) {
       try {
         const blob = await cutLocalAi(source);
         source = await cutBlobToCanvas(blob, source.width, source.height);
       } catch (err) {
-        console.warn('本地 Python AI 失败', err);
+        console.warn('本地 BEN2 AI 失败', err);
         if (wasmModelReady) {
           const blob = await runWasmQueued(source);
           source = await cutBlobToCanvas(blob, source.width, source.height);
           engine = '浏览器 AI（本地失败回退）';
-          toast('本地 Python AI 失败，已改用浏览器模型');
+          toast('本地 BEN2 AI 失败，已改用浏览器模型');
         } else {
-          throw new Error('本地 Python AI 失败：' + (err.message || err) + '；请点「WASM 便捷抠图」准备备用引擎');
+          throw new Error('本地 BEN2 AI 失败：' + (err.message || err) + '；请点「WASM 便捷抠图」准备备用引擎');
         }
       }
     } else {
