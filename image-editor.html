@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>图片编辑器</title>
-<script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js"></script>
 <script type="module" src="https://cdn.jsdelivr.net/npm/emoji-picker-element@1.22.1/index.js"></script>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -439,9 +437,9 @@ emoji-picker{
   #rtP25dPanel .p25d-head{margin-bottom:10px;padding:9px 11px}
   #rtP25dPanel .p25d-tip{display:none}
   /* ★ 小屏面板半透明：下半屏还能看到画布，方便对照涂抹 */
-  .sheet-body{background:rgba(255,255,255,.9);-webkit-backdrop-filter:blur(18px) saturate(1.08);backdrop-filter:blur(18px) saturate(1.08)}
+  .sheet-body{background:rgba(255,255,255,.97)}
   .sheet-mask{background:rgba(15,23,42,.28)}
-  .sheet.dock .sheet-actions{background:rgba(255,255,255,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+  .sheet.dock .sheet-actions{background:rgba(255,255,255,.97)}
   .toast{top:58px;font-size:12px;padding:9px 14px}
   .topbar{height:48px;padding:0 8px;gap:4px}
   .topbar-actions{gap:3px}
@@ -697,7 +695,7 @@ emoji-picker{
 .exp-chips .chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
 /* ---- 侧栏展开时画布整体左移，不缩水 ---- */
-.app.side-dock .stage-wrap{width:calc(100% - var(--dock-w, 0px));align-self:flex-start;transform:none;transition:width .18s ease}
+.app.side-dock .stage-wrap{width:100%;align-self:flex-start;transform:translateX(calc(var(--dock-w, 0px) * -0.5));transition:transform .18s ease}
 /* 底栏别被右侧抽屉压住 */
 .app.side-dock .controls{width:calc(100% - var(--dock-w, 0px));transition:width .18s ease}
 
@@ -924,7 +922,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="ben2-1.2.0">
+<body data-build="ben2-1.2.1">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -2509,7 +2507,7 @@ emoji-picker{
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
         <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.0 · BEN2 Base</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.1 · BEN2 Base · 性能优化</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -2589,9 +2587,31 @@ emoji-picker{
 const $ = s => document.querySelector(s);
 const clamp = (v, a, b) => Math.min(Math.max(v, a), b);
 
-if (window['pdfjs-dist/build/pdf']) {
-  const p = window['pdfjs-dist/build/pdf'];
-  p.GlobalWorkerOptions.workerSrc = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
+/* ★ PDF 库改为按需加载：不拖慢首屏和工具栏响应；只在导入/导出 PDF 时拉取 */
+const PDFJS_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.min.js';
+const PDFJS_WORKER_URL = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.4.120/build/pdf.worker.min.js';
+const PDFLIB_URL = 'https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js';
+let pdfJsReady = null, pdfLibReady = null;
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement('script');
+    s.src = src;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error('加载失败: ' + src));
+    document.head.appendChild(s);
+  });
+}
+function ensurePdfJs() {
+  if (!pdfJsReady) pdfJsReady = loadScriptOnce(PDFJS_URL).then(() => {
+    const p = window['pdfjs-dist/build/pdf'];
+    if (p) p.GlobalWorkerOptions.workerSrc = PDFJS_WORKER_URL;
+    return p;
+  });
+  return pdfJsReady;
+}
+function ensurePdfLib() {
+  if (!pdfLibReady) pdfLibReady = loadScriptOnce(PDFLIB_URL).then(() => window.PDFLib);
+  return pdfLibReady;
 }
 
 const canvas = $('#stage');
@@ -3252,10 +3272,14 @@ function getCropRect() {
   return { x: (cw - w) / 2, y: (ch - h) / 2, w, h };
 }
 function fitView() {
+  /* 侧栏打开时画布不再改尺寸（避免重分配大 canvas），只把可视区域减掉侧栏宽度 */
+  const appEl = document.querySelector('.app');
+  const dockW = appEl && appEl.classList.contains('side-dock')
+    ? (parseFloat(appEl.style.getPropertyValue('--dock-w')) || 0) : 0;
   /* 小屏/矮屏留白更小，画布尽量吃满；平板/桌面留出呼吸空间 */
-  const shortSide = Math.min(stageWrap.clientWidth, stageWrap.clientHeight);
+  const shortSide = Math.min(stageWrap.clientWidth - dockW, stageWrap.clientHeight);
   const pad = shortSide < 480 ? 12 : (shortSide < 760 ? 20 : 32);
-  const W = Math.max(stageWrap.clientWidth - pad * 2, 50);
+  const W = Math.max(stageWrap.clientWidth - dockW - pad * 2, 50);
   const H = Math.max(stageWrap.clientHeight - pad * 2, 50);
   state.viewScale = Math.min(W / state.cropW, H / state.cropH);
   if (typeof updateToolFade === 'function') updateToolFade();
@@ -6010,8 +6034,10 @@ function loadImage(file) {
 async function loadPDF(file) {
   showLoading('解析 PDF…');
   try {
+    const pdfjsLib = await ensurePdfJs();
+    if (!pdfjsLib) throw new Error('PDF 组件加载失败');
     const buf = await file.arrayBuffer();
-    const pdf = await window['pdfjs-dist/build/pdf'].getDocument({ data: buf }).promise;
+    const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
     state.pdf = pdf; state.pdfTotal = pdf.numPages; state.pdfPage = 0;
     state.pdfName = file.name.replace(/\.pdf$/i, '');
     pdfNav.hidden = false;
@@ -14392,16 +14418,14 @@ function syncStageForDock() {
       h = Math.max(h, r.height);
       w = Math.max(w, r.width);
     });
-    let keepScale = false;
     if (side) {
-      /* 侧栏改成“贴着画面固定”，画布整体左移，尺寸不变、不重新缩放 */
+      /* 侧栏改成“贴着画面固定”：画布尺寸不变，用位移让出侧栏，避免大 canvas 反复重分配 */
       app.style.paddingBottom = '';
       app.style.paddingRight = '';
       const shift = w ? Math.round(w / 2) : 0;
       app.style.setProperty('--dock-shift', shift + 'px');
       app.style.setProperty('--dock-w', (w ? Math.round(w) : 0) + 'px');
       app.classList.toggle('side-dock', !!w);
-      keepScale = !!w;
     } else {
       app.style.setProperty('--dock-shift', '0px');
       app.style.setProperty('--dock-w', '0px');
@@ -14409,9 +14433,13 @@ function syncStageForDock() {
       app.classList.remove('side-dock');
     }
     if (typeof selBoxes !== 'undefined') closeAllSelPops();
-    syncCanvasSize();
-    if (state.img && !keepScale) fitView();
-    requestRender();
+    if (side) {
+      /* 只重算画布内的显示比例并重绘一次；canvas 本身的像素尺寸不变 */
+      if (state.img) fitView();
+      requestRender();
+    } else if (!window.ResizeObserver) {
+      autoFitCanvas();
+    }
   }, 26);
 }
 function endAllToolOps() {
@@ -14697,6 +14725,8 @@ async function doExportNow() {
     showLoading('生成 PDF…');
     try {
       const cv = buildOutputCanvas(state.bg === 'transparent' ? '#ffffff' : undefined);
+      const PDFLib = await ensurePdfLib();
+      if (!PDFLib) throw new Error('PDF 组件加载失败');
       const { PDFDocument } = PDFLib;
       const doc = await PDFDocument.create();
       const page = doc.addPage([cv.width, cv.height]);
