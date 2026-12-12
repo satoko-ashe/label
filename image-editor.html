@@ -922,7 +922,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="ben2-1.2.1">
+<body data-build="ben2-1.2.3">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -2507,7 +2507,7 @@ emoji-picker{
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
         <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.1 · BEN2 Base · 性能优化</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.3 · BEN2 Base · 绑定修复版</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -3656,8 +3656,10 @@ function syncAnnotFromLocal(o, u) {
 }
 function bindAnnotToLayer(o, u) {
   if (!o || !u) return false;
-  /* 重新绑定（包括同一层缩放后刷新）都按当前世界坐标换算一次局部坐标 */
-  if (o.targetId) unbindAnnot(o);
+  /* ★ 重新绑定要“以对象当前的世界坐标为准”。
+     旧写法先 unbindAnnot(o)，会按旧的局部坐标把它拉回原位；
+     复制出来的克隆体一拖就弹回，就是这里造成的。 */
+  clearAnnotBindingFields(o);
   const box = annotBox(o);
   const ccx = box.x + box.w / 2, ccy = box.y + box.h / 2;
   const rot = u.rot || 0;
@@ -4229,7 +4231,8 @@ function drawAnnotSelection(c) {
   if (state.mode !== 'annot' || state.annot.tool !== 'select') return;
   const sel = annotGetSel(); if (!sel) return;
   if (sel.targetId) {
-    const owner = maskLayerList().find(u => u.id === sel.targetId);
+    /* 主图/垫底层也是合法宿主，不能只在普通图层里找 */
+    const owner = layerById(sel.targetId);
     if (!owner || owner.visible === false) return;
   }
   const hs = annotScreenCorners(sel);
@@ -4341,7 +4344,9 @@ function annotGestureMove(e) {
 function annotGestureEnd() {
   const _selA = annotGetSel();
   if (_selA && _selA.targetId) {
-    const _ownerA = maskLayerList().find(u => u.id === _selA.targetId);
+    /* ★ 主图/垫底层也走 layerById：否则拖完松手不会重新绑定，
+       旧的局部坐标会把对象拉回原位，表现为“怎么拖都不动”。 */
+    const _ownerA = layerById(_selA.targetId);
     if (_ownerA) bindAnnotToLayer(_selA, _ownerA);
   }
   annotGesture = null;
@@ -6402,7 +6407,7 @@ function annotEnd() {
   const addedId = added.id;
   state.annots.push(added);
   if (added.targetId) {
-    const _owner = maskLayerList().find(u => u.id === added.targetId);
+    const _owner = layerById(added.targetId);
     if (_owner) bindAnnotToLayer(added, _owner);
     else clearAnnotBindingFields(added);
   }
@@ -14382,7 +14387,30 @@ function openSheet(sel, dock) {
   else if (window.innerHeight <= 520 && window.innerWidth >= 640) dock = true;
   /* 打开任何工具前，把内部操作目标同步为当前选中图层：选哪层就操作哪层 */
   if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
-  if (sel === '#retouchSheet' || sel === '#eraseSheet' || sel === '#stampSheet' || sel === '#cutoutSheet' || sel === '#skySheet') startLockSolo(sel);
+  if (sel === '#skySheet') {
+    /* ★ 天空是整幅画布操作：当前图层如果只是画布中间的一张小图，
+       不能把它隔离成工作区，否则上方/四周会留下无法涂抹的空白。
+       当前层铺满画布才隔离；否则回到整幅底图。 */
+    const skyU = activeMaskLayer();
+    const skyCovers = !!skyU && skyU.w >= state.cropW * 0.92 && skyU.h >= state.cropH * 0.92;
+    if (!skyCovers) {
+      if (state.layers.solo) endLockSolo(true);
+      state.layers.activeId = 'main';
+      state.layers.underlay = null;
+      /* 旧选区如果是在小图层里画的，尺寸和整幅底图对不上；
+         回到整幅底图后继续用它会被拉伸/偏移，直接清掉重画。 */
+      const rg = state.cutout.region;
+      if (rg.mask && rg.mask.width !== state.imgW || rg.mask && rg.mask.height !== state.imgH) {
+        rg.mask = null; rg.tint = null; rg.history = [];
+        rg.owner = 'sky'; rg.tintDirty = true;
+        ensureRegionMask();
+      }
+    } else {
+      startLockSolo(sel);
+    }
+  } else if (sel === '#retouchSheet' || sel === '#eraseSheet' || sel === '#stampSheet' || sel === '#cutoutSheet') {
+    startLockSolo(sel);
+  }
   el.hidden = false;
   el.classList.toggle('dock', !!dock);
   el.classList.remove('collapsed');
