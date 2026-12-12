@@ -922,7 +922,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="ben2-1.2.3">
+<body data-build="ben2-1.2.6">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -2507,7 +2507,7 @@ emoji-picker{
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
         <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.3 · BEN2 Base · 绑定修复版</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.6 · BEN2 Base · 天空整幅版</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -3700,8 +3700,21 @@ function unbindAnnot(o) {
   clearAnnotBindingFields(o);
 }
 function syncBoundAnnots() {
+  const baseOwner = mainLayerProxy();
+  /* ★ 旧版“全局涂鸦”也归到垫底层，避免它永远盖在所有上层图之上 */
+  if (baseOwner) {
+    for (const d of state.doodles || []) {
+      if (d && !d.targetId && !d.erase) d.targetId = baseOwner.id;
+    }
+  }
   for (const o of state.annots || []) {
-    if (!o || !o.targetId) continue;
+    if (!o) continue;
+    /* ★ 旧项目里没有 targetId 的自由图形，默认归到垫底层/底图。
+       否则它们会被当成“全局对象”画在所有图层上方，看起来就像底图图形盖住了上层。 */
+    if (!o.targetId && baseOwner) {
+      bindAnnotToLayer(o, baseOwner);
+      continue;
+    }
     const u = layerById(o.targetId);
     if (!u) continue;
     if (annotGesture && annotGesture.id === o.id) continue;
@@ -3781,9 +3794,13 @@ function setBoundOverlayWorldPosition(o, nx, ny) {
    选中普通层即落到该层；选中的是垫底层时，才回退到锁定目标层。
    这样不会出现“界面选中图层A、对象却绑到锁定图层B”的错层问题。 */
 function overlayTargetLayer() {
+  /* ★ 永远只跟“当前选中图层”，不再回退到旧的 lockTarget。
+     否则选中垫底层/主图时，新画的图形会落到上一次锁定的普通层上，
+     看起来就是“画在垫底层，却盖住了上层”。 */
   const active = activeMaskLayer();
   if (active) return active;
-  return lockedTargetLayer();
+  if (state.layers.activeId === 'main') return mainLayerProxy();
+  return null;
 }
 function bindOverlayToTarget(o) {
   const u = overlayTargetLayer();
@@ -3889,9 +3906,27 @@ function pointInRotRect(px, py, cx, cy, w, h, rot) {
   const ly = dx * s + dy * c;
   return Math.abs(lx) <= w / 2 + 6 && Math.abs(ly) <= h / 2 + 6;
 }
+function overlayOnActiveLayer(o) {
+  if (!o) return false;
+  if (state.layers.activeId === 'main') return !o.boundId || o.boundId === baseLayerId();
+  const u = activeMaskLayer();
+  return !!u && o.boundId === u.id;
+}
+function dropSelectionsOutsideActive() {
+  if (state.selectedId) {
+    const o = (state.overlays || []).find(x => x.id === state.selectedId);
+    if (!o || !overlayOnActiveLayer(o)) state.selectedId = null;
+  }
+  if (typeof annotSelId !== 'undefined' && annotSelId) {
+    const a = (state.annots || []).find(x => x.id === annotSelId);
+    if (!a || !annotOnActiveLayer(a)) annotSelId = null;
+  }
+}
 function findOverlayAt(outX, outY) {
   for (let i = state.overlays.length - 1; i >= 0; i--) {
     const o = state.overlays[i];
+    /* ★ 只允许选中当前图层上的文字/贴纸，其他层不抢操作 */
+    if (!overlayOnActiveLayer(o)) continue;
     const t = overlayTransform(o);
     if (!t.visible) continue;
     const bb = getOverlayBBox(o);
@@ -4118,9 +4153,19 @@ function annotHit(o, x, y) {
   }
   return Math.abs(p.x) <= b.w / 2 + 6 && Math.abs(p.y) <= b.h / 2 + 6;
 }
+function annotOnActiveLayer(o) {
+  if (!o) return false;
+  if (state.layers.activeId === 'main') return !o.targetId || o.targetId === baseLayerId();
+  const u = activeMaskLayer();
+  return !!u && o.targetId === u.id;
+}
 function annotSelectAt(x, y) {
-  for (let i = (state.annots || []).length - 1; i >= 0; i--)
-    if (annotHit(state.annots[i], x, y)) return state.annots[i];
+  for (let i = (state.annots || []).length - 1; i >= 0; i--) {
+    const o = state.annots[i];
+    /* ★ 只允许选中当前图层的图形；其他层即使点到了也不抢选中 */
+    if (!annotOnActiveLayer(o)) continue;
+    if (annotHit(o, x, y)) return o;
+  }
   return null;
 }
 /* ★ 合并图形：把多个闭合图形合成一个不规则轮廓 */
@@ -5560,6 +5605,9 @@ function render() {
     } else {
       /* 隔离编辑/对比：保留原来的参考底图 + 工作画布 + 其他层 */
       if (!alphaOnly && !isCompare) drawSoloMainBackground(rc);
+      /* ★ 隔离编辑时，垫底层自己的图形必须先画在参考底图上，
+         再画当前层，否则它们会浮到当前层上面，看起来像“底图图形跑上来了”。 */
+      if (!alphaOnly && !isCompare) drawMainBoundOn(rc, false, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
       if (state.p25d && state.p25d.preview) {
         const pv = p25dRender(true);
         if (pv) {
@@ -5581,7 +5629,6 @@ function render() {
         }
         rc.restore();
       }
-      if (!alphaOnly && !isCompare) drawMainBoundOn(rc, false, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
       const solo = state.layers.solo;
       if (!alphaOnly && !isCompare) drawMaskStackOn(rc, r, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null, solo && solo.id);
     }
@@ -6717,6 +6764,14 @@ canvas.addEventListener('pointerdown', e => {
     }
   }
 
+  /* ★ 当前选中普通图层时，即使面板已经收起（crop 模式），
+     画布拖动也只能动这一层，不能又去拖垫底层。 */
+  if (activeMaskLayer()) {
+    canvas.setPointerCapture(e.pointerId);
+    beginLayerGesture(p);
+    e.preventDefault();
+    return;
+  }
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (pointers.size === 1) {
@@ -6742,8 +6797,9 @@ canvas.addEventListener('pointermove', e => {
   if (state.mode === 'retouch') { rtMove(e); return; }
   if (state.mode === 'stamp') { stampMove(e); return; }
   if (state.mode === 'hole') { if (holeShapeGesture) holeShapeMove(e); else holeMove(e); return; }
+  /* ★ 图层手势不只在 underlay 模式生效：收起图层面板后拖动当前层也能跟手 */
+  if (layerGesture) { layerGestureMove(p); return; }
   if (state.mode === 'underlay') {
-    if (layerGesture) layerGestureMove(p);
     return;
   }
 
@@ -6944,7 +7000,7 @@ function endPointer(e) {
     pointers.delete(e.pointerId);
     return;
   }
-  if (state.mode === 'underlay' && layerGesture) {
+  if (layerGesture) {
     layerGestureEnd();
     pointers.delete(e.pointerId);
     return;
@@ -7039,17 +7095,28 @@ canvas.addEventListener('wheel', e => {
   const raw = e.deltaMode === 1 ? e.deltaY * 18 : e.deltaY;
   const k = e.shiftKey ? 0.0006 : 0.0016;
   const factor = Math.exp(-raw * k);
-  const ns = clamp(state.imgScale * factor, minScale(), maxScale());
+  const u = activeImageLayerForZoom();
+  const cur = u ? (u.w / Math.max(1, u.imgW)) : state.imgScale;
+  const base = u ? activeCoverScale() : coverScale();
+  const ns = clamp(cur * factor, base * 0.15, base * 25);
   const rect = canvas.getBoundingClientRect();
   zoomAtScreen(e.clientX - rect.left, e.clientY - rect.top, ns);
   flashScaleHint();
 }, { passive: false });
 
 function zoomAtScreen(sx, sy, newScale) {
+  const u = activeImageLayerForZoom();
   const r = getCropRect();
   const vs = state.viewScale;
   const px = (sx - (r.x + r.w / 2)) / vs;
   const py = (sy - (r.y + r.h / 2)) / vs;
+  if (u) {
+    const anchor = canvas2out(sx, sy);
+    setLayerZoomScale(u, newScale, anchor);
+    syncLayerValues();
+    requestRender();
+    return;
+  }
   const k = newScale / state.imgScale;
   state.imgX = px - (px - state.imgX) * k;
   state.imgY = py - (py - state.imgY) * k;
@@ -12168,6 +12235,7 @@ function enterLayerTransformMode() {
   requestRender();
 }
 function selectMaskLayer(id, keepSel) {
+  const prevActive = state.layers.activeId;
   if (state.layers.activeId !== id) {
     saveHoleShapesFor(state.layers.activeId);
     restoreHoleShapesFor(id);
@@ -12181,8 +12249,13 @@ function selectMaskLayer(id, keepSel) {
   syncUnderlayUI();
   syncLayerTarget();
   if (typeof syncHoleShapeUI === 'function') syncHoleShapeUI();
+  dropSelectionsOutsideActive();
   if (id !== 'main') enterLayerTransformMode();
   requestRender();
+  if (prevActive !== id) {
+    const u = id === 'main' ? mainLayerProxy() : (maskLayerList().find(x => x.id === id) || null);
+    toast(u ? '已锁定其他图层，只能编辑「' + layerTag(u) + '」' : '已锁定其他图层，只能编辑当前层');
+  }
 }
 function syncMaskLayerList() {
   const box = $('#maskLayerList'); if (!box) return;
@@ -12565,7 +12638,7 @@ function syncTargetLockUI() {
     if (tail) {
       tail.textContent = solo
         ? '单独修图中 · 点此换层'
-        : (bindCount ? bindCount + ' 个绑定对象 · 点此换层' : '选中即操作 · 点此换层');
+        : (bindCount ? bindCount + ' 个绑定对象 · 其他层已锁' : '其他层已锁 · 点此换层');
       /* ★ 换层时才提示 3 秒，之后只留「当前图层：…」，避免一直占着画面 */
       if (on && state.layers.lockTargetId !== targetHintShownFor) {
         targetHintShownFor = state.layers.lockTargetId;
@@ -12863,6 +12936,7 @@ $('#maskLayerList').addEventListener('click', e => {
     }
     state.layers.activeId = id;
     state.layers.underlay = id === 'main' ? null : maskLayerList().find(u => u.id === id) || null;
+    dropSelectionsOutsideActive();
     syncUnderlayUI();
     syncLayerTarget();
     if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
@@ -13430,6 +13504,9 @@ function beginLayerGesture(p) {
     if (hitCorner) g.type = 'scale';
     else if (pointInRotRect(out.x, out.y, f.x, f.y, f.w, f.h, f.rot)) g.type = 'move';
   }
+  /* ★ 选中普通层后，画布上任意位置拖动都移动这一层，
+     不再因为按到图层外就变成拖画布/拖垫底层。 */
+  if (!g.type && state.layers.activeId !== 'main') g.type = 'move';
   if (!g.type) return false;
   layerGesture = g;
   pushHistory();
@@ -14388,25 +14465,20 @@ function openSheet(sel, dock) {
   /* 打开任何工具前，把内部操作目标同步为当前选中图层：选哪层就操作哪层 */
   if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
   if (sel === '#skySheet') {
-    /* ★ 天空是整幅画布操作：当前图层如果只是画布中间的一张小图，
-       不能把它隔离成工作区，否则上方/四周会留下无法涂抹的空白。
-       当前层铺满画布才隔离；否则回到整幅底图。 */
-    const skyU = activeMaskLayer();
-    const skyCovers = !!skyU && skyU.w >= state.cropW * 0.92 && skyU.h >= state.cropH * 0.92;
-    if (!skyCovers) {
-      if (state.layers.solo) endLockSolo(true);
-      state.layers.activeId = 'main';
-      state.layers.underlay = null;
-      /* 旧选区如果是在小图层里画的，尺寸和整幅底图对不上；
-         回到整幅底图后继续用它会被拉伸/偏移，直接清掉重画。 */
-      const rg = state.cutout.region;
-      if (rg.mask && rg.mask.width !== state.imgW || rg.mask && rg.mask.height !== state.imgH) {
-        rg.mask = null; rg.tint = null; rg.history = [];
-        rg.owner = 'sky'; rg.tintDirty = true;
-        ensureRegionMask();
-      }
-    } else {
-      startLockSolo(sel);
+    /* ★ 天空永远是整幅画布操作，不跟随某一个普通图层做隔离编辑。
+       之前只要图层接近画布大小就会进入 solo，选区被限制在这张图层的像素里，
+       于是四周/上方永远涂不满；这里统一回到整幅底图。
+       （底图通常比画布大，选区实际可涂抹范围会略大于画布，涂出去也会被裁掉） */
+    if (state.layers.solo) endLockSolo(true);
+    state.layers.activeId = 'main';
+    state.layers.underlay = null;
+    const rg = state.cutout.region;
+    /* 旧选区如果是在图层 solo 里画的，尺寸和整幅底图对不上；
+       回到整幅底图后继续用它会被拉伸/偏移，直接清掉重画。 */
+    if (rg.mask && (rg.mask.width !== state.imgW || rg.mask.height !== state.imgH)) {
+      rg.mask = null; rg.tint = null; rg.history = [];
+      rg.owner = 'sky'; rg.tintDirty = true;
+      ensureRegionMask();
     }
   } else if (sel === '#retouchSheet' || sel === '#eraseSheet' || sel === '#stampSheet' || sel === '#cutoutSheet') {
     startLockSolo(sel);
@@ -15086,8 +15158,37 @@ if (typeof MutationObserver !== 'undefined') {
 window.addEventListener('resize', () => { closeGroupPop(); }, { passive: true });
 
 /* ---- 画布缩放条 ---- */
+function activeImageLayerForZoom() {
+  const u = activeMaskLayer();
+  return (u && u.imgW && u.imgH) ? u : null;
+}
+function activeCoverScale() {
+  const u = activeImageLayerForZoom();
+  if (u) return Math.max(state.cropW / u.imgW, state.cropH / u.imgH);
+  return coverScale();
+}
+function activeZoomScale() {
+  const u = activeImageLayerForZoom();
+  return u ? (u.w / Math.max(1, u.imgW)) : state.imgScale;
+}
+function setLayerZoomScale(u, ns, anchor) {
+  if (!u || !u.imgW || !u.imgH) return;
+  const cur = u.w / Math.max(1, u.imgW);
+  ns = Math.max(0.01, ns);
+  const k = ns / Math.max(0.0001, cur);
+  const ax = anchor ? anchor.x : state.cropW / 2;
+  const ay = anchor ? anchor.y : state.cropH / 2;
+  u.x = ax + (u.x - ax) * k;
+  u.y = ay + (u.y - ay) * k;
+  u.w = Math.max(24, u.imgW * ns);
+  u.h = Math.max(24, u.imgH * ns);
+  u.procKey = '';
+}
 function updateZoomUI() {
-  const pct = state.imgW ? Math.round((state.imgScale / coverScale()) * 100) : 100;
+  const u = activeImageLayerForZoom();
+  const s = u ? (u.w / Math.max(1, u.imgW)) : state.imgScale;
+  const base = u ? activeCoverScale() : coverScale();
+  const pct = state.imgW ? Math.round((s / Math.max(0.0001, base)) * 100) : 100;
   const v = $('#zoomVal'), lb = $('#zoomLabel');
   if (v) v.textContent = pct + '%';
   if (lb) lb.textContent = pct + '%';
@@ -15120,17 +15221,38 @@ $('#btnZoom').onclick = e => {
 };
 function zoomToScale(ns) {
   if (!state.img) return;
+  const u = activeImageLayerForZoom();
+  if (u) {
+    const base = activeCoverScale();
+    ns = clamp(ns, base * 0.15, base * 25);
+    setLayerZoomScale(u, ns);
+    syncLayerValues();
+    requestRender();
+    return;
+  }
   ns = clamp(ns, minScale(), maxScale());
   const k = ns / state.imgScale;
   state.imgX *= k; state.imgY *= k;
   state.imgScale = ns;
   requestRender();
 }
-function zoomStep(k) { zoomToScale(state.imgScale * k); }
+function zoomStep(k) {
+  const u = activeImageLayerForZoom();
+  zoomToScale((u ? (u.w / Math.max(1, u.imgW)) : state.imgScale) * k);
+}
 $('#zoomIn').onclick = () => zoomStep(1.25);
 $('#zoomOut').onclick = () => zoomStep(0.8);
 $('#zoomFit').onclick = () => {
   if (!state.img) return;
+  const u = activeImageLayerForZoom();
+  if (u) {
+    const s = Math.min(state.cropW / u.imgW, state.cropH / u.imgH) * 0.98;
+    setLayerZoomScale(u, s);
+    u.x = state.cropW / 2; u.y = state.cropH / 2;
+    syncLayerValues(); requestRender();
+    toast('已把当前图层适应画布');
+    return;
+  }
   const swap = Math.abs((((state.rot % 360) + 360) % 360) % 180) === 90;
   const iw = swap ? state.imgH : state.imgW, ih = swap ? state.imgW : state.imgH;
   const s = Math.min(state.cropW / iw, state.cropH / ih) * 0.98;
@@ -15139,6 +15261,16 @@ $('#zoomFit').onclick = () => {
 };
 $('#zoomReset').onclick = () => {
   if (!state.img) return;
+  const u = activeImageLayerForZoom();
+  if (u) {
+    u.w = Math.max(24, u.imgW || u.w || 1);
+    u.h = Math.max(24, u.imgH || u.h || 1);
+    u.x = state.cropW / 2; u.y = state.cropH / 2;
+    u.rot = 0; u.flipH = 1; u.flipV = 1; u.procKey = '';
+    syncLayerValues(); requestRender();
+    toast('已把当前图层复位到 100% 并居中');
+    return;
+  }
   state.imgScale = coverScale(); state.imgX = 0; state.imgY = 0;
   requestRender(); toast('已复位到原图显示');
 };
