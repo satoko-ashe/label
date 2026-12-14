@@ -801,6 +801,12 @@ emoji-picker{
 .mask-stack-head{display:flex;align-items:center;justify-content:space-between;margin:12px 2px 7px;font-size:12.5px;color:#475569}
 .mask-stack-head em{font-style:normal;font-size:11px;color:#94a3b8}
 #maskLayerList{display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;padding:2px 1px 4px}
+.layer-mode-bar{display:block;margin:8px 0 4px;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#f8fafc}
+.layer-mode-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.layer-mode-btns button{height:32px;min-height:32px;padding:0 8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:12.5px;font-weight:600;box-shadow:none}
+.layer-mode-btns button.active{background:linear-gradient(135deg,#6366f1,#8b5cf6);border-color:transparent;color:#fff;box-shadow:0 5px 14px rgba(99,102,241,.24)}
+.layer-mode-btns button.active:hover{color:#fff}
+.layer-mode-bar .lm-hint{display:block;margin-top:6px;color:#94a3b8;font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mask-row{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid #e6eaf2;border-radius:10px;background:#fff;cursor:pointer;transition:.12s}
 .mask-row:hover{border-color:#c7d2fe;background:#f8faff}
 .mask-row.active{border-color:#6366f1;background:#eef2ff;box-shadow:0 0 0 2px rgba(99,102,241,.10)}
@@ -918,7 +924,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="ben2-1.2.7">
+<body data-build="ben2-1.2.9">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -1688,6 +1694,14 @@ emoji-picker{
     <button class="dock-chev" data-dock-toggle title="收起/展开">⌄</button>
     <div class="sheet-title">图层</div>
     <div class="sheet-desc">所有图层同一栈：列表从上到下就是画面前后顺序，上层盖住下层；带透明通道的地方才会露出下一层。选中哪层，哪层就是当前操作对象：修图、抠图、涂鸦、文字、贴纸、图形都只作用于这一层。<br><b>透明通道</b>是图层里真正空掉的像素；<b>透明度滑杆</b>只是整层变淡，不会变成空层。</div>
+
+    <div class="layer-mode-bar" id="layerModeBar">
+      <div class="layer-mode-btns">
+        <button type="button" id="layerModeSingle" class="active" aria-pressed="true">单图模式</button>
+        <button type="button" id="layerModeMulti" aria-pressed="false">多图模式</button>
+      </div>
+      <div class="lm-hint" id="layerModeHint">只渲染基础图，最快最顺；点任意图层切多图层</div>
+    </div>
 
     <div class="tabs" id="layerTabs">
       <button class="tab active" data-lmode="stack">🖼 图层</button>
@@ -2503,7 +2517,7 @@ emoji-picker{
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
         <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.7 · BEN2 Base · 图层工具统一版</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.9 · BEN2 Base · 模式切换版</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -2743,6 +2757,7 @@ const state = {
     mainPad: false,      // 是否是自动创建的白色“垫底层”
     mainVisible: true,   // 垫底层是否显示
     order: ['main'],     // ★ 图层栈顺序（从上到下）；'main' 代表垫底层
+    singleView: true,    // ★ 单图模式：只渲染基础图，跳过整条图层栈，单图编辑更快
     layerSeq: 0,         // 图层建立序号计数器；编号不会因换层改变
     mainOpacity: 1,
     opacityScope: 'one',
@@ -3200,7 +3215,7 @@ btnRestore.onclick = () => {
   state.cutout.history = [];
   state.stamp.source = null; state.stamp.picking = false; state.stamp.history = [];
   state.retouch.sceneBase = null; state.retouch.sceneBaseKey = null; state.retouch.sceneResult = null;
-  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
+  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = []; state.layers.singleView = true;
   state.layers.target = 'top'; state.layers.underOnTop = false; state.layers.umaskHistory = [];
   state.cutout.region.on = false; state.cutout.region.mask = null;
   state.cutout.region.tint = null; state.cutout.region.tintDirty = true;
@@ -5591,7 +5606,13 @@ function render() {
   const icx = r.x + r.w / 2 + state.imgX * vs;
   const icy = r.y + r.h / 2 + state.imgY * vs;
   if (!alphaOnly && !isCompare && !state.layers.solo) {
-    drawLayerStackOn(rc, r, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
+    /* ★ 单图模式：只有一个基础图要改时，跳过整条图层栈，少算很多层 */
+    if (singleViewActive()) {
+      drawBaseImageOn(rc, r);
+      drawMainBoundOn(rc, false, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
+    } else {
+      drawLayerStackOn(rc, r, state.mode === 'doodle' ? currentStroke : null, state.mode === 'annot' ? annotDraft : null);
+    }
   } else {
     const alphaTarget = alphaOnly ? (state.layers.activeId === 'main' ? mainLayerProxy() : activeMaskLayer()) : null;
     if (alphaOnly && alphaTarget && alphaTarget.isMain) {
@@ -6060,7 +6081,7 @@ function loadImage(file) {
     state.retouch.sceneBase = null; state.retouch.sceneBaseKey = null; state.retouch.sceneResult = null;
     state.collage = { layout: '2h', imgs: [], gap: 8, bg: '#ffffff', sel: -1, tab: 'layout', rows: 2, cols: 2, fillAll: false, cellW: 560, cellH: 560, cellPreset: 'square' };
     state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 }; state.layers.holeShapeStore = {};
-    state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
+    state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = []; state.layers.singleView = true;
     resetMainLayerIdentity(false);
     state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
     state.rot = 0; state.flipH = 1; state.flipV = 1; state.rotCropSwaps = 0;
@@ -6486,7 +6507,7 @@ function openBlankCanvas(silent) {
   state.cropShapeParts = []; state.cropPartBase = 'rect'; state.cropPartSel = -1;
   state.shapeScale = 1; state.shapeRot = 0; state.feather = 0;
   state.watermark.enabled = false;
-  state.layers.list = []; state.layers.activeId = 'main'; state.layers.selIds = []; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null;
+  state.layers.list = []; state.layers.activeId = 'main'; state.layers.selIds = []; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.singleView = true;
   state.layers.underlay = null; state.layers.mainOpacity = 1; state.layers.underOnTop = false;
   resetMainLayerIdentity(false);
   state.layers.mainPad = true;
@@ -10421,9 +10442,11 @@ if ($('#colApply')) $('#colApply').onclick = () => {
   state.erase.smart = { on: false, rect: null, passes: 0 };
   state.retouch.sceneBase = null; state.retouch.sceneBaseKey = null; state.retouch.sceneResult = null;
   state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
-  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
+  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = []; state.layers.singleView = true;
   state.layers.umask = null; state.layers.umaskHistory = []; state.layers.underOnTop = false;
   state.layers.holeShape = { editing: false, type: 'square', shapes: [], sel: -1, feather: 6 };
+  /* ★ 拼图生成后只有一张合成图：直接进单图模式，避免再跑整条图层栈 */
+  state.layers.singleView = true;
   /* ★ 生成后保留拼图面板：还要接着调版式/换图/挪位置，点“完成”才收起 */
   exitMode('crop');
   setImage(cv, cv.width, cv.height);
@@ -12094,6 +12117,7 @@ function addMaskLayer(img, opts = {}) {
   if (layerBaseIdx < 0) state.layers.order.push(u.id);
   else state.layers.order.splice(layerBaseIdx, 0, u.id);
   state.layers.underOnTop = false;
+  state.layers.singleView = false;
   saveHoleShapesFor(state.layers.activeId);
   state.layers.activeId = u.id;
   /* 新图层自动成为当前操作对象；不再需要手动锁定 */
@@ -12156,8 +12180,52 @@ function enterLayerTransformMode() {
   exitMode('underlay', true);
   requestRender();
 }
+function singleViewActive() {
+  return !!state.layers.singleView
+    && !state.layers.solo
+    && !(state.collage && state.collage.cellEdit)
+    && !state.compare
+    && !state.alphaOnly;
+}
+function syncLayerModeUI() {
+  const bar = $('#layerModeBar'); if (!bar) return;
+  const single = !!state.layers.singleView;
+  const one = $('#layerModeSingle'), multi = $('#layerModeMulti');
+  if (one) { one.classList.toggle('active', single); one.setAttribute('aria-pressed', single ? 'true' : 'false'); }
+  if (multi) { multi.classList.toggle('active', !single); multi.setAttribute('aria-pressed', single ? 'false' : 'true'); }
+  bar.dataset.mode = single ? 'single' : 'multi';
+}
+function setLayerSingleView(on) {
+  state.layers.singleView = !!on;
+  if (on) {
+    if (state.layers.solo) endLockSolo(true);
+    state.layers.activeId = 'main';
+    state.layers.underlay = null;
+    state.layers.selIds = ['main'];
+    state.layers.lockTarget = false;
+    state.layers.lockTargetId = null;
+  }
+  syncLayerModeUI();
+  if (typeof syncMaskLayerList === 'function') syncMaskLayerList();
+  if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
+  requestRender();
+}
+if ($('#layerModeSingle')) $('#layerModeSingle').onclick = () => {
+  if (state.layers.singleView) return;
+  setLayerSingleView(true);
+  toast('已切到单图模式：只渲染基础图，其他图层保留但暂时不显示');
+};
+if ($('#layerModeMulti')) $('#layerModeMulti').onclick = () => {
+  if (!state.layers.singleView) return;
+  setLayerSingleView(false);
+  toast('已切到多图模式：按图层栈正常合成');
+};
 function selectMaskLayer(id, keepSel) {
   const prevActive = state.layers.activeId;
+  if (id !== 'main' && state.layers.singleView) {
+    state.layers.singleView = false;
+    syncLayerModeUI();
+  }
   if (state.layers.activeId !== id) {
     saveHoleShapesFor(state.layers.activeId);
     restoreHoleShapesFor(id);
@@ -12224,6 +12292,7 @@ function syncMaskLayerList() {
   if ($('#layerOnTop')) { $('#layerOnTop').checked = false; $('#layerOnTop').closest('label')?.setAttribute('hidden', ''); }
   document.querySelectorAll('#maskOpacityScope button').forEach(b => b.classList.toggle('active', b.dataset.scope === state.layers.opacityScope));
   syncTargetLockUI();
+  syncLayerModeUI();
 }
 function syncUnderlayUI() {
   syncLayerValues();
@@ -14550,6 +14619,10 @@ document.querySelectorAll('[data-close]').forEach(el => {
 ========================================================= */
 function buildOutputCanvas(forceBg, ignoreShape, onlyIds, includeGlobal = true) {
   if (!state.img) return null;
+  /* ★ 单图模式导出也只取基础图：其他图层数据还在项目里，切回多图层就能继续用 */
+  if (state.layers.singleView && !state.layers.solo && !(state.collage && state.collage.cellEdit) && !onlyIds) {
+    onlyIds = new Set(['main']);
+  }
   const W = Math.round(state.cropW);
   const H = Math.round(state.cropH);
   const cv = document.createElement('canvas');
@@ -15608,7 +15681,7 @@ function loadImageFromElement(img, w, h) {
   state.erase.history = [];
   state.cutout.baseCanvas = null; state.cutout.history = [];
   state.stamp.source = null; state.stamp.picking = false; state.stamp.history = [];
-  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = [];
+  state.layers.underlay = null; state.layers.list = []; state.layers.selIds = []; state.layers.activeId = 'main'; state.layers.mainOpacity = 1; state.layers.underOnTop = false; state.layers.lockTarget = false; state.layers.lockTargetId = null; state.layers.solo = null; state.layers.backup = null; state.layers.history = []; state.layers.singleView = true;
   state.retouch.scope.mask = null; state.retouch.beauty.base = null; state.retouch.beauty.mask = null;
   state.retouch.history = [];
   closeAllSheets();
@@ -17051,6 +17124,7 @@ async function applyProjectData(data) {
     return u;
   }));
   state.layers.list = layers;
+  state.layers.singleView = !layers.length;
   if (wantedLayerOrder) state.layers.order = wantedLayerOrder;
   layerOrder();
   /* 旧项目没有稳定序号：按导入顺序补一个，之后换层只改图层位置，不改这个号 */
