@@ -232,10 +232,6 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;bor
 .overlay-zorder button:hover{background:#eef2ff;border-color:#c7d2fe;color:#4338ca}
 .overlay-zorder button:disabled{opacity:.38;cursor:default}
 
-/* 表情长按/悬停大图 */
-#emojiHoverPreview{position:fixed;z-index:9999;pointer-events:none;background:#fff;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 12px 30px rgba(15,23,42,.18);padding:8px 12px 6px;text-align:center;min-width:88px}
-#emojiHoverPreview .ehp-emoji{font-size:64px;line-height:1.05}
-#emojiHoverPreview .ehp-label{font-size:11px;color:#64748b;margin-top:4px;max-width:180px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 .feather-preview{
   display:inline-block;width:22px;height:22px;border-radius:50%;
@@ -922,7 +918,7 @@ emoji-picker{
 @media(max-width:560px){.cell-edit-badge i{display:inline;padding-left:5px;font-size:10px}}
 </style>
 </head>
-<body data-build="ben2-1.2.6">
+<body data-build="ben2-1.2.7">
 <svg class="svg-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
   <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h9a5 5 0 0 1 5 5v1"/></symbol>
   <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H11a5 5 0 0 0-5 5v1"/></symbol>
@@ -2507,7 +2503,7 @@ emoji-picker{
           <button class="btn-ghost" id="aiCutWasmBtn" type="button" style="height:42px;padding:0 6px;font-size:12px;">⚡ WASM 便捷抠图</button>
         </div>
         <div class="ai-cut-ready-note" id="aiCutDesktopNote">BEN2 更精细但较慢；WASM 更快，适合先出图。两个按钮互不影响。</div>
-        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.6 · BEN2 Base · 天空整幅版</div>
+        <div id="aiCutBuildTag" style="font-size:10px;color:#94a3b8;margin-top:4px;line-height:1.4">双引擎版 v1.2.7 · BEN2 Base · 图层工具统一版</div>
       </div>
       <div class="ai-cut-done" id="aiCutDoneNote" hidden>
         <span>✅ AI 抠图已完成，用下方「保留笔 / 擦除笔」修细节。</span>
@@ -9455,85 +9451,11 @@ function addStickerEmoji(emoji) {
 }
 
 const picker = $('#emojiPicker');
-/* ★ 桌面悬停 / 手机长按看大图：表情选择器在 Shadow DOM 里，用 composedPath 取按钮 */
-const emojiPeek = document.createElement('div');
-emojiPeek.id = 'emojiHoverPreview';
-emojiPeek.hidden = true;
-emojiPeek.innerHTML = '<div class="ehp-emoji"></div><div class="ehp-label"></div>';
-document.body.appendChild(emojiPeek);
-let emojiPeekTimer = null;
-let emojiLongPressed = false;
-let emojiPressStart = null;
-function emojiBtnFromEvent(e) {
-  const path = e.composedPath ? e.composedPath() : [];
-  return path.find(el => el && el.tagName === 'BUTTON' && el.classList && el.classList.contains('emoji') && el.getAttribute('role') === 'menuitem') || null;
-}
-function showEmojiPeek(btn, x, y) {
-  if (!btn) return;
-  const emoji = (btn.textContent || '').trim();
-  if (!emoji) return;
-  const label = (btn.getAttribute('title') || btn.getAttribute('aria-label') || '').split(',')[0].replace(/_/g, ' ');
-  emojiPeek.querySelector('.ehp-emoji').textContent = emoji;
-  emojiPeek.querySelector('.ehp-label').textContent = label;
-  emojiPeek.hidden = false;
-  const rect = emojiPeek.getBoundingClientRect();
-  let left = x + 18, top = y - rect.height - 14;
-  if (left + rect.width > window.innerWidth - 8) left = window.innerWidth - rect.width - 8;
-  if (left < 8) left = 8;
-  if (top < 8) top = y + 22;
-  if (top + rect.height > window.innerHeight - 8) top = window.innerHeight - rect.height - 8;
-  emojiPeek.style.left = left + 'px';
-  emojiPeek.style.top = top + 'px';
-}
-function hideEmojiPeek() {
-  clearTimeout(emojiPeekTimer);
-  emojiPeekTimer = null;
-  emojiPeek.hidden = true;
-}
 if (picker) {
-  picker.addEventListener('pointerover', e => {
-    if (e.pointerType === 'touch') return;
-    const btn = emojiBtnFromEvent(e);
-    if (!btn) return;
-    showEmojiPeek(btn, e.clientX, e.clientY);
-  });
-  picker.addEventListener('pointerout', e => {
-    if (e.pointerType === 'touch') return;
-    hideEmojiPeek();
-  });
-  picker.addEventListener('pointerdown', e => {
-    if (e.pointerType !== 'touch') return;
-    const btn = emojiBtnFromEvent(e);
-    if (!btn) return;
-    emojiLongPressed = false;
-    emojiPressStart = { x: e.clientX, y: e.clientY };
-    clearTimeout(emojiPeekTimer);
-    emojiPeekTimer = setTimeout(() => {
-      emojiLongPressed = true;
-      showEmojiPeek(btn, e.clientX, e.clientY);
-    }, 420);
-  });
-  picker.addEventListener('pointermove', e => {
-    if (e.pointerType !== 'touch' || !emojiPressStart || emojiLongPressed) return;
-    if (Math.hypot(e.clientX - emojiPressStart.x, e.clientY - emojiPressStart.y) > 12) {
-      clearTimeout(emojiPeekTimer);
-      emojiPeekTimer = null;
-    }
-  });
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => {
-    picker.addEventListener(ev, e => {
-      if (e.pointerType === 'touch') {
-        hideEmojiPeek();
-        setTimeout(() => { emojiLongPressed = false; emojiPressStart = null; }, 260);
-      }
-    });
-  });
-  picker.addEventListener('scroll', hideEmojiPeek, true);
+  /* 点击表情直接放进画布；不再做悬停/长按大图预览，避免卡顿和挡视野 */
   picker.addEventListener('emoji-click', e => {
-    hideEmojiPeek();
-    if (emojiLongPressed) { emojiLongPressed = false; return; }
     const emoji = e.detail?.unicode;
-    addStickerEmoji(emoji);
+    if (emoji) addStickerEmoji(emoji);
     /* 保持面板打开：可以连着加多个，手动关闭或切到别的工具时再收起 */
   });
 }
@@ -14465,16 +14387,23 @@ function openSheet(sel, dock) {
   /* 打开任何工具前，把内部操作目标同步为当前选中图层：选哪层就操作哪层 */
   if (typeof syncTargetLockUI === 'function') syncTargetLockUI();
   if (sel === '#skySheet') {
-    /* ★ 天空永远是整幅画布操作，不跟随某一个普通图层做隔离编辑。
-       之前只要图层接近画布大小就会进入 solo，选区被限制在这张图层的像素里，
-       于是四周/上方永远涂不满；这里统一回到整幅底图。
-       （底图通常比画布大，选区实际可涂抹范围会略大于画布，涂出去也会被裁掉） */
-    if (state.layers.solo) endLockSolo(true);
-    state.layers.activeId = 'main';
-    state.layers.underlay = null;
+    /* ★ 天空也按“当前图层当图片处理”：选中普通图层就只换这一层的天空，
+       选中底图才换底图。透明图层也能换，换完仍保留透明区域。
+       只在图层本身做 solo，不把整幅画布强制切回底图。 */
+    const skyU = activeMaskLayer();
+    state.sky.picking = false;
+    if (skyU) {
+      startLockSolo(sel);
+    } else {
+      if (state.layers.solo) endLockSolo(true);
+      state.layers.activeId = 'main';
+      state.layers.underlay = null;
+    }
+    /* 换目标后旧的天空基准/结果不能用，否则会把上一层的天空带过来 */
+    state.sky.base = null;
+    state.sky.result = null;
     const rg = state.cutout.region;
-    /* 旧选区如果是在图层 solo 里画的，尺寸和整幅底图对不上；
-       回到整幅底图后继续用它会被拉伸/偏移，直接清掉重画。 */
+    /* 选区尺寸必须和当前目标图像一致，不一致就清掉重画，避免拉伸偏移 */
     if (rg.mask && (rg.mask.width !== state.imgW || rg.mask.height !== state.imgH)) {
       rg.mask = null; rg.tint = null; rg.history = [];
       rg.owner = 'sky'; rg.tintDirty = true;
