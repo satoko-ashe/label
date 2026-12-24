@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎧</text></svg>">
 <title>字幕打轴工作台</title>
 <style>
 :root{
@@ -211,6 +212,11 @@ table.subs td.ops button:hover{background:#1d2836;color:var(--txt);border-color:
 .t-in{width:88px;font-family:ui-monospace,monospace;font-size:11.5px;text-align:center;background:transparent;border:1px solid transparent;border-radius:4px;padding:3px 4px;color:#a9bdd0}
 .t-in:hover{border-color:var(--line)}
 .t-in:focus{border-color:var(--accent);background:#0d141c;color:#fff}
+.tmw{display:inline-flex;align-items:center;gap:1px}
+.tmw .t-in{width:76px}
+.tick{width:18px;height:18px;flex:0 0 auto;padding:0;line-height:1;border:1px solid var(--line);background:#111a23;color:#7f95a9;border-radius:4px;font-size:11px;cursor:pointer}
+.tick:hover{color:#fff;border-color:var(--accent);background:#16232f}
+.t-in.bad{background:rgba(248,81,73,.22);border-color:#f85149;color:#ffb3ae}
 .x-in{width:100%;min-width:120px;background:transparent;border:1px solid transparent;border-radius:4px;padding:3px 6px;color:var(--txt)}
 .x-in:hover{border-color:var(--line)}
 .x-in:focus{border-color:var(--accent);background:#0d141c}
@@ -513,7 +519,7 @@ table.subs tr.playing{background:rgba(63,185,80,.10)}
   <div class="spacer"></div>
   <span id="stAudio">音频：--</span>
   <span id="stZoom">缩放：--</span>
-  <span>v2.7</span>
+  <span>v3.0</span>
 </div>
 
 <div class="modal-mask" id="ttsModal">
@@ -750,9 +756,26 @@ table.subs tr.playing{background:rgba(63,185,80,.10)}
         <button onclick="exportProjectFile()">⬇ 导出项目文件 (.json)</button>
         <button onclick="restoreAuto()">🕘 恢复上次自动保存</button>
         <button onclick="clearAllData()" style="border-color:#5a2530;background:#2a1116;color:#ff9b9b">🗑 清空全部本机数据</button>
+        <span style="width:1px;height:22px;background:var(--line);margin:0 2px"></span>
+        <button onclick="fsPick().then(()=>renderProjList())" title="授权一次素材/项目文件夹，之后按文件名自动找回">📁 素材夹</button>
+        <button onclick="migrateAllProj()" title="把所有项目文件夹复制到你选的新位置">📦 搬家</button>
       </div>
       <div class="proj-list" id="projList"></div>
-      <div class="hint-box">本地媒体现在会把文件内容一起缓存，下次打开项目不用重新选。点标题旁的 <b>?</b> 看详细说明。</div>
+      <div class="hint-box">100 MB 以内的素材会顺手缓存在本机（打开快），更大的只记文件名、指向你授权的项目文件夹。点卡片上的 <b>🗂</b> 看文件夹里到底有什么。</div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-mask" id="folderModal">
+  <div class="modal" style="width:min(620px,94vw)">
+    <h3 style="display:flex;align-items:center">🗂 项目文件夹
+      <span style="margin-left:auto"><button class="mini" onclick="closeModal('folderModal')" title="关闭">✕</button></span>
+    </h3>
+    <div class="body" id="folderBody" style="font-size:12.5px;line-height:1.85;color:#c3d2e1;max-height:62vh;overflow:auto">读取中…</div>
+    <div class="foot">
+      <button onclick="copyProjPath()">📋 复制路径</button>
+      <button onclick="revealProjFolder()">🔓 重新授权</button>
+      <button onclick="closeModal('folderModal')">关闭</button>
     </div>
   </div>
 </div>
@@ -766,7 +789,7 @@ table.subs tr.playing{background:rgba(63,185,80,.10)}
       <div>上面是本机浏览器里缓存过的项目（点一下继续编辑，关掉页面也在）。只缓存不导出的话，只能在这台电脑、这个浏览器用；换设备先「⬇ 导出项目文件」，到新设备再用「📂 打开项目文件」。</div>
       <div>项目里存的是：5 行全文、显示/导出类型、字幕位置字号、媒体信息。</div>
       <div>在线媒体记住链接可直接播放；本地文件只记<b>文件名</b>，点顶部「📁 素材夹」把素材所在文件夹授权一次，以后打开项目就按文件名自动找回，不用重新导入。</div>
-      <div style="color:#7d8b9a">只有 8 MB 以内的小文件才会顺手存进浏览器缓存（右上角有 📦）；大视频不再塞进缓存，避免几百 MB 卡死，全靠素材夹定位。</div>
+      <div style="color:#7d8b9a">分层存：字幕、时间、设置这些几 KB 的东西写本机数据库；素材 100 MB 以内顺手缓存一份（右上角有 📦），换来秒开；超过 100 MB 的一律不复制，只在你授权的项目文件夹里原地读写——所以 2 小时的片子也不会卡。</div>
     </div>
     <div class="foot"><button onclick="closeModal('projHelpModal')">知道了</button></div>
   </div>
@@ -984,7 +1007,8 @@ async function fsRoot() {
       if (p2 === 'granted') { FS.root = h; FS.rootName = h.name; return h; }
     } catch (e) {}
   }
-  try { h = await window.showDirectoryPicker({ id: 'substudio_dir', mode: 'readwrite' }); } catch (e) { return null; }
+  status('选一个固定的父文件夹（例如 D:\\字幕项目），以后每个项目都会在里面自动建同名子文件夹', 'ok');
+  try { h = await window.showDirectoryPicker({ id: 'substudio_dir', mode: 'readwrite', startIn: 'documents' }); } catch (e) { return null; }
   FS.root = h; FS.rootName = h.name;
   await fsPutHandle(h, 'root');
   return h;
@@ -1087,7 +1111,8 @@ async function fsFindAndLoad() {
 }
 
 /* ---------- 本地媒体缓存（只缓存小文件；大视频交给素材夹按名字找） ---------- */
-const MEDIA_DB = 'substudio_media', MEDIA_MAX = 8 * 1048576;
+const MEDIA_DB = 'substudio_media';
+const MEDIA_MAX = 100 * 1048576;   // ≤100MB 顺手进浏览器缓存（秒开）；更大的只认磁盘文件
 let _mdbp = null;
 function openMediaDB() {
   if (_mdbp) return _mdbp;
@@ -1130,19 +1155,19 @@ async function loadMediaFile(file, opts) {
   S.mediaCached = false;
   S.media = { name: file.name, url: '', kind: (file.type || '').startsWith('audio') ? 'audio' : 'video', path: file.name };
   const noWrite = !!(opts && opts.noWrite);
-  if (FS.projDir) {
-    if (!noWrite) {
-      S.mediaCached = true;
-      fsWriteFile(FS.projDir, file).then(ok => {
-        if (ok) status('「' + file.name + '」已存进项目文件夹「' + FS.projDirName + '」，不占浏览器缓存', 'ok');
-      });
+  const mb = file.size / 1048576;
+  if (!noWrite) {
+    // 小素材进缓存（重开秒开），大素材绝不进缓存（避免几百 MB 卡死）
+    if (file.size <= MEDIA_MAX) {
+      mediaPut(file).then(ok => { if (ok) S.mediaCached = true; });
     }
-  } else {
-    mediaPut(file).then(ok => {
-      if (!ok && file.size > 8 * 1048576) {
-        status('「' + file.name + '」' + (file.size / 1048576).toFixed(0) + ' MB，太大不写浏览器缓存；重开项目时点「📁 素材夹」选一次文件夹就能自动找回', 'ok');
-      }
-    });
+    if (FS.projDir) {
+      fsWriteFile(FS.projDir, file).then(ok => {
+        if (ok) status('「' + file.name + '」已存进项目文件夹「' + FS.projDirName + '」' + (mb <= 100 ? '（同时在缓存里留了份，打开更快）' : '（超 100 MB，只认文件）'), 'ok');
+      });
+    } else if (mb > 100) {
+      status('「' + file.name + '」' + mb.toFixed(0) + ' MB：只定位不复制。点「📁 素材夹」授权一次文件夹，重开项目按文件名自动找回', 'ok');
+    }
   }
   const url = URL.createObjectURL(file);
   $('#fileName').textContent = `${file.name} · ${(file.size / 1048576).toFixed(1)} MB`;
@@ -1383,7 +1408,7 @@ function drawWave(headOnly) {
   const { W, H, rulerH, waveTop, waveBot } = g;
   if (headOnly) {
     if (!CACHE.ok || CACHE.vs !== S.viewStart || CACHE.pps !== S.pps || CACHE.W !== W || CACHE.H !== H) headOnly = false;
-    else { ctx.drawImage(waveCache, 0, 0); drawPlayhead(); updatePanBar(); return; }
+    else { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); ctx.drawImage(waveCache, 0, 0, W, H); drawPlayhead(); updatePanBar(); return; }
   }
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#080d12';
@@ -1398,6 +1423,7 @@ function drawWave(headOnly) {
   const t0 = Math.floor(S.viewStart / step) * step;
   for (let t = t0; t <= S.viewStart + visibleSpan() + step; t += step) {
     const x = Math.round(timeToX(t));
+    if (x < 0 || x > W) continue;
     ctx.strokeStyle = '#1a2531';
     ctx.beginPath(); ctx.moveTo(x + .5, rulerH); ctx.lineTo(x + .5, H - 12); ctx.stroke();
     ctx.fillStyle = '#5d6d7e';
@@ -1501,12 +1527,10 @@ function drawWave(headOnly) {
       ctx.fillText(txt, Math.max(x + 5, 5), y + hh / 2, Math.max(10, ww - 10));
       ctx.restore();
     } else ctx.restore();
-    // 选中时画左右把手
-    if (isSel) {
-      ctx.fillStyle = '#4f9cf9';
-      ctx.fillRect(x1 - 1, y + 3, 3, hh - 6);
-      ctx.fillRect(x1 + ww - 2, y + 3, 3, hh - 6);
-    }
+    // 左右把手：选中时高亮，未选中也给淡提示（提示可以直接拖长度）
+    ctx.fillStyle = isSel ? '#4f9cf9' : 'rgba(140,180,220,.45)';
+    ctx.fillRect(x1 - 1, y + (isSel ? 3 : 6), isSel ? 3 : 2, hh - (isSel ? 6 : 12));
+    ctx.fillRect(x1 + ww - (isSel ? 2 : 1), y + (isSel ? 3 : 6), isSel ? 3 : 2, hh - (isSel ? 6 : 12));
   });
 
   // 拖拽中的临时选区
@@ -1521,9 +1545,10 @@ function drawWave(headOnly) {
 
   // 播放头（可拖拽）：先把静态层存起来，播放时只重画红标
   CACHE.ok = true; CACHE.vs = S.viewStart; CACHE.pps = S.pps; CACHE.W = W; CACHE.H = H;
-  if (waveCache.width !== W || waveCache.height !== H) { waveCache.width = W; waveCache.height = H; }
+  if (waveCache.width !== cv.width || waveCache.height !== cv.height) { waveCache.width = cv.width; waveCache.height = cv.height; }
   const wc = waveCache.getContext('2d');
-  wc.clearRect(0, 0, W, H);
+  wc.setTransform(1, 0, 0, 1, 0, 0);
+  wc.clearRect(0, 0, waveCache.width, waveCache.height);
   wc.drawImage(cv, 0, 0);
   drawPlayhead();
 
@@ -1613,7 +1638,14 @@ cv.addEventListener('mousemove', e => {
   if (!S.duration) return;
   const { x, y } = wavePos(e);
   const near = Math.abs(x - timeToX(nowTime())) < 9 && y < g_RULER + 22;
-  cv.style.cursor = near ? 'ew-resize' : '';
+  if (near) { cv.style.cursor = 'ew-resize'; return; }
+  const hit = hitSub(x, y);
+  if (hit) {
+    const t = xToTime(x), e2 = 8 / S.pps;
+    cv.style.cursor = (Math.abs(t - hit.start) < e2 || Math.abs(t - hit.end) < e2) ? 'ew-resize' : 'grab';
+    return;
+  }
+  cv.style.cursor = '';
 });
 const g_RULER = 22;
 cv.addEventListener('contextmenu', e => {
@@ -1652,7 +1684,7 @@ cv.addEventListener('mousedown', e => {
     if (!S.selSet.has(hit.id)) { S.selSet.clear(); S.selSet.add(hit.id); }
     S.sel = hit.id;
     selectRow(hit.id, false, S.selSet.size > 1);
-    const edge = 6 / S.pps;
+    const edge = 8 / S.pps;
     if (Math.abs(t - hit.start) < edge) S.drag = { type: 'resize-l', id: hit.id, t0: t, s0: hit.start, e0: hit.end };
     else if (Math.abs(t - hit.end) < edge) S.drag = { type: 'resize-r', id: hit.id, t0: t, s0: hit.start, e0: hit.end };
     else {
@@ -2005,8 +2037,8 @@ function renderTable() {
     return `<tr data-id="${s.id}" class="${s.id === S.sel ? 'sel' : ''}">
       <td class="ck"><input type="checkbox" class="rowck" data-id="${s.id}" ${S.selSet.has(s.id) ? 'checked' : ''}></td>
       <td class="idx">${i + 1}</td>
-      <td><input class="t-in" data-f="start" value="${fmt(s.start)}" spellcheck="false"></td>
-      <td><input class="t-in" data-f="end" value="${fmt(s.end)}" spellcheck="false"></td>
+      <td><span class="tmw"><input class="t-in" data-f="start" value="${fmt(s.start)}" spellcheck="false"><button class="tick" data-tick="start" title="把播放头位置填到开始">⏱</button></span></td>
+      <td><span class="tmw"><input class="t-in" data-f="end" value="${fmt(s.end)}" spellcheck="false"><button class="tick" data-tick="end" title="把播放头位置填到结束">⏱</button></span></td>
       <td class="dur">${(s.end - s.start).toFixed(2)}s ${tooLong ? '<span class="warn" title="这条偏长，建议拆成两句">长</span>' : ''}</td>
       <td class="sub-cell"><textarea class="cell-in" rows="${rows}" spellcheck="false">${escHtml(val)}</textarea></td>
       <td class="ops">
@@ -2017,6 +2049,7 @@ function renderTable() {
   }).join('');
   tb.innerHTML = html;
   $$('#tbody .cell-in').forEach(fitCell);
+  S.subs.forEach(s => { const tr = tb.querySelector(`tr[data-id="${s.id}"]`); if (tr) markTimeWarn(tr, s); });
   const ca = $('#ckAll');
   if (ca) ca.checked = S.subs.length > 0 && S.selSet.size === S.subs.length;
 }
@@ -2100,7 +2133,11 @@ $('#tbody').addEventListener('input', e => {
   const f = inp.dataset.f;
   if (f === 'start' || f === 'end') {
     const t = parseTime(inp.value);
-    if (t == null) return;
+    if (t == null) { inp.classList.add('bad'); return; }
+    if (f === 'end' && t <= sub.start + 0.0005) {
+      inp.classList.add('bad');
+      if (!inp._warned) { inp._warned = 1; toast('结束不能早于开始，已按最小间隔修正', 'err'); setTimeout(() => { inp._warned = 0; }, 1400); }
+    } else inp.classList.remove('bad');
     if (f === 'start') sub.start = clamp(t, 0, sub.end - 0.08);
     else sub.end = clamp(t, sub.start + 0.08, S.duration || t);
     updateRowTimes(sub);
@@ -2125,9 +2162,12 @@ $('#tbody').addEventListener('change', e => {
   const sub = S.subs.find(s => s.id === tr.dataset.id);
   if (!sub) return;
   if (!parseTime(inp.value)) inp.value = fmt(inp.dataset.f === 'start' ? sub.start : sub.end);
+  markTimeWarn(tr, sub);
   sortSubs(); renderTable(); drawWave();
 });
 $('#tbody').addEventListener('click', e => {
+  const tk = e.target.closest('button.tick');
+  if (tk) { e.stopPropagation(); tickFill(tk); return; }
   const btn = e.target.closest('button[data-act]');
   if (!btn) return;
   e.stopPropagation();
@@ -2149,12 +2189,39 @@ $('#tbody').addEventListener('click', e => {
     status('已拆成两句：' + pair[0].end.toFixed(2) + 's 处断开', 'ok');
   }
 });
+function markTimeWarn(tr, sub) {
+  if (!tr) return;
+  const a = tr.querySelector('input[data-f="start"]'), b = tr.querySelector('input[data-f="end"]');
+  const bad = sub.end <= sub.start + 0.0005;
+  if (a) a.classList.toggle('bad', bad);
+  if (b) { b.classList.toggle('bad', bad); b.title = bad ? '结束不能早于开始' : ''; }
+  const tr2 = tr; tr2.classList.toggle('tbad', bad);
+}
+function tickFill(btn) {
+  const tr = btn.closest('tr[data-id]');
+  const sub = S.subs.find(s => s.id === tr.dataset.id);
+  if (!sub) return;
+  const t = clamp(nowTime(), 0, S.duration || nowTime());
+  if (btn.dataset.tick === 'start') sub.start = t; else sub.end = t;
+  updateRowTimes(sub);
+  markTimeWarn(tr, sub);
+  drawWave();
+  updateOverlay();
+  if (sub.end <= sub.start + 0.0005) {
+    toast(`不合规：${fmt(sub.start)} → ${fmt(sub.end)}，结束不能早于开始`, 'err');
+    const b = tr.querySelector('input[data-f="end"]');
+    if (b) { b.focus(); b.select && b.select(); }
+  } else {
+    status(`${btn.dataset.tick === 'start' ? '开始' : '结束'}已设为 ${fmt(t)}`, 'ok');
+  }
+}
 function updateRowTimes(sub) {
   const tr = $(`#tbody tr[data-id="${sub.id}"]`);
   if (!tr) return;
   tr.querySelector('input[data-f="start"]').value = fmt(sub.start);
   tr.querySelector('input[data-f="end"]').value = fmt(sub.end);
   tr.querySelector('.dur').innerHTML = `${(sub.end - sub.start).toFixed(2)}s ${isTooLong(sub) ? '<span class="warn" title="偏长，建议拆分">长</span>' : ''}`;
+  markTimeWarn(tr, sub);
   if (sub.id === S.sel) updateDetailTimes();
 }
 function selectRow(id, scroll, keepSet) {
@@ -2457,7 +2524,8 @@ document.addEventListener('change', e => {
 });
 
 /* ---------------- 覆盖层 ---------------- */
-function renderOverlay() {
+let _ovKey = '';
+function renderOverlay(force) {
   const ov = $('#overlay'), out = $('#outSub'), box = $('#videoBox'), st = $('#videoStage');
   if (!ov) return;
   const v = $('#video');
@@ -2465,13 +2533,19 @@ function renderOverlay() {
   if ((!sub || (v && v.paused)) && selectedSub()) sub = selectedSub();
   const pane = $('.video-pane');
   if (pane) pane.classList.toggle('sub-out', !!S.subOut);
+  const bw = box ? box.clientWidth : 640;
+  const fields = fieldsOn();
+  // 内容/尺寸都没变就不重建 DOM（播放时每 250ms 一次也不抖）
+  const _key = [S.subOut ? 1 : 0, sub ? sub.id : '', sub ? fields.map(f => sub[f] || '').join('\u0001') : '',
+    Math.round(S.overlay.size * 10), S.overlay.x, S.overlay.y, fields.join(','),
+    Math.round(S._subBaseW || 0), Math.round(S._subBaseH || 0), Math.round(bw)].join('|');
+  if (!force && _key === _ovKey) return;
+  _ovKey = _key;
   if (!sub) {
     ov.innerHTML = '';
     if (out) { out.innerHTML = ''; out.style.minHeight = ''; }
     return;
   }
-  const bw = box ? box.clientWidth : 640;
-  const fields = fieldsOn();
   const build = scale => fields.map(f => {
     const t = sub[f];
     if (!t) return '';
@@ -2481,13 +2555,13 @@ function renderOverlay() {
   }).filter(Boolean);
   if (S.subOut && out) {
     ov.innerHTML = '';
-    const stW = (st && st.clientWidth) || bw;
+    const stW = S._subBaseW || (st && st.clientWidth) || bw;
     const bScale = clamp(stW / 640, .5, 3.2);
     out.innerHTML = build(bScale).join('');
     const rows = Math.max(1, fields.length);
     const lineH = S.overlay.size * bScale * 1.5 + 6;
     out.style.minHeight = Math.round(rows * lineH + 18) + 'px';
-    out.style.maxHeight = Math.round(((st && st.clientHeight) || 600) * .45) + 'px';
+    out.style.maxHeight = Math.round((S._subBaseH || (st && st.clientHeight) || 600) * .45) + 'px';
   } else {
     if (out) { out.innerHTML = ''; out.style.minHeight = ''; }
     ov.style.left = S.overlay.x + '%';
@@ -2495,11 +2569,16 @@ function renderOverlay() {
     ov.innerHTML = build(clamp(bw / 640, .5, 3)).join('');
   }
 }
-function updateOverlay() {
+function updateOverlay(nofit) {
   renderOverlay();
+  if (nofit) return;                      // 播放中只换字幕，不重排布局
   const sb = $('#outSub');
   const h = (S.subOut && sb) ? sb.offsetHeight : 0;
-  if (h !== S._sbH) { S._sbH = h; fitVideoBox(); }
+  if (Math.abs(h - (S._sbH || 0)) > 2) {   // 差 1px 不值得动整体布局
+    const t = performance.now();
+    if (t - (S._fitAt || 0) < 150) return; // 冷却，打断尺寸互推的振荡
+    S._fitAt = t; S._sbH = h; fitVideoBox();
+  }
 }
 function toggleSubOut() {
   S.subOut = !S.subOut;
@@ -2717,7 +2796,7 @@ $('#rate').addEventListener('change', function () {
 });
 $('#video').addEventListener('play', () => { S.playing = true; $('#btnPlay').textContent = '⏸ 暂停'; });
 $('#video').addEventListener('pause', () => { S.playing = false; $('#btnPlay').textContent = '▶ 播放'; if (TTS.on) ttsStop(); });
-$('#video').addEventListener('timeupdate', () => { updateTimeUI(); updateOverlay(); ensurePlayheadVisible(); scheduleHead(); ttsFollow(); });
+$('#video').addEventListener('timeupdate', () => { updateTimeUI(); updateOverlay(true); ensurePlayheadVisible(); scheduleHead(); ttsFollow(); });
 $('#video').addEventListener('seeked', () => { updateTimeUI(); updateOverlay(); drawWave(); });
 $('#video').addEventListener('error', () => {
   if ($('#video').getAttribute('src')) status('媒体加载失败，可能是编码不支持', 'err');
@@ -2766,6 +2845,16 @@ const MUSIC_URL = 'https://satoko-ashe.github.io/music/';
 function toggleMusic() {
   const box = $('#videoBox');
   if (S.music.open) { closeMusic(); return; }
+  // 音乐模式：只清空编辑区当草稿，不建项目、不建文件夹（点保存/导出才算数）
+  if (S.subs.length || (S.media && S.media.name) || S.file) {
+    if (!S._musicDraft) {
+      saveToLocal(true);        // 先把手上真正的项目存好
+      clearForMusicDraft();
+      toast('音乐模式：编辑区已清空。想留歌词就点「💾 保存项目」或导出歌词');
+    }
+  } else if (!S._musicDraft) {
+    S._musicDraft = true;       // 空页面进音乐模式也标成草稿，别被自动缓存成项目
+  }
   S.music.open = true;
   box.classList.add('music');
   $('#btnMusic').classList.add('on');
@@ -2803,6 +2892,8 @@ function closeMusic() {
   $('#videoBox').classList.remove('music');
   $('#btnMusic').classList.remove('on');
   setMusicBadge(null);
+  S.playing = false;
+  const _pb = $('#btnPlay'); if (_pb) _pb.textContent = '▶ 播放';
   if (S.file) $('#fileName').textContent = S.file.name || '';
   const tt4 = $('#trackTag'); if (tt4) tt4.textContent = '轨道：' + ((S.file && S.file.name) || '无媒体');
   updateTimeUI();
@@ -2833,14 +2924,35 @@ function adoptMedia(a) {
   S.music.controlled = true;
   S.music.duration = a.duration || 0;
   if (a.duration) S.duration = a.duration;
-  setMusicBadge('ok');
-  const sync = () => {
+  setMusicBadge(null);                       // 画面内不再挂提示条，只在底栏说
+  const tick = () => {
     if (S.music.el && S.music.el.duration) S.duration = S.music.el.duration;
-    updateTimeUI(); updateOverlay();
+    updateTimeUI(); updateOverlay(true); ensurePlayheadVisible(); scheduleHead(); ttsFollow();
   };
-  ['timeupdate', 'play', 'pause', 'loadedmetadata', 'durationchange'].forEach(ev => a.addEventListener(ev, sync));
+  const st = () => {
+    S.playing = !a.paused;
+    const b = $('#btnPlay');
+    if (b) b.textContent = S.playing ? '⏸ 暂停' : '▶ 播放';
+    tick();
+  };
+  ['timeupdate', 'seeked'].forEach(ev => a.addEventListener(ev, tick));
+  ['play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(ev => a.addEventListener(ev, st));
   status('音乐播放器已接管：播放条可直接控制', 'ok');
   updateTimeUI();
+}
+let _musicPoll = null;
+function startMusicPoll(f) {
+  if (_musicPoll) return;
+  let waitMs = 0;
+  _musicPoll = setInterval(() => {
+    if (!S.music.open) { clearInterval(_musicPoll); _musicPoll = null; return; }
+    waitMs += 600;
+    let d2 = null, w2 = null, media = null;
+    try { d2 = f.contentDocument; w2 = f.contentWindow; } catch (e) {}   // 播放器内部换页也能重新抓到
+    try { media = (w2 && w2.__duBaoMedia) || (d2 && d2.querySelector('audio, video')); } catch (e) {}
+    if (media) { clearInterval(_musicPoll); _musicPoll = null; adoptMedia(media); }
+    else if (waitMs > 90000) { clearInterval(_musicPoll); _musicPoll = null; }
+  }, 600);
 }
 function bindMusic(f) {
   let tries = 0, waitMs = 0;
@@ -2848,7 +2960,7 @@ function bindMusic(f) {
     tries++;
     let doc = null, win = null;
     try { doc = f.contentDocument; win = f.contentWindow; } catch (e) { doc = null; }
-    if (!doc || !win) { setMusicBadge(false); return; }
+    if (!doc || !win) { setMusicBadge(false); startMusicPoll(f); return; }   // 跨源也继续盯着，万一能读`
     // 1) 页面里已经有 <audio>/<video>：直接接管
     const a = doc.querySelector('audio, video');
     if (a) { adoptMedia(a); return; }
@@ -2866,14 +2978,7 @@ function bindMusic(f) {
       }
     } catch (e) {}
     if (!S.music.controlled) setMusicBadge('wait');
-    const poll = setInterval(() => {
-      if (!S.music.open) { clearInterval(poll); return; }
-      waitMs += 600;
-      let media = null;
-      try { media = win.__duBaoMedia || doc.querySelector('audio, video'); } catch (e) {}
-      if (media) { clearInterval(poll); adoptMedia(media); }
-      else if (waitMs > 60000) clearInterval(poll);
-    }, 600);
+    startMusicPoll(f);
   };
   setTimeout(attempt, 900);
 }
@@ -3058,6 +3163,7 @@ $('#projInput').addEventListener('change', e => {
   e.target.value = '';
 });
 function applyProjectData(data) {
+  S._musicDraft = false;
   if (data && data.name) S.projName = data.name;
   if (data && data.pid) S.pid = data.pid;
   S.subs = (data.subs || []).map(s => ({ ...s, id: s.id || uid() }));
@@ -3365,6 +3471,7 @@ const PROJ_KEY = pid => 'substudio:proj:' + pid;
 function readProjList() { try { return JSON.parse(localStorage.getItem(PROJ_LIST_KEY) || '[]') || []; } catch (e) { return []; } }
 function writeProjList(l) { try { localStorage.setItem(PROJ_LIST_KEY, JSON.stringify(l.slice(0, 40))); } catch (e) {} }
 function saveToLocal(silent) {
+  if (silent && S._musicDraft) return null;   // 音乐草稿不自动落盘，点了保存才建项目
   if (!S.subs.length && !(S.media && S.media.name)) return null;
   let pid = S.pid;
   if (!pid) {
@@ -3378,11 +3485,21 @@ function saveToLocal(silent) {
   catch (e) { if (!silent) toast('本机存储满了，请先「导出项目文件」再清理','err'); return null; }
   try { localStorage.setItem(LAST_PID_KEY, pid); } catch (e) {}
   const list = readProjList().filter(p => p.id !== pid);
-  list.unshift({ id: pid, name: data.name || '未命名', at: Date.now(), n: S.subs.length, dur: S.duration || 0, media: (S.media && S.media.name) || '', cached: !!S.mediaCached });
+  list.unshift({ id: pid, name: data.name || '未命名', at: Date.now(), n: S.subs.length, dur: S.duration || 0,
+    media: (S.media && S.media.name) || '', cached: !!S.mediaCached, dir: data.dir || FS.projDirName || '' });
   writeProjList(list);
   return pid;
 }
-function saveProject() {
+async function saveProject() {
+  const _pick = pickRootNow();          // 首次保存时顺手把父文件夹授权掉（同一拍，手势有效）
+  if (S._musicDraft) {
+    if (!S.subs.length && !(S.media && S.media.name)) { toast('音乐草稿是空的，没有可保存的歌词', 'err'); return; }
+    S._musicDraft = false;
+    if (!S.pid) S.pid = 'p' + Date.now().toString(36);
+    if (!S.projName || S.projName === '音乐草稿') S.projName = '歌词 ' + new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+    if (_pick) { try { const _h = await _pick; if (_h) { FS.root = _h; FS.rootName = _h.name; await fsPutHandle(_h, 'root'); try { localStorage.setItem('substudio:rootSeen', '1'); } catch (e) {} } } catch (e) {} }
+    try { const d = await fsEnsureProjDir(S.projName); if (d) toast('已建项目文件夹「' + FS.projDirName + '」'); } catch (e) {}
+  }
   try { localStorage.setItem('substudio:auto', JSON.stringify(projectData())); } catch (e) {}
   const pid = saveToLocal(false);
   if (SPID) shareFlush();
@@ -3406,17 +3523,25 @@ function renderProjList() {
     d.className = 'proj-card';
     d.innerHTML = '<div class="pc-nm">' + escHtml(p.name || '未命名') + (p.id === S.pid ? ' <span style="color:#4f9cf9;font-size:10px">当前</span>' : '') + '</div>' +
       '<div class="pc-meta"><span>' + (p.n || 0) + ' 条</span><span>' + fmt(p.dur || 0) + '</span><span>' + (p.cached ? '📦 ' : '') + escHtml((p.media || '无媒体').slice(0, 12)) + '</span></div>' +
-      '<div class="pc-meta"><span>' + (p.at ? new Date(p.at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + '</span></div>' +
-      '<div class="pc-acts"><button data-act="rename" title="改名">✎</button><button data-act="del" title="删除">✕</button></div>';
+      '<div class="pc-meta"><span>' + (p.at ? new Date(p.at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }) : '') + '</span>' +
+        (p.dir ? '<span title="硬盘上的项目文件夹">🗂 ' + escHtml(p.dir) + '</span>' : '') + '</div>' +
+      '<div class="pc-acts">' + (p.dir ? '<button data-act="folder" title="看文件夹里的文件">🗂</button>' : '') + '<button data-act="rename" title="改名">✎</button><button data-act="del" title="删除">✕</button></div>';
     d.onclick = e => {
       const b = e.target.closest('button');
-      if (b) { e.stopPropagation(); if (b.dataset.act === 'del') deleteSubProject(p.id); else renameSubProject(p.id); return; }
+      if (b) {
+        e.stopPropagation();
+        if (b.dataset.act === 'del') deleteSubProject(p.id);
+        else if (b.dataset.act === 'folder') showProjFolder(p.id);
+        else renameSubProject(p.id);
+        return;
+      }
       loadSubProject(p.id);
     };
     box.appendChild(d);
   });
 }
 async function loadSubProject(pid) {
+  S._musicDraft = false;
   let d = null;
   try { d = JSON.parse(localStorage.getItem(PROJ_KEY(pid)) || 'null'); } catch (e) { d = null; }
   if (!d) { toast('这个项目的数据不见了', 'err'); return; }
@@ -3442,28 +3567,153 @@ function renameSubProject(pid) {
   if (S.pid === pid) S.projName = p.name;
   renderProjList();
 }
-function deleteSubProject(pid) {
+let _folderPid = '', _folderDirName = '';
+function projDirOf(pid) {
+  let dn = '';
+  try { const d = JSON.parse(localStorage.getItem(PROJ_KEY(pid)) || 'null'); dn = (d && d.dir) || ''; } catch (e) {}
+  if (!dn) { const p = readProjList().find(x => x.id === pid); dn = (p && p.dir) || ''; }
+  return dn;
+}
+function humanSize(n) {
+  if (!n) return '0 B';
+  if (n > 104857600) return (n / 1048576).toFixed(0) + ' MB';
+  if (n > 1048576) return (n / 1048576).toFixed(1) + ' MB';
+  if (n > 1024) return (n / 1024).toFixed(0) + ' KB';
+  return n + ' B';
+}
+async function showProjFolder(pid) {
+  _folderPid = pid;
+  const body = $('#folderBody');
+  openModal('folderModal');
+  body.innerHTML = '读取中…';
+  const dn = projDirOf(pid);
+  _folderDirName = dn;
+  if (!dn) { body.innerHTML = '<div>这个项目还没有硬盘文件夹（早期项目）。新建一次项目会自动建，或者在「📁 素材夹」授权后保存一次。</div>'; return; }
+  const root = await fsRootQuiet();
+  if (!root) {
+    body.innerHTML = '<div style="color:#e3b341">父文件夹还没授权（换设备或浏览器清过权限）。</div><div>点下面「🔓 重新授权」，选到素材/项目的<b>父文件夹</b>，就能看到这个项目文件夹里的东西了。</div>';
+    return;
+  }
+  let dir = null;
+  try { dir = await root.getDirectoryHandle(dn); } catch (e) { dir = null; }
+  if (!dir) {
+    body.innerHTML = '<div style="color:#f85149">父文件夹里没有「' + escHtml(dn) + '」。</div><div>可能被移动、改名或删掉了。选父文件夹时请选到它上一级。</div>';
+    return;
+  }
+  const rows = [];
+  try {
+    for await (const [name, hd] of dir.entries()) {
+      let size = 0;
+      if (hd.kind === 'file') { try { const f = await hd.getFile(); size = f.size; } catch (e) {} }
+      rows.push([name, hd.kind, size]);
+    }
+  } catch (e) {}
+  rows.sort((a, b) => (a[1] === b[1] ? a[0].localeCompare(b[0]) : a[1] === 'file' ? -1 : 1));
+  const total = rows.reduce((a, r) => a + (r[1] === 'file' ? r[2] : 0), 0);
+  body.innerHTML = '<div>父文件夹：<b>' + escHtml(FS.rootName || '已授权文件夹') + '</b></div>' +
+    '<div>项目文件夹：<b>' + escHtml(dn) + '</b> · ' + rows.filter(r => r[1] === 'file').length + ' 个文件 / ' + humanSize(total) + '</div>' +
+    '<div style="height:1px;background:var(--line);margin:8px 0"></div>' +
+    (rows.length ? rows.map(r => '<div style="display:flex;gap:8px;padding:2px 0">' +
+      '<span>' + (r[1] === 'directory' ? '📁' : (/\.json$/i.test(r[0]) ? '🧾' : '🎬')) + '</span>' +
+      '<span style="flex:1;word-break:break-all">' + escHtml(r[0]) + '</span>' +
+      '<span style="color:#7d8b9a">' + (r[1] === 'directory' ? '' : humanSize(r[2])) + '</span></div>').join('')
+      : '<div style="color:#7d8b9a">文件夹是空的。</div>') +
+    '<div style="height:1px;background:var(--line);margin:8px 0"></div>' +
+    '<div style="color:#7d8b9a;font-size:11.5px">浏览器不能直接弹出资源管理器，路径已复制到剪贴板就能粘到「我的电脑」地址栏里。</div>';
+  try { await navigator.clipboard.writeText((FS.rootName ? FS.rootName + '/' : '') + dn); } catch (e) {}
+}
+async function copyProjPath() {
+  const txt = (FS.rootName ? FS.rootName + '/' : '') + (_folderDirName || '');
+  if (!_folderDirName) { toast('这个项目还没有文件夹', 'err'); return; }
+  try { await navigator.clipboard.writeText(txt); toast('已复制：' + txt, 'ok'); }
+  catch (e) { prompt('手动复制路径：', txt); }
+}
+async function revealProjFolder() {
+  await fsPick();
+  if (_folderPid) showProjFolder(_folderPid);
+}
+async function migrateAllProj() {
+  const list = readProjList().filter(p => p.dir);
+  if (!list.length) { toast('还没有任何项目文件夹可搬', 'err'); return; }
+  if (!window.showDirectoryPicker) { toast('这个浏览器不支持选文件夹（要 https 打开）', 'err'); return; }
+  let nd = null;
+  try { nd = await window.showDirectoryPicker({ id: 'substudio_migrate', mode: 'readwrite' }); } catch (e) { return; }
+  const oldRoot = await fsRootQuiet();
+  if (!oldRoot) { toast('先把旧位置授权一次（点「📁 素材夹」）', 'err'); return; }
+  if (oldRoot.isSameEntry && await oldRoot.isSameEntry(nd)) { toast('选的是同一个文件夹', 'err'); return; }
+  let copied = 0, failed = 0;
+  for (const p of list) {
+    try {
+      const src = await oldRoot.getDirectoryHandle(p.dir);
+      const dst = await nd.getDirectoryHandle(p.dir, { create: true });
+      for await (const [name, hd] of src.entries()) {
+        if (hd.kind !== 'file') continue;
+        try { const f = await hd.getFile(); const fh = await dst.getFileHandle(name, { create: true }); const w = await fh.createWritable(); await w.write(f); await w.close(); copied++; }
+        catch (e) { failed++; }
+      }
+    } catch (e) { failed++; }
+  }
+  FS.root = nd; FS.rootName = nd.name;
+  await fsPutHandle(nd, 'root');
+  if (S.projName) await fsEnsureProjDir(S.projName);
+  renderProjList();
+  toast('已复制 ' + copied + ' 个文件到「' + nd.name + '」' + (failed ? '，' + failed + ' 个失败' : '') + '。旧文件夹没动，确认无误后可自己删。', 'ok');
+}
+async function deleteSubProject(pid) {
   const list = readProjList();
   const p = list.find(x => x.id === pid);
-  if (!confirm('删除项目「' + ((p && p.name) || '未命名') + '」？\n（只清本机缓存，导出过的 json 不受影响）')) return;
+  if (!confirm('删除项目「' + ((p && p.name) || '未命名') + '」？\n（只清本机记录，硬盘文件夹默认保留）')) return;
   writeProjList(list.filter(x => x.id !== pid));
   try { localStorage.removeItem(PROJ_KEY(pid)); } catch (e) {}
-  if (S.pid === pid) S.pid = '';
+  if (S.pid === pid) { S.pid = ''; FS.projDir = null; FS.projDirName = ''; }
   renderProjList();
+  const dn = (p && p.dir) || '';
+  if (dn) {
+    const root = await fsRootQuiet();
+    if (root && confirm('把硬盘上的项目文件夹「' + dn + '」也删掉？\n（素材会一起删，无法恢复；想留着点「取消」）')) {
+      try { await root.removeEntry(dn, { recursive: true }); toast('已删除项目与文件夹'); return; }
+      catch (e) { toast('文件夹删除失败：' + e.message, 'err'); return; }
+    }
+  }
   toast('已删除项目');
 }
-async function newSubProject() {
-  if (S.subs.length && !confirm('新建会离开当前项目（当前项目会自动保存），继续？')) return;
-  saveToLocal(true);
+function clearForMusicDraft() {
+  S.subs = []; S.sel = null; S.selSet = new Set(); S.duration = 0; S.viewStart = 0;
+  S.file = null; S.media = { name: '', url: '', kind: '' }; S.mediaCached = false;
+  S.pid = '';                     // 没有 pid = 草稿，不会被写进项目列表
+  S._musicDraft = true;
+  S.projName = '音乐草稿';
+  try { const v = $('#video'); if (v) { v.pause && v.pause(); v.removeAttribute('src'); v.load && v.load(); } } catch (e) {}
+  const fn = $('#fileName'); if (fn) fn.textContent = '音乐播放器';
+  const tt = $('#trackTag'); if (tt) tt.textContent = '视频轨 · 音乐播放器';
+  renderAll(); drawWave(); fitWave(); updateTimeUI();
+}
+function blankProjectState(name) {
+  S._musicDraft = false;
   S.subs = []; S.sel = null; S.selSet = new Set(); S.duration = 0; S.viewStart = 0;
   S.file = null; S.media = { name: '', url: '', kind: '' }; S.mediaCached = false;
   S.pid = 'p' + Date.now().toString(36);
-  S.projName = '字幕项目 ' + new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' });
+  S.projName = name || ('字幕项目 ' + new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }));
   try { localStorage.setItem(LAST_PID_KEY, S.pid); } catch (e) {}
   try { const v = $('#video'); if (v) { v.pause && v.pause(); v.removeAttribute('src'); v.load && v.load(); } } catch (e) {}
   const fn = $('#fileName'); if (fn) fn.textContent = '未导入媒体';
-  renderAll(); drawWave(); fitWave(); updateTimeUI(); closeModal('projModal');
+  const tt = $('#trackTag'); if (tt) tt.textContent = '视频轨 · 无媒体';
+  renderAll(); drawWave(); fitWave(); updateTimeUI();
+}
+function pickRootNow() {
+  if (!window.showDirectoryPicker || FS.root) return null;
+  try { if (localStorage.getItem('substudio:rootSeen')) return null; } catch (e) {}
+  try { return window.showDirectoryPicker({ id: 'substudio_dir', mode: 'readwrite', startIn: 'documents' }); }
+  catch (e) { return null; }
+}
+async function newSubProject() {
+  if (S.subs.length && !confirm('新建会离开当前项目（当前项目会自动保存），继续？')) return;
+  const _pick = pickRootNow();          // 在点击的同一拍里发起，保住浏览器授权手势
+  saveToLocal(true);
+  blankProjectState();
+  closeModal('projModal');
   let dirTxt = '';
+  if (_pick) { try { const _h = await _pick; if (_h) { FS.root = _h; FS.rootName = _h.name; await fsPutHandle(_h, 'root'); try { localStorage.setItem('substudio:rootSeen', '1'); } catch (e) {} } } catch (e) {} }
   try {
     const dir = await fsEnsureProjDir(S.projName);
     if (dir) { dirTxt = ' · 文件夹「' + (FS.rootName ? FS.rootName + '/' : '') + FS.projDirName + '」'; saveToLocal(true); }
@@ -3973,17 +4223,27 @@ function autoFitPane(sbH) {
   const want = (r.height - 12 - (sbH || 0)) * ar + 18;
   const maxW = Math.max(260, top.getBoundingClientRect().width * 2 / 3 - 8);
   const w = clamp(Math.round(want), 240, maxW);
+  if (Math.abs(pane.getBoundingClientRect().width - w) < 6) return;  // 死区，防止来回微调
   pane.style.flex = '0 0 ' + w + 'px';
   pane.style.maxWidth = 'none';
 }
 function fitVideoBox() {
   const st = $('#videoStage'), box = $('#videoBox');
   if (!st || !box) return;
-  renderOverlay();
   const sbEl = $('#outSub');
-  const sbH = (S.subOut && sbEl) ? sbEl.offsetHeight : 0;
-  S._sbH = sbH;
+  let sbH = (S.subOut && sbEl) ? sbEl.offsetHeight : 0;
+  // 先把分栏宽定下来，再冻结面板的参考尺寸，最多收敛两轮就不会互相推着抖
   autoFitPane(sbH);
+  S._subBaseW = st.clientWidth; S._subBaseH = st.clientHeight;
+  renderOverlay(true);
+  const sbH2 = (S.subOut && sbEl) ? sbEl.offsetHeight : 0;
+  if (Math.abs(sbH2 - sbH) > 4) {
+    autoFitPane(sbH2);
+    S._subBaseW = st.clientWidth; S._subBaseH = st.clientHeight;
+    renderOverlay(true);
+    sbH = (S.subOut && sbEl) ? sbEl.offsetHeight : 0;
+  } else sbH = sbH2;
+  S._sbH = sbH;
   // 视频区宽度不得超过整个上区的一半（保证 1:1 以上）
   if (!S.splitDrag) {
     const top = $('#topArea'), pane = $('.video-pane');
@@ -4063,6 +4323,8 @@ $('#aspectSel').addEventListener('change', function () {
 window.addEventListener('resize', () => { fitVideoBox(); resizeCanvas(); updateOverlay(); });
 document.addEventListener('DOMContentLoaded', () => { });
 (function init() {
+  // 页面一启动就摸一下已授权的文件夹句柄（不弹窗），这样新建项目不会再问一次
+  setTimeout(() => { fsRootQuiet().then(x => { if (x) { FS.root = x; FS.rootName = x.name; } }).catch(() => {}); }, 200);
   applyLayout();
   fitVideoBox();
   resizeCanvas();

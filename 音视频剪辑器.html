@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>音视频剪辑器 v4.9</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎛</text></svg>">
+<title>音视频剪辑器 v5.2</title>
 <style>
 :root{
   --bg:#0b0f14; --panel:#11161d; --panel2:#161d26; --line:#1f2a36; --line2:#27333f;
@@ -46,7 +47,7 @@ input[type=range]{accent-color:var(--accent)}
 .dd-menu .sub{color:#5f7083;font-size:10.5px;display:block;margin-top:1px}
 
 .main{flex:1 1 auto;display:flex;min-height:0}
-.left{width:302px;flex:0 0 302px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.left{width:400px;flex:0 0 400px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden}
 .panel-h{height:28px;flex:0 0 28px;display:flex;align-items:center;gap:6px;padding:0 10px;background:var(--panel2);border-bottom:1px solid var(--line);font-size:11.5px;color:#9fb0c1;font-weight:600;letter-spacing:.4px}
 .panel-h span{font-weight:400;color:var(--dim);letter-spacing:0}
 .as-btn{width:18px;height:18px;padding:0;line-height:1;font-size:13px;border-radius:4px;font-weight:700}
@@ -72,7 +73,10 @@ input[type=range]{accent-color:var(--accent)}
 .trk-chip.a{border-color:#265239}
 .trk-chip .x{cursor:pointer;color:#5f7083;padding:0 2px;font-size:10px}
 .trk-chip .x:hover{color:#f85149}
-.trk-actions{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.trk-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px}
+.trk-actions button{width:100%;padding:4px 2px;font-size:11px;white-space:nowrap}
+.trk-actions button.obj{border-style:dashed;color:#8fd0ff}
+.trk-actions button.obj:hover{color:#fff;border-color:#4f9cf9}
 .left-foot{flex:0 0 auto;padding:7px;border-top:1px solid var(--line);display:grid;gap:5px}
 .left-foot .row2{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 .left-foot select{width:100%;min-width:0}
@@ -81,7 +85,7 @@ input[type=range]{accent-color:var(--accent)}
 .left .row>*{min-width:0}
 
 .center{flex:1 1 auto;display:flex;flex-direction:column;min-width:0;min-height:0;background:#05080c;overflow:hidden}
-.stage-wrap{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:10px;position:relative}
+.stage-wrap{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:3px;position:relative;background:#000}
 .stage{position:relative;background:#000;box-shadow:0 8px 30px rgba(0,0,0,.6);border-radius:4px;overflow:hidden;outline:1px solid #1b2634;outline-offset:0}
 #cv{display:block;width:100%;height:100%}
 #ov{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:default}
@@ -127,6 +131,8 @@ body.showMask .rgn{display:block}
 .grid2 button{width:100%}
 .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
 .grid3 button{width:100%;padding:4px 2px;font-size:11px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.grid4 button{width:100%;padding:4px 1px;font-size:11px;white-space:nowrap}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .grid4 button{width:100%;padding:4px 0;font-size:11px}
 .hint{font-size:11px;color:#5f7083;line-height:1.5;margin-top:6px}
@@ -203,7 +209,7 @@ textarea{width:100%;min-height:72px;resize:vertical;line-height:1.5}
 .ph-new .big{font-size:26px}
 .ph-foot{margin-top:20px;color:#4c5d6e;font-size:11px;line-height:1.6}
 @media(max-width:1400px){.sel-tip{max-width:160px}#seek{min-width:90px}}
-@media(max-width:1240px){.left{width:252px;flex-basis:252px}.right{width:356px;flex-basis:356px}.sel-tip{display:none}}
+@media(max-width:1240px){.left{width:320px;flex-basis:320px}.right{width:320px;flex-basis:320px}.sel-tip{display:none}}
 .sfxc{border:1px solid var(--line);background:#0b1219;border-radius:8px;padding:7px 8px;display:flex;flex-direction:column;gap:3px}
 .sfxc:hover{border-color:var(--line2);background:#0e1720}
 .sfxc .nm{font-size:12px;color:#dceaf9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -272,17 +278,15 @@ body.embed .stage{border-radius:0;outline:0;box-shadow:none}
       <div style="display:flex;align-items:center;gap:6px;font-size:11px;color:#8fa2b4;margin-bottom:5px">轨道 <span id="trkInfo" style="color:#5f7083;margin-left:auto">视频 1 / 音频 1</span></div>
       <div class="trk-chips" id="trkChips"></div>
       <div class="trk-actions">
-        <button onclick="addTrack('v')" id="btnAddV">＋ 视频 V</button>
-        <button onclick="addTrack('p')" id="btnAddP">＋ 图片 P</button>
-        <button onclick="addTrack('a')" id="btnAddA">＋ 音频 A</button>
-        <button onclick="addTrack('e')" id="btnAddE">＋ 遮盖 E</button>
+        <button onclick="addTrack('v')" id="btnAddV" title="新建一条视频轨">＋ 视频轨 V</button>
+        <button onclick="addTrack('p')" id="btnAddP" title="新建一条图片轨">＋ 图片轨 P</button>
+        <button onclick="addTrack('a')" id="btnAddA" title="新建一条音频轨">＋ 音频轨 A</button>
+        <button onclick="addTrack('e')" id="btnAddE" title="新建一条遮盖轨（Cover / 去水印用）">＋ 遮盖轨 C</button>
+        <button onclick="addTrack('t')" id="btnAddT" title="新建一条文本轨">＋ 文本轨 T</button>
+        <button onclick="addTextHere()" id="btnAddText" class="obj" title="在播放头位置加一条文本（这是对象，不是轨道）">＋ 文本 T</button>
       </div>
     </div>
     <div class="left-foot">
-      <div class="row2">
-        <button onclick="addTrack('t')" title="新建一条文本轨 T">＋ 文本轨 T</button>
-        <button onclick="addTextHere()" id="btnAddText" title="在当前播放头加一条文本 / 字幕">＋ 文本 T</button>
-      </div>
       <div class="row2">
         <select id="addTrack" title="添加到哪条轨道"></select>
         <button class="primary" onclick="splitAtPlayhead()" title="以播放头为分割点，切开该位置上的片段（素材 / 文本都行）">✂ 分割</button>
@@ -570,7 +574,7 @@ body.embed .stage{border-radius:0;outline:0;box-shadow:none}
           <div class="grph"><b>AI 朗读（系统语音 + 音色预设）</b><button class="qbtn" title="怎么配出声音？" onclick="showHelp('ai')">?</button></div>
           <textarea id="ttsText" placeholder="粘贴要朗读的文本，比如旁白、双语字幕的中文行…"></textarea>
           <div class="row" style="margin-top:6px"><select id="ttsVoice" style="flex:1"></select></div>
-          <div class="grid3" style="margin-top:5px">
+          <div class="grid4" style="margin-top:5px">
             <button onclick="ttsPreset('girl')">少女</button>
             <button onclick="ttsPreset('boy')">少年</button>
             <button onclick="ttsPreset('man')">青年男</button>
@@ -638,16 +642,17 @@ body.embed .stage{border-radius:0;outline:0;box-shadow:none}
     <span class="spacer"></span>
   </div>
   <div class="ph-list" id="phList"></div>
-  <div class="ph-foot">本地素材以浏览器存储保存，同一浏览器里换项目不会丢。点标题旁的 <b>?</b> 看说明。</div>
+  <div class="ph-foot">每个项目一个文件夹：素材和 项目.json 都在里面，≤100 MB 的素材顺手留一份缓存。点标题旁的 <b>?</b> 看说明。</div>
 </div>
 
 <div class="modal" id="helpModal">
   <div class="box" style="width:520px">
     <h3>项目是怎么存的</h3>
     <div style="font-size:12.5px;line-height:1.85;color:#a9bccd">
-      <p style="margin:0 0 10px">本地素材以浏览器存储（IndexedDB）保存，同一浏览器里换项目不会丢；<b>换电脑</b>：进项目里用「导出项目文件」带走剪辑结构，素材需重新导入。</p>
-      <p style="margin:0 0 10px">每次改动自动存到本机，关掉页面不会丢。</p>
-      <p style="margin:0;color:#7d8b9a">删项目只是从列表移除，浏览器不会立刻缩小占用；要让数字真的降下来，点顶部「🗑 一键清空」（会删掉全部项目和素材，不可恢复）。</p>
+      <p style="margin:0 0 10px"><b>文件夹即项目</b>：点顶部「📁 素材夹」选一次父文件夹（建议专门建一个，比如 <b>D:\剪辑项目</b>），之后每个新项目都会在里面自动建同名子文件夹，素材和 <b>项目.json</b> 都写在里面。</p>
+      <p style="margin:0 0 10px"><b>分层存</b>：剪辑结构、字幕、遮盖这些几 KB 的东西进本机数据库；单个素材 <b>≤100 MB</b> 顺手在缓存留一份（重开秒开，每项目上限 300 MB），超过 100 MB 的一律不复制，只原地读写磁盘文件——所以 2 小时的片子也不会把浏览器撑卡。</p>
+      <p style="margin:0 0 10px"><b>换电脑</b>：整个项目文件夹拷过去，打开项目时点「📁 素材夹」指到父文件夹，素材按文件名自动找回。卡片上的 <b>🗂</b> 能看文件夹里到底有什么、并复制路径。</p>
+      <p style="margin:0;color:#7d8b9a">浏览器不允许写死盘符路径（安全限制），所以第一次要手动选一次；授权过的文件夹会记住，之后不再弹窗。</p>
     </div>
     <div class="foot"><button onclick="closeModal('helpModal')">知道了</button></div>
   </div>
@@ -771,7 +776,7 @@ body.embed .stage{border-radius:0;outline:0;box-shadow:none}
 
 <div class="modal" id="helpModal">
   <div class="box">
-    <h3>音视频剪辑器 v4.9 · 用法</h3>
+    <h3>音视频剪辑器 v5.2 · 用法</h3>
     <div class="sub">轻加工在这里，深加工去字幕打轴工作台。</div>
     <div class="hint" style="font-size:12px">
       <b>项目</b>：启动进「我的项目」，每个项目各自存进度；顶栏「← 项目」随时回去，切走前自动存。<br>
@@ -1452,7 +1457,7 @@ function layoutStage() {
   const wrap = $('#stageWrap'), st = $('#stage');
   const { w, h } = outSize();
   const r = wrap.getBoundingClientRect();
-  const availW = Math.max(80, r.width - 24), availH = Math.max(60, r.height - 24);
+  const availW = Math.max(80, Math.floor(r.width - 6)), availH = Math.max(60, Math.floor(r.height - 6));
   let W = availW, H = W * h / w;
   if (H > availH) { H = availH; W = H * w / h; }
   st.style.width = Math.round(W) + 'px';
@@ -3159,7 +3164,8 @@ function redo() {
 }
 
 /* =================== 素材夹：只记文件名，大素材不进浏览器数据库 =================== */
-const FS_BLOB_MAX = 8 * 1048576;
+const FS_BLOB_MAX = 100 * 1048576;   // 单个素材 ≤100MB 才进浏览器缓存（打开快），更大的只认磁盘
+const FS_BLOBS_TOTAL_MAX = 300 * 1048576;  // 一个项目缓存里最多再放 300MB，避免越攒越卡
 const FS = { handle: null, name: '', files: null, root: null, rootName: '', projDir: null, projDirName: '' };
 function safeDirName(s) { return (String(s || '项目').replace(/[\\/:*?"<>|\r\n\t]+/g, '_').trim().slice(0, 40)) || '项目'; }
 let _fsdb = null;
@@ -3213,8 +3219,9 @@ async function fsRoot() {
       if (p2 === 'granted') { FS.root = h; FS.rootName = h.name; return h; }
     } catch (e) {}
   }
+  status('选一个固定的父文件夹（例如 D:\\剪辑项目），以后每个项目都会在里面自动建同名子文件夹', 'ok');
   try {
-    h = await window.showDirectoryPicker({ id: 'avstudio_dir', mode: 'readwrite' });
+    h = await window.showDirectoryPicker({ id: 'avstudio_dir', mode: 'readwrite', startIn: 'documents' });
   } catch (e) { return null; }
   FS.root = h; FS.rootName = h.name;
   await fsPutHandle(h, 'root');
@@ -3365,7 +3372,13 @@ async function saveCurrentProject(silent) {
   try {
     const db = await openProjDB();
     const blobs = {};
-    if (!FS.projDir) Object.values(K.assets).forEach(a => { if (a.blob && a.blob.size <= FS_BLOB_MAX) blobs[a.id] = a.blob; });
+    let _bt = 0;
+    Object.values(K.assets).forEach(a => {
+      if (!a.blob || !a.blob.size) return;
+      if (a.blob.size > FS_BLOB_MAX) return;                       // 大素材：只留在项目文件夹里
+      if (_bt + a.blob.size > FS_BLOBS_TOTAL_MAX) return;          // 本项目缓存额度用完就跳过
+      blobs[a.id] = a.blob; _bt += a.blob.size;
+    });
     const rec = {
       meta: {
         id: K.projId, name: K.projName, at: Date.now(),
@@ -3459,8 +3472,10 @@ async function renderProjHome() {
     c.className = 'ph-card';
     c.innerHTML = `<div class="ph-thumb" ${p.thumb ? 'style="background-image:url(' + p.thumb + ')"' : ''}>${p.thumb ? '' : '🎬'}</div>
       <div class="ph-body"><div class="ph-name">${p.name}</div>
-      <div class="ph-meta"><span>${fmt(p.dur || 0)}</span><span>${p.assets || 0} 素材</span><span>${new Date(p.at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div></div>
+      <div class="ph-meta"><span>${fmt(p.dur || 0)}</span><span>${p.assets || 0} 素材</span><span>${new Date(p.at).toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })}</span></div>
+      ${p.dir ? `<div class="ph-meta"><span title="硬盘上的项目文件夹，素材和 项目.json 都在这里">🗂 ${p.dir}</span></div>` : ''}</div>
       <div class="ph-acts">
+        ${p.dir ? '<button data-act="folder" title="复制文件夹路径 / 看里面的文件">🗂</button>' : ''}
         <button data-act="rename">改名</button>
         <button data-act="dup">复制</button>
         <button data-act="del">删除</button>
@@ -3488,6 +3503,23 @@ async function projAction(act, id) {
     if (rec) { rec.meta.name = name; await idbReq(db, 'projects', 'readwrite', s => s.put(rec, id)); }
     if (id === K.projId) { K.projName = name; $('#projName').textContent = name; }
     renderProjHome();
+  }
+  if (act === 'folder') {
+    const list0 = await allProjects(); const p0 = list0.find(x => x.id === id);
+    const dn = p0 && p0.dir; if (!dn) return;
+    const full = (FS.rootName ? FS.rootName + '/' : '') + dn;
+    const root = await fsRootQuiet();
+    let extra = '';
+    if (root) {
+      try {
+        const dir = await root.getDirectoryHandle(dn); const rows = [];
+        for await (const [n2, h2] of dir.entries()) { let sz = 0; if (h2.kind === 'file') { try { sz = (await h2.getFile()).size; } catch (e) {} } rows.push(n2 + (h2.kind === 'file' ? '  ' + (sz >= 1048576 ? (sz / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(sz / 1024)) + ' KB') : '  📁')); }
+        extra = '\n\n里面：\n' + (rows.length ? rows.slice(0, 12).join('\n') + (rows.length > 12 ? '\n…共 ' + rows.length + ' 项' : '') : '（空）');
+      } catch (e) { extra = '\n\n（父文件夹里没找到这个目录，可能被移动或未授权）'; }
+    } else extra = '\n\n（父文件夹还没授权：点顶部「📁 素材夹」选一次就能看到内容）';
+    try { await navigator.clipboard.writeText(full); } catch (e) {}
+    if (confirm('项目文件夹：' + full + extra + '\n\n路径已复制到剪贴板（浏览器不会直接弹出资源管理器，粘到地址栏即可）。')) {}
+    return;
   }
   if (act === 'del') {
     if (!confirm('删除这个项目？本机记录和素材引用会一起删掉，不能恢复。')) return;
@@ -3528,7 +3560,14 @@ function newProjectState() {
   refreshTrackUI(); setCanvasSize(); renderAll(); autoTimelineHeight();
   $('#histInfo').textContent = '历史 0';
 }
+function pickRootNow() {
+  if (!window.showDirectoryPicker || FS.root) return null;
+  try { if (localStorage.getItem('avstudio:rootSeen')) return null; } catch (e) {}
+  try { return window.showDirectoryPicker({ id: 'avstudio_dir', mode: 'readwrite', startIn: 'documents' }); }
+  catch (e) { return null; }
+}
 async function createProject() {
+  const _pick = pickRootNow();          // 在点击的同一拍里发起，保住浏览器授权手势
   if (K.projId) await saveCurrentProject(true);
   newProjectState();
   K.projId = uid('p');
@@ -3538,6 +3577,7 @@ async function createProject() {
   $('#projHome').classList.remove('show');
   pushHistory();
   let dirTxt = '';
+  if (_pick) { try { const _h = await _pick; if (_h) { FS.root = _h; FS.rootName = _h.name; await fsPutHandle(_h, 'root'); try { localStorage.setItem('avstudio:rootSeen', '1'); } catch (e) {} } } catch (e) {} }
   try {
     const dir = await fsEnsureProjDir(K.projName);
     if (dir) dirTxt = ' · 文件夹「' + (FS.rootName ? FS.rootName + '/' : '') + FS.projDirName + '」';
@@ -4406,6 +4446,7 @@ function updateHead() {
     return;
   }
   setCanvasSize();
+  setTimeout(() => { fsRootQuiet().then(x => { if (x) { FS.root = x; FS.rootName = x.name; } }).catch(() => {}); }, 200);
   await new Promise(r => setTimeout(r, 60));
   layoutStage();
   refreshTrackUI();
